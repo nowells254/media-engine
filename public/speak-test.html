@@ -20,6 +20,7 @@
   .btn{border:1px solid #c9cde3;background:#fff;color:#2a3fb8;border-radius:10px;padding:8px 16px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
   .mic{width:84px;height:84px;border-radius:42px;border:0;background:#4361ee;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
   .mic.on{background:#c0392b;animation:pulse 1.2s infinite}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(193,57,43,.5)}50%{box-shadow:0 0 0 14px rgba(193,57,43,0)}}
   .status{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:14px;background:#f3f5ff;color:#2a3fb8}
   .status.ok{background:#e6f4ec;color:#176b40}.status.bad{background:#fdecea;color:#8c1d12}
@@ -72,7 +73,14 @@
     { en: 'water', ipa: '/ˈwɔːtər/', zh: '水' },
     { en: 'This is a book.', ipa: '/ðɪs ɪz ə bʊk/', zh: '这是一本书。' }
   ];
-  var idx = 0, busy = false, rec = null;
+   var idx = 0, busy = false, rec = null, lastEnd = 0;
+  var near = {
+    'book': ['bu', 'buk', 'bock', 'look', 'booked', 'books', 'back'],
+    'cat': ['cut', 'cap', 'kat', 'cats', 'at', 'cad', 'kit'],
+    'think': ['sink', 'sing', 'fink', 'tink', 'thing', 'thinks', 'zink', 'shrink'],
+    'very': ['berry', 'belly', 'wary', 'vary', 'veri', 'ferry', 'verry'],
+    'water': ['what a', 'wata', 'wada', 'warta', 'wartar', 'walter', 'waters', 'wat']
+  };
   var $ = function (id) { return document.getElementById(id); };
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -94,6 +102,7 @@
       ss.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US'; u.rate = rate;
+      u.onend = function () { lastEnd = Date.now(); };
       var vs = ss.getVoices() || [];
       var v = vs.filter(function (x) { return x.lang === 'en-US'; })[0] || vs.filter(function (x) { return x.lang.toLowerCase().indexOf('en') === 0; })[0];
       if (v) u.voice = v;
@@ -116,12 +125,19 @@
   }
   function finish() { $('card').style.display = 'none'; $('done').style.display = 'block'; $('dots').innerHTML = ''; for (var i = 0; i < 6; i++) { var e = document.createElement('i'); e.className = 'done'; $('dots').appendChild(e); } }
 
-  function judge(alts) {
+  function judge(alts, isFinal) {
+    if (busy) return;
     var tn = norm(targets[idx].en);
-    var ok = alts.some(function (a) { var an = norm(a); return an === tn || (tn.indexOf(' ') > -1 && sim(an, tn) >= 0.85); });
+    var list = near[tn] || [];
+    var ok = alts.some(function (a) {
+      var an = norm(a);
+      if (an === tn || list.indexOf(an) > -1) return true;
+      if (tn.indexOf(' ') > -1) return sim(an, tn) >= 0.75;
+      return an.split(' ').some(function (w) { return w === tn || list.indexOf(w) > -1 || sim(w, tn) >= 0.7; });
+    });
     $('heard').textContent = 'We heard: ' + (alts[0] || '(nothing)');
     if (ok) {
-      busy = true;
+         busy = true; if (rec) { try { rec.abort(); } catch (e) {} } $('mic').className = 'mic';
       setStatus('Correct! Moving to the next one.', 'ok');
       var here = idx;
       setTimeout(function () {
@@ -131,7 +147,7 @@
         if (idx >= targets.length) finish(); else render();
       }, 1500);
     } else {
-      setStatus('Not yet. Press Listen, then try again.', 'bad');
+      if (isFinal) setStatus('Not yet. Press Listen, then try again.', 'bad');
     }
   }
 
@@ -146,23 +162,26 @@
 
   function start() {
     if (busy) return;
+    if (window.speechSynthesis && window.speechSynthesis.speaking) { setStatus('Wait until the sound has finished, then tap the microphone.', 'bad'); return; }
+    if (Date.now() - lastEnd < 900) { setStatus('One moment, then tap the microphone again.', 'bad'); return; }
     if (!SR) { setStatus('This browser has no speech recognition. Open this page in Chrome or Edge.', 'bad'); return; }
     try {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       if (rec) { try { rec.abort(); } catch (e) {} }
       rec = new SR();
-      rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
+      rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5;
       var got = false;
       rec.onresult = function (e) {
         got = true;
-        var alts = [];
-        for (var k = 0; k < e.results[0].length; k++) alts.push(e.results[0][k].transcript);
-        $('mic').className = 'mic';
-        judge(alts);
+        var r = e.results[e.results.length - 1], alts = [];
+        for (var k = 0; k < r.length; k++) alts.push(r[k].transcript);
+        if (r.isFinal) $('mic').className = 'mic';
+        judge(alts, r.isFinal);
       };
       rec.onerror = function (e) {
         got = true;
         $('mic').className = 'mic';
+        if (e.error === 'aborted') return;
         setStatus((errText[e.error] || 'Microphone error: ' + e.error) + ' [' + e.error + ']', 'bad');
       };
       rec.onend = function () {
@@ -172,6 +191,8 @@
       $('mic').className = 'mic on';
       setStatus('Listening... speak now');
       $('heard').textContent = '';
+      $('listen').disabled = true; $('slow').disabled = true;
+      var w = setInterval(function () { if ($('mic').className === 'mic') { clearInterval(w); $('listen').disabled = false; $('slow').disabled = false; } }, 200);
       rec.start();
     } catch (e) { $('mic').className = 'mic'; setStatus('Microphone error: ' + e.message, 'bad'); }
   }
