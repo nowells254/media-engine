@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking test - Media Engine</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,'Segoe UI','Noto Sans SC',sans-serif;background:#f4f5fb;color:#1b1f3b;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:#5b6078;margin:0 0 16px;font-size:14px}
+  .dots{display:flex;gap:6px;margin-bottom:16px}
+  .dots i{flex:1;height:8px;border-radius:4px;background:#e3e5f0}
+  .dots i.done{background:#1a7f4b}.dots i.cur{background:#4361ee}
+  .card{background:#fff;border:1px solid #e3e5f0;border-radius:16px;padding:22px;text-align:center}
+  .count{font-size:13px;color:#5b6078}
+  .word{font-size:38px;font-weight:700;margin:6px 0 2px;word-break:break-word}
+  .ipa{color:#5b6078}.zh{font-size:20px;margin-bottom:14px}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .btn{border:1px solid #c9cde3;background:#fff;color:#2a3fb8;border-radius:10px;padding:8px 16px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+  .mic{width:84px;height:84px;border-radius:42px;border:0;background:#4361ee;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .mic.on{background:#c0392b;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(193,57,43,.5)}50%{box-shadow:0 0 0 14px rgba(193,57,43,0)}}
+  .status{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:14px;background:#f3f5ff;color:#2a3fb8}
+  .status.ok{background:#e6f4ec;color:#176b40}.status.bad{background:#fdecea;color:#8c1d12}
+  .heard{margin-top:10px;font-size:14px;color:#3a3f5c;min-height:20px}
+  .done{background:#e6f4ec;border:1px solid #b9e0c9;border-radius:16px;padding:22px;color:#176b40;display:none}
+  .done h2{margin:0 0 6px;font-size:22px}
+  .diag{margin-top:20px;background:#fff;border:1px solid #e3e5f0;border-radius:12px;padding:14px;font-size:13px;color:#3a3f5c}
+  .diag b{display:block;margin-bottom:6px}
+  .diag div{padding:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Speaking test</h1>
+  <p class="sub">Listen, tap the microphone, say the word. You move on only when you say it correctly.</p>
+  <div class="dots" id="dots"></div>
+
+  <div class="card" id="card">
+    <div class="count" id="count"></div>
+    <div class="word" id="word"></div>
+    <div class="ipa" id="ipa"></div>
+    <div class="zh" id="zh"></div>
+    <div class="row">
+      <button class="btn" id="listen" type="button">Listen</button>
+      <button class="btn" id="slow" type="button">Slow</button>
+    </div>
+    <button class="mic" id="mic" type="button" aria-label="Microphone">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <div class="status" id="status">Tap the microphone, then say the word aloud.</div>
+    <div class="heard" id="heard"></div>
+  </div>
+
+  <div class="done" id="done">
+    <h2>All 6 passed!</h2>
+    <div>The microphone and speech recognition work on this device.</div>
+    <p><button class="btn" id="again" type="button">Practise again</button></p>
+  </div>
+
+  <div class="diag" id="diag"><b>What this device supports</b></div>
+</div>
+
+<script>
+(function () {
+  var targets = [
+    { en: 'book', ipa: '/bʊk/', zh: '书' },
+    { en: 'cat', ipa: '/kæt/', zh: '猫' },
+    { en: 'think', ipa: '/θɪŋk/', zh: '想' },
+    { en: 'very', ipa: '/ˈveri/', zh: '非常' },
+    { en: 'water', ipa: '/ˈwɔːtər/', zh: '水' },
+    { en: 'This is a book.', ipa: '/ðɪs ɪz ə bʊk/', zh: '这是一本书。' }
+  ];
+  var idx = 0, busy = false, rec = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function setStatus(text, cls) { var s = $('status'); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
+  function norm(s) { return (s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function sim(a, b) {
+    var m = a.length, n = b.length; if (!m || !n) return 0;
+    var d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return 1 - d[m][n] / Math.max(m, n);
+  }
+  function speak(text, rate) {
+    try {
+      var ss = window.speechSynthesis;
+      if (!ss) { setStatus('This browser cannot play speech.', 'bad'); return; }
+      ss.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = rate;
+      var vs = ss.getVoices() || [];
+      var v = vs.filter(function (x) { return x.lang === 'en-US'; })[0] || vs.filter(function (x) { return x.lang.toLowerCase().indexOf('en') === 0; })[0];
+      if (v) u.voice = v;
+      ss.speak(u);
+    } catch (e) { setStatus('Audio error: ' + e.message, 'bad'); }
+  }
+
+  function render() {
+    var dots = $('dots'); dots.innerHTML = '';
+    for (var i = 0; i < targets.length; i++) {
+      var el = document.createElement('i');
+      el.className = i < idx ? 'done' : (i === idx ? 'cur' : '');
+      dots.appendChild(el);
+    }
+    var t = targets[idx];
+    $('count').textContent = (idx + 1) + ' of ' + targets.length;
+    $('word').textContent = t.en; $('ipa').textContent = t.ipa; $('zh').textContent = t.zh;
+    $('heard').textContent = '';
+    setStatus('Tap the microphone, then say the word aloud.');
+  }
+  function finish() { $('card').style.display = 'none'; $('done').style.display = 'block'; $('dots').innerHTML = ''; for (var i = 0; i < 6; i++) { var e = document.createElement('i'); e.className = 'done'; $('dots').appendChild(e); } }
+
+  function judge(alts) {
+    var tn = norm(targets[idx].en);
+    var ok = alts.some(function (a) { var an = norm(a); return an === tn || (tn.indexOf(' ') > -1 && sim(an, tn) >= 0.85); });
+    $('heard').textContent = 'We heard: ' + (alts[0] || '(nothing)');
+    if (ok) {
+      busy = true;
+      setStatus('Correct! Moving to the next one.', 'ok');
+      var here = idx;
+      setTimeout(function () {
+        busy = false;
+        if (here !== idx) return;
+        idx++;
+        if (idx >= targets.length) finish(); else render();
+      }, 1500);
+    } else {
+      setStatus('Not yet. Press Listen, then try again.', 'bad');
+    }
+  }
+
+  var errText = {
+    'not-allowed': 'The microphone is blocked. Tap the padlock or settings icon next to the address, allow the microphone, then try again.',
+    'service-not-allowed': 'Speech recognition is blocked on this device or browser.',
+    'audio-capture': 'No microphone was found.',
+    'no-speech': 'We did not hear anything. Tap the microphone and speak clearly.',
+    'network': 'Speech recognition could not reach its server. In China this is usually because Google is blocked. Tell the developer.',
+    'language-not-supported': 'English speech recognition is not available on this device.'
+  };
+
+  function start() {
+    if (busy) return;
+    if (!SR) { setStatus('This browser has no speech recognition. Open this page in Chrome or Edge.', 'bad'); return; }
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (rec) { try { rec.abort(); } catch (e) {} }
+      rec = new SR();
+      rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
+      var got = false;
+      rec.onresult = function (e) {
+        got = true;
+        var alts = [];
+        for (var k = 0; k < e.results[0].length; k++) alts.push(e.results[0][k].transcript);
+        $('mic').className = 'mic';
+        judge(alts);
+      };
+      rec.onerror = function (e) {
+        got = true;
+        $('mic').className = 'mic';
+        setStatus((errText[e.error] || 'Microphone error: ' + e.error) + ' [' + e.error + ']', 'bad');
+      };
+      rec.onend = function () {
+        $('mic').className = 'mic';
+        if (!got) setStatus('We did not hear anything. Tap the microphone and speak clearly.', 'bad');
+      };
+      $('mic').className = 'mic on';
+      setStatus('Listening... speak now');
+      $('heard').textContent = '';
+      rec.start();
+    } catch (e) { $('mic').className = 'mic'; setStatus('Microphone error: ' + e.message, 'bad'); }
+  }
+
+  $('listen').onclick = function () { speak(targets[idx].en, 0.9); };
+  $('slow').onclick = function () { speak(targets[idx].en, 0.5); };
+  $('mic').onclick = start;
+  $('again').onclick = function () { idx = 0; $('done').style.display = 'none'; $('card').style.display = 'block'; render(); };
+
+  var d = $('diag');
+  function line(label, ok) {
+    var el = document.createElement('div');
+    el.textContent = (ok ? 'YES  ' : 'NO   ') + label;
+    el.style.color = ok ? '#176b40' : '#8c1d12';
+    d.appendChild(el);
+  }
+  line('Secure page (https)', !!window.isSecureContext);
+  line('Speech recognition (hearing you)', !!SR);
+  line('Voice playback (Listen button)', !!window.speechSynthesis);
+  line('Microphone access available', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+  var ua = document.createElement('div'); ua.style.cssText = 'margin-top:6px;color:#5b6078;word-break:break-word'; ua.textContent = navigator.userAgent; d.appendChild(ua);
+
+  render();
+})();
+</script>
+</body>
+</html>
