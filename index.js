@@ -831,6 +831,7 @@ const collectApi = require('./collect')(app, {
   MAX_ORDER, BASE_URL, activeOrders, renderAndStore, issueSerial
 });
 processOrder = collectApi.processOrder;
+require('./courses')(app, { supabase });
 
 /* ---------------- orders ---------------- */
 app.post('/orders', requireAuth, async (req, res) => {

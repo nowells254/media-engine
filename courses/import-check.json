@@ -1,0 +1,44 @@
+{
+  "slug": "import-check",
+  "title": { "zh": "导入测试(可删除)", "en": "Import check (can be deleted)" },
+  "summary": { "zh": "用于确认课程导入正常工作的小测试课程。", "en": "A tiny course that only proves the import works." },
+  "deadline_days": 60,
+  "final_pass_pct": 75,
+  "final_attempts": 3,
+  "modules": [
+    {
+      "position": 1,
+      "title": { "zh": "模块 1 测试", "en": "Module 1 check" },
+      "test_pass_pct": 70,
+      "chapters": [
+        {
+          "position": 1,
+          "title": { "zh": "第 1 章 名词", "en": "Chapter 1 Nouns" },
+          "content": { "intro": { "zh": "名词是人、事物、地方的名称。", "en": "A noun names a person, thing or place." } },
+          "questions": [
+            {
+              "kind": "choose",
+              "body": {
+                "stem": { "zh": "哪个词是名词?", "en": "Which word is a noun?" },
+                "options": [
+                  { "zh": "run 跑", "en": "run" },
+                  { "zh": "apple 苹果", "en": "apple" },
+                  { "zh": "quickly 快速地", "en": "quickly" }
+                ]
+              },
+              "answer": { "correct": 1 }
+            },
+            {
+              "kind": "dictation",
+              "body": { "audio_text": "This is a book." },
+              "answer": { "accept": ["This is a book."] }
+            }
+          ]
+        }
+      ],
+      "questions": []
+    }
+  ],
+  "final_questions": [],
+  "checkpoints": []
+}
