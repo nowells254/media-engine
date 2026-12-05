@@ -24,6 +24,25 @@ module.exports = function (app, d) {
     return c;
   }
 
+  // The learner's place in a course. An enrolment past its deadline is marked "expired".
+  async function getEnrolment(userId, course) {
+    const { data, error } = await supabase.from('enrolments').select('*').eq('user_id', userId).eq('course_id', course.id).limit(1);
+    if (error) throw new Error(error.message);
+    const e = data && data[0];
+    if (!e) return null;
+    if (e.status === 'active' && e.deadline_at && new Date(e.deadline_at) < new Date()) {
+      await supabase.from('enrolments').update({ status: 'expired' }).eq('id', e.id);
+      e.status = 'expired';
+    }
+    return e;
+  }
+  function enrolView(e) { return e ? { status: e.status, enrolledAt: e.enrolled_at, deadlineAt: e.deadline_at } : null; }
+  function detailsOf(user) {
+    const m = user.user_metadata || {};
+    return { fullName: m.full_name || '', country: m.country || '', phone: m.phone || '', dob: m.dob || '', nameLocked: !!m.name_locked_at, email: user.email };
+  }
+  const COUNTRIES = ['Kenya', 'China', 'United States', 'United Kingdom', 'Nigeria', 'Ghana', 'South Africa', 'Uganda', 'Tanzania', 'India', 'United Arab Emirates', 'Canada', 'Australia', 'Germany', 'Other'];
+
   // 1. The list of courses
   app.get('/api/courses', requireAuth, async (req, res) => {
     try {
@@ -57,8 +76,9 @@ module.exports = function (app, d) {
         chapters: (chs.data || []).filter(x => x.module_id === m.id).map(x => ({ id: x.id, position: x.position, title: x.title })),
         recordedTests: (cps.data || []).filter(k => k.after_module_id === m.id).map(k => ({ position: k.position, kind: k.kind, prompt: k.prompt, maxSeconds: k.max_seconds }))
       }));
+      const enrol = await getEnrolment(req.user.id, c);
       const out = {
-        success: true, isOwner: owner,
+        success: true, isOwner: owner, enrolment: enrolView(enrol), details: detailsOf(req.user), countries: COUNTRIES,
         course: { slug: c.slug, title: c.title, summary: c.summary, status: c.status, deadlineDays: c.deadline_days, finalPassPct: c.final_pass_pct, finalAttempts: c.final_attempts },
         modules
       };
@@ -87,6 +107,11 @@ module.exports = function (app, d) {
       if (error) throw new Error(error.message);
       const ch = data && data[0];
       if (!ch) return res.status(404).json({ success: false, error: 'Chapter not found.' });
+      if (!owner) {
+        const enrol = await getEnrolment(req.user.id, c);
+        if (!enrol) return res.status(403).json({ success: false, needsEnrol: true, error: 'Please start the course first.' });
+        if (enrol.status !== 'active') return res.status(403).json({ success: false, expired: true, error: 'Your time for this course has ended.' });
+      }
 
       // previous and next chapter (in course order)
       const all = await supabase.from('chapters').select('id,position,title').eq('course_id', c.id).order('position');
@@ -134,6 +159,42 @@ module.exports = function (app, d) {
       const { data, error } = await q;
       if (error) throw new Error(error.message);
       res.json({ success: true, questions: data || [] });
+    } catch (e) { fail(res, e); }
+  });
+
+  // 4b. Start the course. The learner confirms the official details that will appear on the certificate.
+  app.post('/api/courses/:slug/enrol', requireAuth, async (req, res) => {
+    try {
+      const c = await findCourse(req.params.slug, isAdmin(req.user));
+      if (!c) return res.status(404).json({ success: false, error: 'Course not found.' });
+      const b = req.body || {};
+      const clean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+      const meta = Object.assign({}, req.user.user_metadata || {});
+      const locked = !!meta.name_locked_at;
+      const legalName = locked ? clean(meta.full_name, 80) : clean(b.legalName, 80);
+      const country = clean(b.country, 60), phone = clean(b.phone, 30), dob = clean(b.dob, 10);
+      if (legalName.length < 2) return res.status(400).json({ success: false, error: 'Please enter your full legal name.' });
+      if (!COUNTRIES.includes(country)) return res.status(400).json({ success: false, error: 'Please choose your country.' });
+      if (phone.length < 5) return res.status(400).json({ success: false, error: 'Please enter your phone number.' });
+      if (dob) {
+        const t = Date.parse(dob + 'T00:00:00Z');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || isNaN(t) || t > Date.now() || t < Date.parse('1900-01-01T00:00:00Z')) return res.status(400).json({ success: false, error: 'Please check your date of birth.' });
+      }
+      if (b.confirm !== true) return res.status(400).json({ success: false, error: 'Please tick the box to confirm your details.' });
+
+      let enrol = await getEnrolment(req.user.id, c);
+      if (!enrol) {
+        const deadline = new Date(Date.now() + (c.deadline_days || 60) * 86400000).toISOString();
+        const ins = await supabase.from('enrolments').insert({ user_id: req.user.id, course_id: c.id, status: 'active', deadline_at: deadline }).select('*');
+        if (ins.error) throw new Error(ins.error.message);
+        enrol = ins.data && ins.data[0];
+      }
+      // Save the official details. The name is locked from now on; changes go through support.
+      const next = Object.assign(meta, { full_name: legalName, country, phone, dob: dob || meta.dob || '' });
+      if (!locked) next.name_locked_at = new Date().toISOString();
+      const up = await supabase.auth.admin.updateUserById(req.user.id, { user_metadata: next });
+      if (up.error) throw new Error(up.error.message);
+      res.json({ success: true, enrolment: enrolView(enrol) });
     } catch (e) { fail(res, e); }
   });
 

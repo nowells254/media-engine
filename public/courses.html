@@ -50,6 +50,17 @@
     .q .k { font-size:12px; color:var(--muted); margin-bottom:4px; }
     .note { background:#fff7e0; border:1px solid #f1d27a; border-radius:10px; padding:12px 14px; margin:12px 0; font-size:14px; line-height:1.7; }
     .note h4 { margin:0 0 6px; font-size:14px; }
+    .chap.locked { cursor:default; color:#9aa0b8; }
+    .chap.locked:hover { background:transparent; }
+    .chap.locked .n { background:#eceef5; color:#9aa0b8; }
+    .form label { display:block; font-size:13px; font-weight:700; margin-top:12px; }
+    .form input, .form select { width:100%; padding:11px 12px; margin-top:5px; font-size:15px; border:1px solid var(--border); border-radius:10px; font-family:inherit; background:white; }
+    .form input:disabled { background:#f3f4fa; color:#555; }
+    .form .chk { display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:14px; line-height:1.55; font-weight:400; }
+    .form .chk input { width:auto; margin-top:3px; }
+    .form .err { color:var(--bad); font-size:14px; margin-top:10px; }
+    .form .hint { font-size:12px; color:var(--muted); font-weight:400; }
+    .deadline { background:#eef1ff; border:1px solid #cfd6ff; border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:14px; }
     .msg { text-align:center; color:var(--muted); padding:40px 10px; font-size:15px; }
     @media (max-width:560px) { .lesson { font-size:15px; } }
   </style>
@@ -96,6 +107,19 @@
     previewQ: { en: 'Preview questions (owner only)', zh: '预览题目(仅管理员)' },
     hideQ: { en: 'Hide questions', zh: '收起题目' },
     teacher: { en: 'Teacher notes (owner only)', zh: '教师备注(仅管理员)' },
+    start: { en: 'Start this course', zh: '开始学习本课程' },
+    startHelp: { en: 'To start, confirm your official details. They will appear on your certificate.', zh: '开始前请确认您的官方信息,这些信息将印在您的证书上。' },
+    legalName: { en: 'Full legal name (as on your ID or passport)', zh: '法定全名(与身份证或护照一致)' },
+    nameLockedHint: { en: 'Your name is locked. To correct it, contact support.', zh: '您的姓名已锁定。如需更正,请联系客服。' },
+    country: { en: 'Country', zh: '国家/地区' }, chooseCountry: { en: 'Choose your country', zh: '请选择国家/地区' },
+    phone: { en: 'Phone number', zh: '手机号码' },
+    dob: { en: 'Date of birth (optional)', zh: '出生日期(选填)' }, dobHint: { en: 'Format: 2000-01-31', zh: '格式:2000-01-31' },
+    confirmBox: { en: 'These are my official details. I understand they will be printed on my certificate and my name cannot be changed after I confirm.', zh: '以上是我的官方信息。我了解它们将印在我的证书上,确认后姓名不能再修改。' },
+    confirmBtn: { en: 'Confirm and start', zh: '确认并开始' },
+    lockedChap: { en: 'Start the course to open the chapters.', zh: '请先开始课程,才能打开章节。' },
+    finishBy: { en: 'Your time for this course: finish by', zh: '本课程的学习期限:请在以下日期前完成' },
+    expiredMsg: { en: 'Your time for this course has ended. Please contact support.', zh: '您的学习期限已结束,请联系客服。' },
+    needLogin: { en: 'Please start the course first.', zh: '请先开始课程。' },
     plan: { en: 'Video storyboard (owner only, not a real video yet)', zh: '视频分镜脚本(仅管理员,还不是真正的视频)' },
     media: { en: 'Audio, picture and animation plan (owner only)', zh: '音频、图片、动画制作计划(仅管理员)' },
     chk: { en: 'Chapter check questions (owner only, with right answers)', zh: '章节小测题目(仅管理员,含标准答案)' },
@@ -123,7 +147,7 @@
     });
     if (r.status === 401) { try { localStorage.removeItem('mediaEngineToken'); } catch (e) {} window.location.href = '/login.html'; throw new Error('login'); }
     var j = await r.json().catch(function () { return { success: false }; });
-    if (!j.success) throw new Error(j.error || 'error');
+    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; throw er; }
     return j;
   }
 
@@ -198,10 +222,17 @@
           '<button class="light" id="pubBtn">' + esc(T(c.status === 'published' ? 'unpublish' : 'publish')) + '</button></div>';
       }
       html += '<div class="card"><h2>' + esc(L(c.title)) + '</h2><p>' + esc(L(c.summary)) + '</p><p>' + esc(T('langNote')) + '</p></div>';
+      var en = r.enrolment, canOpen = r.isOwner || (en && en.status === 'active');
+      if (!r.isOwner) {
+        if (!en) html += enrolCard(r);
+        else if (en.status === 'active') html += '<div class="deadline">' + esc(T('finishBy')) + ' <b>' + esc(new Date(en.deadlineAt).toLocaleDateString(lang() === 'zh' ? 'zh-CN' : 'en-GB')) + '</b></div>';
+        else html += '<div class="note">' + esc(T('expiredMsg')) + '</div>';
+      }
       r.modules.forEach(function (m) {
         html += '<div class="mod"><div class="mh"><span class="t">' + esc(T('module')) + ' ' + m.position + ': ' + esc(L(m.title)) + '</span></div>';
         m.chapters.forEach(function (ch) {
-          html += '<div class="chap" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + ch.id + '\'"><span class="n">' + ch.position + '</span><span>' + esc(L(ch.title)) + '</span></div>';
+          if (canOpen) html += '<div class="chap" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + ch.id + '\'"><span class="n">' + ch.position + '</span><span>' + esc(L(ch.title)) + '</span></div>';
+          else html += '<div class="chap locked"><span class="n">🔒</span><span>' + esc(L(ch.title)) + '</span></div>';
         });
         m.recordedTests.forEach(function (k) {
           html += '<div class="rec">🎙 ' + esc(T('recorded')) + ' · ' + esc(T(k.kind === 'audio' ? 'audio' : 'videoK')) + ' · ' + k.maxSeconds + ' ' + esc(T('secs')) + '<br>' + esc(L(k.prompt)) + '</div>';
@@ -221,6 +252,7 @@
       }
       html += '</div>';
       app.innerHTML = html;
+      wireEnrol(slug);
       var pb = document.getElementById('pubBtn');
       if (pb) pb.onclick = async function () {
         var toPub = c.status !== 'published';
@@ -275,11 +307,42 @@
         '<div>' + (r.next ? '<button class="main" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + r.next.id + '\'">' + esc(T('next')) + ' →</button>' : '') + '</div></div>';
       app.innerHTML = html;
       window.scrollTo(0, 0);
-    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
+    } catch (e) { if (e.needsEnrol || e.expired) { location.hash = '#/c/' + encodeURIComponent(slug); return; } if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
   }
   function blocksFromNote(n) {
     var items = lang() === 'zh' && n.zh && n.zh.length ? n.zh : (n.en || n.zh || []);
     return '<div class="lesson">' + (Array.isArray(items) ? items : [items]).map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') + '</div>';
+  }
+
+  /* ---------- starting a course ---------- */
+  var CZ = { 'Kenya': '肯尼亚', 'China': '中国', 'United States': '美国', 'United Kingdom': '英国', 'Nigeria': '尼日利亚', 'Ghana': '加纳', 'South Africa': '南非', 'Uganda': '乌干达', 'Tanzania': '坦桑尼亚', 'India': '印度', 'United Arab Emirates': '阿联酋', 'Canada': '加拿大', 'Australia': '澳大利亚', 'Germany': '德国', 'Other': '其他' };
+  function enrolCard(r) {
+    var d = r.details || {};
+    return '<div class="card form" id="enrolCard"><h2>' + esc(T('start')) + '</h2><p>' + esc(T('startHelp')) + '</p>' +
+      '<label>' + esc(T('legalName')) + '<input id="eName" value="' + esc(d.fullName) + '"' + (d.nameLocked ? ' disabled' : '') + ' autocomplete="name"></label>' +
+      (d.nameLocked ? '<div class="hint">' + esc(T('nameLockedHint')) + '</div>' : '') +
+      '<label>' + esc(T('country')) + '<select id="eCountry"><option value="">' + esc(T('chooseCountry')) + '</option>' +
+      (r.countries || []).map(function (c) { return '<option value="' + esc(c) + '"' + (c === d.country ? ' selected' : '') + '>' + esc(lang() === 'zh' ? (CZ[c] || c) : c) + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + esc(T('phone')) + '<input id="ePhone" value="' + esc(d.phone) + '" autocomplete="tel"></label>' +
+      '<label>' + esc(T('dob')) + '<input id="eDob" value="' + esc(d.dob) + '" placeholder="2000-01-31"></label><div class="hint">' + esc(T('dobHint')) + '</div>' +
+      '<label class="chk"><input type="checkbox" id="eOk"><span>' + esc(T('confirmBox')) + '</span></label>' +
+      '<div class="err" id="eErr"></div>' +
+      '<p><button class="main" id="eBtn">' + esc(T('confirmBtn')) + '</button></p></div>';
+  }
+  function wireEnrol(slug) {
+    var btn = document.getElementById('eBtn');
+    if (!btn) return;
+    btn.onclick = async function () {
+      var err = document.getElementById('eErr'); err.textContent = '';
+      btn.disabled = true;
+      try {
+        await api('/api/courses/' + encodeURIComponent(slug) + '/enrol', 'POST', {
+          legalName: document.getElementById('eName').value, country: document.getElementById('eCountry').value,
+          phone: document.getElementById('ePhone').value, dob: document.getElementById('eDob').value, confirm: document.getElementById('eOk').checked
+        });
+        showCourse(slug);
+      } catch (e) { if (e.message !== 'login') { err.textContent = e.message; btn.disabled = false; } }
+    };
   }
 
   /* ---------- routing ---------- */
