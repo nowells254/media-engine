@@ -82,6 +82,80 @@
     .blk small { color:var(--muted); font-weight:400; text-transform:none; display:block; margin:2px 0 4px; font-size:12px; }
     .adds { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 4px; }
     @media (max-width:640px) { .editor .row2 { grid-template-columns:1fr; } }
+    .owner.light { background:#f3f4fa; border-color:var(--border); color:var(--dark); }
+    .ohelp { font-size:13px; font-weight:400; margin-top:3px; opacity:.9; }
+    .seg { display:inline-flex; border:1px solid #d9b95a; border-radius:10px; overflow:hidden; background:white; }
+    .segb { border:none; background:white; padding:8px 12px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; color:#7a5b00; }
+    .segb.on { background:#7a5b00; color:white; }
+    .hero { background:linear-gradient(135deg,#4361ee,#7209b7); color:white; border-radius:16px; padding:22px; margin-bottom:16px; }
+    .hero h2 { margin:0 0 6px; font-size:22px; }
+    .hero p { margin:6px 0 10px; opacity:.92; font-size:14px; line-height:1.6; }
+    .hero .tag { background:rgba(255,255,255,.2); color:white; }
+    .hero .main { background:white; color:var(--brand); }
+    .pbar { height:10px; background:rgba(255,255,255,.25); border-radius:10px; overflow:hidden; margin:14px 0 6px; }
+    .pbar div { height:100%; background:#7CFFC4; border-radius:10px; transition:width .4s; }
+    .pmeta { font-size:13px; opacity:.95; margin-bottom:12px; }
+    .okbox { background:#e8fff6; border:1px solid #9be7c8; color:#0a7a55; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.6; }
+    .badbox { background:#fff1f3; border:1px solid #f5b5c0; color:#a3203a; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.6; }
+    .hero .okbox { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.4); color:white; }
+    .path .mod { border-radius:14px; }
+    .mod .mh { gap:12px; }
+    .mod .mn { width:34px; height:34px; border-radius:50%; background:var(--brand); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; font-size:15px; }
+    .mod.locked .mn { background:#d6d9e6; }
+    .mod.passed .mn { background:#0a7a55; }
+    .mod.locked { opacity:.78; }
+    .sub { display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:2px; }
+    .chip { font-size:12px; font-weight:800; padding:4px 10px; border-radius:20px; background:#eef1ff; color:var(--brand); flex:none; }
+    .chip.passed { background:#e5f8ef; color:var(--ok); }
+    .chip.locked { background:#eceef5; color:#7b8099; }
+    .chap .n.ok { background:#e5f8ef; color:var(--ok); }
+    .chap .n.cur { background:var(--brand); color:white; font-size:11px; }
+    .chap .n.lk { background:#eceef5; font-size:14px; }
+    .chap.current { background:#f6f7ff; font-weight:700; }
+    .chap[data-lock] { cursor:not-allowed; }
+    .player { position:sticky; top:0; z-index:25; background:white; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:14px; box-shadow:0 6px 18px rgba(30,30,80,.12); }
+    .prow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .prow select { padding:7px 8px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; }
+    .prow .main { padding:9px 14px; font-size:14px; }
+    .ck { font-size:13px; display:flex; gap:4px; align-items:center; }
+    .pinfo { font-size:12px; color:var(--muted); margin-left:auto; }
+    .pvoices { margin-top:6px; font-size:13px; }
+    .pvoices summary { cursor:pointer; color:var(--brand); font-weight:700; }
+    .vrow { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px; }
+    .vrow select { display:block; margin-top:3px; padding:6px; border:1px solid var(--border); border-radius:8px; max-width:230px; }
+    .vwarn { color:var(--bad); margin-top:6px; }
+    .ptip { font-size:12px; color:var(--muted); margin-top:6px; }
+    .w { cursor:pointer; border-radius:4px; }
+    .w:hover { background:#fff0a8; }
+    .spk { border:none; background:#eef1ff; border-radius:50%; width:22px; height:22px; font-size:11px; cursor:pointer; margin-left:3px; vertical-align:middle; padding:0; }
+    .pbtn { border:none; background:var(--brand); color:white; border-radius:50%; width:24px; height:24px; font-size:10px; cursor:pointer; margin-right:6px; vertical-align:middle; padding:0; flex:none; }
+    .ptd { width:34px; text-align:center; }
+    .reading { background:#fff7cf !important; outline:2px solid #ffd966; border-radius:6px; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .pair .tr, .lesson .tr { background:#f5f9ff; border-left:3px solid #9db4ff; padding:6px 10px; border-radius:6px; }
+    .trlabel { font-size:12px; font-weight:800; color:var(--brand); margin-top:10px; }
+    @media (max-width:640px) { .pair { grid-template-columns:1fr; gap:0; } }
+    @media (max-width:640px) { .ptip { display:none; } .player { padding:8px; } }
+    .qhead { font-weight:700; margin-bottom:10px; }
+    .qq { display:flex; gap:12px; border:1px solid var(--border); border-radius:12px; padding:14px; margin:12px 0; background:#fcfcff; }
+    .qq.good { border-color:#9be7c8; background:#f3fff9; }
+    .qq.badq { border-color:#f5b5c0; background:#fff7f8; }
+    .qn { width:28px; height:28px; border-radius:50%; background:#eef1ff; color:var(--brand); font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; font-size:13px; }
+    .qbody { flex:1; min-width:0; }
+    .qs { font-size:16px; line-height:1.7; margin-bottom:8px; }
+    .b1 { display:block; }
+    .b2 { display:block; font-size:13px; color:var(--muted); line-height:1.5; }
+    .opt { display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border:1px solid var(--border); border-radius:10px; margin:6px 0; cursor:pointer; font-size:15px; background:white; font-weight:400; }
+    .opt:hover { border-color:var(--brand); }
+    .opt input { margin-top:5px; }
+    .ty { width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--border); border-radius:10px; font-family:inherit; }
+    .ebtn.big { padding:9px 14px; font-size:14px; }
+    .mk { font-size:14px; margin-top:8px; }
+    .mk.ok { color:var(--ok); font-weight:700; }
+    .mk.no { color:var(--bad); }
+    .qsum { margin-top:14px; }
+    .qerr { color:var(--bad); font-size:14px; margin-top:8px; }
+    .chap .n { transition:none; }
     .msg { text-align:center; color:var(--muted); padding:40px 10px; font-size:15px; }
     @media (max-width:560px) { .lesson { font-size:15px; } }
   </style>
@@ -147,6 +221,39 @@
     right: { en: 'Right answer', zh: '正确答案' }, accepts: { en: 'Accepted answers', zh: '可接受的答案' },
     listen: { en: 'Listen', zh: '听' }, sentence: { en: 'The audio says', zh: '音频内容' },
     translations: { en: 'Translations of the practice sentences', zh: '练习句子的翻译' },
+    listenChapter: { en: 'Listen to this chapter', zh: '听本章' }, pause: { en: 'Pause', zh: '暂停' }, resume: { en: 'Resume', zh: '继续播放' },
+    prevPart: { en: 'Previous part', zh: '上一段' }, nextPart: { en: 'Next part', zh: '下一段' }, replay: { en: 'Replay this part', zh: '重播这一段' },
+    speed: { en: 'Speed', zh: '速度' }, vslow: { en: 'Very slow', zh: '很慢' }, slow: { en: 'Slow', zh: '慢' }, normal: { en: 'Normal', zh: '正常' },
+    chinese: { en: 'Chinese', zh: '中文' }, voices: { en: 'Voice settings', zh: '声音设置' }, enVoice: { en: 'English voice', zh: '英语声音' }, zhVoice: { en: 'Chinese voice', zh: '中文声音' },
+    testVoice: { en: 'Test', zh: '试听' }, partOf: { en: 'Part {a} of {b}', zh: '第 {a} 段,共 {b} 段' },
+    noVoice: { en: 'This device has no {l} voice. Please install one in your system settings, or use Chrome or Edge on a computer.', zh: '本设备没有{l}语音。请在系统设置中安装,或在电脑上使用 Chrome 或 Edge 浏览器。' },
+    tapHint: { en: 'Tip: tap any English word to hear it, tap 🔊 to hear the whole sentence, tap ▶ to hear one part. Everything is read slowly.', zh: '小提示:点击任何英语单词可听发音,点击 🔊 听整个句子,点击 ▶ 听这一段。所有内容都以慢速朗读。' },
+    noCheckDone: { en: 'This chapter has no check, so it is marked finished.', zh: '本章没有小测,已标记为完成。' },
+    checkHelpShort: { en: '{total} questions. You need {need} correct to pass.', zh: '共 {total} 题,答对 {need} 题即通过。' },
+    practiceOnly: { en: 'Owner practice: this attempt is not recorded.', zh: '管理员练习:本次作答不会被记录。' },
+    listenHint: { en: 'It plays slowly. Listen as many times as you like.', zh: '播放速度很慢,可以反复听。' },
+    typeHere: { en: 'Type your answer here', zh: '在这里输入答案' }, submit: { en: 'Hand in my answers', zh: '提交答案' },
+    unanswered: { en: 'Some questions are not answered. Hand in anyway?', zh: '还有题目没有作答,确定要提交吗?' },
+    correct: { en: 'Correct', zh: '正确' }, wrong: { en: 'Not correct', zh: '错误' }, rightAnswer: { en: 'Right answer', zh: '正确答案' },
+    score: { en: 'Score: {s} / {t}', zh: '得分:{s} / {t}' },
+    passedMsg: { en: 'Passed! The next step is open.', zh: '通过!下一步已解锁。' },
+    failedMsg: { en: 'Not passed yet. Read the lesson again, then try again with new questions.', zh: '还没有通过。请再读一遍课文,然后用新的题目再试一次。' },
+    goNext: { en: 'Continue', zh: '继续' }, tryAgain: { en: 'Try again with new questions', zh: '换一组题再试' }, review: { en: 'Read the lesson again', zh: '重读课文' },
+    daysLimit: { en: '{d} days to finish', zh: '学习期限 {d} 天' }, progressOf: { en: '{a} of {b} steps done ({p}%)', zh: '已完成 {a} / {b} 步({p}%)' },
+    'continue': { en: 'Continue learning', zh: '继续学习' }, startLearning: { en: 'Start learning', zh: '开始学习' },
+    allDone: { en: 'You have finished every chapter and module test. The final exam opens in the next update.', zh: '您已完成所有章节和模块测验。期末考试将在下一次更新中开放。' },
+    stDone: { en: 'Done', zh: '已完成' }, stNow: { en: 'In progress', zh: '进行中' }, stLocked: { en: 'Locked', zh: '未解锁' },
+    testSub: { en: '{n} questions · pass mark {p}%', zh: '{n} 题 · 及格线 {p}%' }, soonTag: { en: 'coming soon', zh: '即将开放' },
+    finalLocked: { en: 'Opens after you pass every chapter check and module test.', zh: '通过所有章节小测和模块测验后开放。' },
+    finalSoon: { en: 'The final exam opens in the next update.', zh: '期末考试将在下一次更新中开放。' },
+    passToUnlock: { en: 'Pass the check to unlock the next step', zh: '通过小测后解锁下一步' }, goModuleTest: { en: 'Go to the module test', zh: '去做模块测验' },
+    backCourse: { en: 'Back to the course', zh: '返回课程' }, courseWord: { en: 'Course', zh: '课程' },
+    chapterCheck: { en: 'Chapter check', zh: '章节小测' },
+    checkHelp: { en: '{show} questions. Get {pass} right to unlock the next step. You can try as many times as you like.', zh: '共 {show} 题,答对 {pass} 题即可解锁下一步,可以无限次重试。' },
+    startCheck: { en: 'Start the chapter check', zh: '开始章节小测' },
+    lockedStep: { en: 'Locked. Pass the earlier steps first.', zh: '已锁定,请先通过前面的内容。' },
+    testHelp: { en: '{n} questions, mixed from the whole module, with listening and typing. Pass mark {p}%. You can try as many times as you like; every try has new questions.', zh: '共 {n} 题,包含听力和打字题。及格线 {p}%。可以无限次重试,每次题目都不同。' },
+    startTest: { en: 'Start the module test', zh: '开始模块测验' },
     langNote: { en: 'The lesson text is written in Chinese on purpose. The toggle changes the titles, buttons and questions.', zh: '课文本身用中文讲解。切换语言会改变标题、按钮和题目的语言。' }
   };
   function lang() { return (window.ME_LANG && window.ME_LANG()) === 'en' ? 'en' : 'zh'; }
@@ -163,77 +270,355 @@
   async function api(path, method, body) {
     var r = await fetch(path, {
       method: method || 'GET',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      headers: Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, mode === 'learner' ? { 'X-View': 'learner' } : {}),
       body: body ? JSON.stringify(body) : undefined
     });
     if (r.status === 401) { try { localStorage.removeItem('mediaEngineToken'); } catch (e) {} window.location.href = '/login.html'; throw new Error('login'); }
     var j = await r.json().catch(function () { return { success: false }; });
-    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; throw er; }
+    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; er.locked = j.locked; throw er; }
     return j;
   }
 
-  /* ---------- lesson blocks ---------- */
+  /* ================= modes: owner view / learner view / edit ================= */
+  var state = { admin: false, owner: false };
+  var mode = 'owner';
+  try { mode = sessionStorage.getItem('meMode') || 'owner'; } catch (e) {}
+  if (['owner', 'learner', 'edit'].indexOf(mode) < 0) mode = 'owner';
+  var editMode = mode === 'edit';
+  function setMode(m) { mode = m; editMode = m === 'edit'; try { sessionStorage.setItem('meMode', m); } catch (e) {} route(); }
+  function enc(s) { return encodeURIComponent(s); }
+
+  function modeBar(slug) {
+    if (!state.admin) return '';
+    var segs = [['owner', 'Owner view'], ['learner', 'Learner view'], ['edit', 'Edit mode']].map(function (x) {
+      return '<button class="segb' + (mode === x[0] ? ' on' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
+    }).join('');
+    var help = mode === 'learner'
+      ? 'You see exactly what a learner sees: padlocks, no answers. Your test progress is real, so use "Start over" to try the course again from the beginning.'
+      : mode === 'edit' ? 'You can change, add, move and delete anything in the course.'
+      : 'You see everything open, with the right answers.';
+    return '<div class="owner"><div style="flex:1;min-width:240px;"><b>Owner controls</b><div class="ohelp">' + help + '</div></div><span class="seg">' + segs + '</span>' +
+      (mode === 'learner' && slug ? '<button class="ebtn" id="resetTest">↺ Start over as a new learner</button>' : '') + '</div>';
+  }
+
+  /* ================= audio reader ================= */
+  var Voice = (function () {
+    var synth = window.speechSynthesis || null, voices = [], keep = [];
+    var SPEEDS = { vslow: { en: 0.5, zh: 0.7 }, slow: { en: 0.7, zh: 0.85 }, normal: { en: 0.9, zh: 1 } };
+    var cfg = { speed: 'vslow', en: '', zh: '', readZh: true, readEn: true };
+    try { var sv = JSON.parse(localStorage.getItem('meVoice') || '{}'); for (var k in sv) if (k in cfg) cfg[k] = sv[k]; } catch (e) {}
+    if (!SPEEDS[cfg.speed]) cfg.speed = 'vslow';
+    function save() { try { localStorage.setItem('meVoice', JSON.stringify(cfg)); } catch (e) {} }
+    function refresh() { voices = synth ? synth.getVoices() : []; if (listeners.voices) listeners.voices(); }
+    var listeners = {};
+    if (synth) { refresh(); try { synth.onvoiceschanged = refresh; } catch (e) {} }
+
+    function forLang(l) { var p = l === 'en' ? 'en' : 'zh'; return voices.filter(function (v) { return (v.lang || '').toLowerCase().replace('_', '-').indexOf(p) === 0; }); }
+    function pick(l) {
+      var list = forLang(l), want = cfg[l];
+      if (want) { for (var i = 0; i < list.length; i++) if (list[i].name === want) return list[i]; }
+      var good = l === 'en' ? /natural|online|google|aria|jenny|samantha|zira|guy|davis/i : /xiaoxiao|xiaoyi|yunxi|yunyang|huihui|ting|google|natural|online/i;
+      var pref = l === 'en' ? /en[-_]us/i : /zh[-_]cn/i, best = null, i2;
+      for (i2 = 0; i2 < list.length; i2++) if (pref.test(list[i2].lang) && good.test(list[i2].name)) return list[i2];
+      for (i2 = 0; i2 < list.length; i2++) if (pref.test(list[i2].lang)) return list[i2];
+      return list[0] || null;
+    }
+    var token = 0, items = [], idx = -1, state2 = 'idle';
+    function notify() { if (listeners.state) listeners.state({ state: state2, idx: idx, total: items.length }); }
+
+    function speakOne(seg, done) {
+      if (!synth) { done(); return; }
+      var u = new SpeechSynthesisUtterance(seg.t);
+      u.lang = seg.l === 'en' ? 'en-US' : 'zh-CN';
+      var v = pick(seg.l); if (v) { try { u.voice = v; u.lang = v.lang || u.lang; } catch (e) {} }
+      u.rate = SPEEDS[cfg.speed][seg.l]; u.pitch = 1;
+      var fired = false, fin = function () { if (fired) return; fired = true; done(); };
+      u.onend = fin; u.onerror = fin;
+      keep.push(u); if (keep.length > 20) keep.shift();
+      synth.speak(u);
+      // safety: some browsers never report the end of a short phrase
+      setTimeout(function () { if (!fired && !synth.speaking && !synth.pending) fin(); }, Math.max(2500, seg.t.length * 260));
+    }
+    function mark(el) {
+      Array.prototype.forEach.call(document.querySelectorAll('.reading'), function (n) { n.classList.remove('reading'); });
+      if (el) { el.classList.add('reading'); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+    }
+    function hard() { token++; if (synth) { try { synth.cancel(); } catch (e) {} } }
+
+    // text -> pieces of Chinese and English. English runs are split into sentences.
+    var EN = /[A-Za-z][A-Za-z0-9'’\-]*(?:[\s,.;:!?\/()]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*[.!?]?/g;
+    function segments(text) {
+      text = String(text || '').replace(/\/[^\/\n]*[ɐ-˿Ͱ-Ͽ][^\/\n]*\//g, ' ').replace(/_{2,}/g, ' ， ').replace(/[→⇒]/g, ' ').replace(/\s+/g, ' ');
+      var out = [], last = 0, m;
+      function zh(s) { if (/[㐀-鿿]/.test(s)) out.push({ t: s.replace(/[()（）\[\]\/|｜]/g, '，'), l: 'zh' }); }
+      EN.lastIndex = 0;
+      while ((m = EN.exec(text))) {
+        zh(text.slice(last, m.index));
+        m[0].split(/(?<=[.!?])\s+/).forEach(function (s) { s = s.replace(/[\/()]/g, ', ').replace(/\s+/g, ' ').trim(); if (/[A-Za-z]/.test(s)) out.push({ t: s, l: 'en' }); });
+        last = m.index + m[0].length;
+      }
+      zh(text.slice(last));
+      return out;
+    }
+    function textOf(el) {
+      var c = el.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('.spk,.pbtn,.ptd'), function (n) { n.remove(); });
+      if (c.tagName === 'TR') return Array.prototype.map.call(c.children, function (td) { return td.textContent; }).join(' ｜ ');
+      return c.textContent;
+    }
+    function filtered(segs) { return segs.filter(function (s) { return s.l === 'en' ? cfg.readEn : cfg.readZh; }); }
+
+    function run(i, once) {
+      var my = ++token;
+      if (synth) { try { synth.cancel(); } catch (e) {} }
+      state2 = 'playing';
+      function nextItem(n) {
+        if (my !== token) return;
+        if (n < 0 || n >= items.length) { finish(); return; }
+        idx = n; mark(items[n].el); notify();
+        var segs = filtered(items[n].segs);
+        (function one(j) {
+          if (my !== token) return;
+          if (j >= segs.length) { if (once) { finish(); } else setTimeout(function () { nextItem(n + 1); }, 500); return; }
+          speakOne(segs[j], function () { if (my !== token) return; setTimeout(function () { one(j + 1); }, segs[j].l === 'en' ? 350 : 150); });
+        })(0);
+      }
+      setTimeout(function () { nextItem(i); }, 80);
+    }
+    function finish() { state2 = 'idle'; mark(null); notify(); }
+
+    return {
+      supported: !!synth, cfg: cfg, speeds: SPEEDS, save: save,
+      forLang: forLang, onVoices: function (f) { listeners.voices = f; }, onState: function (f) { listeners.state = f; },
+      collect: function (root) {
+        items = [];
+        Array.prototype.forEach.call(root.querySelectorAll('[data-read]'), function (el) {
+          var segs = segments(textOf(el)); if (segs.length) items.push({ el: el, segs: segs });
+        });
+        return items.length;
+      },
+      playAll: function (from) { run(from == null ? (idx > -1 && state2 === 'paused' ? idx : 0) : from, false); },
+      playEl: function (el) { var n = items.findIndex(function (x) { return x.el === el; }); if (n < 0) { var segs = segments(textOf(el)); items.push({ el: el, segs: segs }); n = items.length - 1; } run(n, true); },
+      pause: function () { hard(); state2 = 'paused'; notify(); },
+      stop: function () { hard(); idx = -1; state2 = 'idle'; mark(null); notify(); },
+      step: function (d) { var n = Math.max(0, Math.min(items.length - 1, (idx < 0 ? 0 : idx) + d)); run(n, state2 !== 'playing' && state2 !== 'paused' ? true : false); },
+      replay: function () { if (idx > -1) run(idx, true); },
+      say: function (text, l) {
+        hard(); state2 = 'idle'; mark(null); notify();
+        var my = token; setTimeout(function () { if (my === token) speakOne({ t: String(text), l: l || 'en' }, function () {}); }, 80);
+      },
+      seg: segments, info: function () { return { idx: idx, total: items.length, state: state2 }; }
+    };
+  })();
+  window.__speak = function (t) { Voice.say(t, 'en'); };
+
+  /* English words and sentences become clickable: tap a word to hear it, tap 🔊 to hear the whole sentence. */
+  var OPEN = '', CLOSE = '';
+  var EN_RUN = /[A-Za-z][A-Za-z0-9'’\-]*(?:[\s,.;:!?\/()]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*[.!?]*/g;
+  function plainEn(s) { return s.replace(/[]/g, '').replace(/[\/()]/g, ', ').replace(/\s+/g, ' ').trim(); }
+  function sentHtml(run) {
+    return run.split(/(?<=[.!?])\s+/).map(function (s) {
+      var words = s.split(/(\s+)/).map(function (w) {
+        if (/^\s+$/.test(w)) return w;
+        var clean = w.replace(/[]/g, '').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9'’]+$/g, '');
+        return clean ? '<span class="w" data-w="' + esc(clean) + '">' + esc(w) + '</span>' : esc(w);
+      }).join('');
+      return '<span class="sent" data-s="' + esc(plainEn(s)) + '">' + words + '<button class="spk" title="Hear this sentence" aria-label="Hear this sentence">🔊</button></span>';
+    }).join(' ');
+  }
+  var IPA_SPLIT = /(\/[^\/\n]*[ɐ-˿Ͱ-Ͽ][^\/\n]*\/)/;
+  function enWrapPart(t) {
+    var out = '', last = 0, m;
+    EN_RUN.lastIndex = 0;
+    while ((m = EN_RUN.exec(t))) {
+      if (!/[A-Za-z]/.test(m[0])) continue;
+      out += esc(t.slice(last, m.index)) + sentHtml(m[0]);
+      last = m.index + m[0].length;
+    }
+    return out + esc(t.slice(last));
+  }
+  function richA(raw) {
+    var t = String(raw == null ? '' : raw).replace(/\*\*(.+?)\*\*/g, OPEN + '$1' + CLOSE);
+    // phonetic symbols between slashes, like /bɪg/, are shown as they are: they are not English words
+    var out = t.split(IPA_SPLIT).map(function (p, k) { return k % 2 ? esc(p) : enWrapPart(p); }).join('');
+    return out.replace(//g, '<strong>').replace(//g, '</strong>');
+  }
+  var PB = '<button class="pbtn" title="Play this part" aria-label="Play this part">▶</button> ';
+  // two languages side by side (stacked on a phone): primary language first, the other smaller
+  function bil(o) {
+    if (!o) return '';
+    var a = lang() === 'zh' ? o.zh : o.en, b = lang() === 'zh' ? o.en : o.zh;
+    return '<span class="b1">' + richA(a || b || '') + '</span>' + (a && b && a !== b ? '<span class="b2">' + richA(b) + '</span>' : '');
+  }
+
+  /* ---------- lesson blocks (Chinese, with the English side when there is one) ---------- */
+  function tableHtml(head, rows) {
+    return '<table><thead><tr data-read>' + (head || []).map(function (h) { return '<th>' + richA(h) + '</th>'; }).join('') + '<th class="ptd">' + PB + '</th></tr></thead><tbody>' +
+      (rows || []).map(function (r) { return '<tr data-read>' + r.map(function (c) { return '<td>' + richA(c) + '</td>'; }).join('') + '<td class="ptd">' + PB + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
   function blocks(list) {
     return (list || []).map(function (b) {
-      if (b.t === 'p') return '<p>' + rich(b.text) + '</p>';
-      if (b.t === 'ul' || b.t === 'ol') return '<' + b.t + '>' + (b.items || []).map(function (i) { return '<li>' + rich(i) + '</li>'; }).join('') + '</' + b.t + '>';
-      if (b.t === 'table') {
-        return '<table><thead><tr>' + (b.head || []).map(function (h) { return '<th>' + rich(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-          (b.rows || []).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + rich(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+      if (b.t === 'p') {
+        var z = '<p data-read>' + PB + richA(b.text) + '</p>';
+        return b.text_en ? '<div class="pair">' + z + '<p class="tr" data-read>' + PB + richA(b.text_en) + '</p></div>' : z;
       }
+      if (b.t === 'ul' || b.t === 'ol') {
+        var li = function (a) { return a.map(function (i) { return '<li data-read>' + PB + richA(i) + '</li>'; }).join(''); };
+        var z2 = '<' + b.t + '>' + li(b.items || []) + '</' + b.t + '>';
+        return b.items_en && b.items_en.length ? '<div class="pair">' + z2 + '<' + b.t + ' class="tr">' + li(b.items_en) + '</' + b.t + '></div>' : z2;
+      }
+      if (b.t === 'table') return tableHtml(b.head, b.rows) + (b.head_en ? '<div class="trlabel">English</div>' + tableHtml(b.head_en, b.rows_en) : '');
       return '';
     }).join('');
   }
 
-  /* ---------- questions (owner preview) ---------- */
-  function speak(text) {
-    try {
-      if (!window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+  /* ---------- the player bar ---------- */
+  function playerHtml() {
+    var sp = Voice.speeds, cur = Voice.cfg.speed;
+    return '<div class="player" id="player"><div class="prow">' +
+      '<button class="main" id="pPlay">▶ ' + esc(T('listenChapter')) + '</button>' +
+      '<button class="ebtn" id="pPrev" title="' + esc(T('prevPart')) + '">⏮</button><button class="ebtn" id="pNext" title="' + esc(T('nextPart')) + '">⏭</button>' +
+      '<button class="ebtn" id="pRep">🔁 ' + esc(T('replay')) + '</button><button class="ebtn" id="pStop">⏹</button>' +
+      '<select id="pSpeed" title="' + esc(T('speed')) + '">' + Object.keys(sp).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T('speed')) + ': ' + esc(T(k)) + '</option>'; }).join('') + '</select>' +
+      '<label class="ck"><input type="checkbox" id="pZh"' + (Voice.cfg.readZh ? ' checked' : '') + '> ' + esc(T('chinese')) + '</label>' +
+      '<label class="ck"><input type="checkbox" id="pEn"' + (Voice.cfg.readEn ? ' checked' : '') + '> English</label>' +
+      '<span class="pinfo" id="pInfo"></span></div>' +
+      '<details class="pvoices"><summary>' + esc(T('voices')) + '</summary><div class="vrow"><label>' + esc(T('enVoice')) + '<select id="pVoiceEn"></select></label> <button class="ebtn" data-testv="en">' + esc(T('testVoice')) + '</button>' +
+      '<label>' + esc(T('zhVoice')) + '<select id="pVoiceZh"></select></label> <button class="ebtn" data-testv="zh">' + esc(T('testVoice')) + '</button></div><div class="vwarn" id="vWarn"></div></details>' +
+      '<div class="ptip">' + esc(T('tapHint')) + '</div></div>';
   }
-  window.__speak = speak;
+  function wirePlayer() {
+    var $ = function (i) { return document.getElementById(i); };
+    if (!$('player')) return;
+    var n = Voice.collect(document.getElementById('readArea') || document.body);
+    function fillVoices() {
+      ['en', 'zh'].forEach(function (l) {
+        var sel = $(l === 'en' ? 'pVoiceEn' : 'pVoiceZh'); if (!sel) return;
+        var list = Voice.forLang(l);
+        sel.innerHTML = '<option value="">(auto)</option>' + list.map(function (v) { return '<option value="' + esc(v.name) + '"' + (Voice.cfg[l] === v.name ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('');
+      });
+      var warn = [];
+      if (!Voice.supported) warn.push(T('noVoice', { l: 'speech' }));
+      else { if (!Voice.forLang('zh').length) warn.push(T('noVoice', { l: '中文' })); if (!Voice.forLang('en').length) warn.push(T('noVoice', { l: 'English' })); }
+      if ($('vWarn')) $('vWarn').textContent = warn.join(' ');
+    }
+    fillVoices(); Voice.onVoices(fillVoices);
+    Voice.onState(function (s) {
+      var pl = $('pPlay'); if (!pl) return;
+      pl.textContent = s.state === 'playing' ? '⏸ ' + T('pause') : s.state === 'paused' ? '▶ ' + T('resume') : '▶ ' + T('listenChapter');
+      $('pInfo').textContent = s.idx > -1 ? T('partOf', { a: s.idx + 1, b: s.total }) : '';
+    });
+    $('pPlay').onclick = function () { var i = Voice.info(); if (i.state === 'playing') Voice.pause(); else { Voice.collect(document.getElementById('readArea') || document.body); Voice.playAll(i.state === 'paused' ? i.idx : 0); } };
+    $('pStop').onclick = function () { Voice.stop(); };
+    $('pPrev').onclick = function () { Voice.step(-1); };
+    $('pNext').onclick = function () { Voice.step(1); };
+    $('pRep').onclick = function () { Voice.replay(); };
+    $('pSpeed').onchange = function () { Voice.cfg.speed = this.value; Voice.save(); };
+    $('pZh').onchange = function () { Voice.cfg.readZh = this.checked; Voice.save(); };
+    $('pEn').onchange = function () { Voice.cfg.readEn = this.checked; Voice.save(); };
+    $('pVoiceEn').onchange = function () { Voice.cfg.en = this.value; Voice.save(); };
+    $('pVoiceZh').onchange = function () { Voice.cfg.zh = this.value; Voice.save(); };
+    if (!n) $('pPlay').disabled = true;
+  }
+
+  /* ---------- questions (owner preview, with right answers) ---------- */
   function questionHtml(q, n) {
     var b = q.body || {}, a = q.answer || {}, h = '<div class="q"><div class="k">' + n + ' · ' + esc(q.kind) + '</div>';
     if (q.kind === 'choose' || q.kind === 'typed') h += '<div>' + esc(L(b.stem)) + '</div>';
     if (q.kind === 'listen_choose' || q.kind === 'dictation') {
-      h += '<div>' + esc(T('sentence')) + ': <b translate="no">' + esc(b.audio_text) + '</b> <button class="light" onclick="__speak(' + esc(JSON.stringify(b.audio_text)).replace(/&quot;/g, '&quot;') + ')">' + esc(T('listen')) + '</button></div>';
+      h += '<div>' + esc(T('sentence')) + ': <b translate="no">' + esc(b.audio_text) + '</b> <button class="light" data-lis-text="' + esc(b.audio_text) + '">' + esc(T('listen')) + '</button></div>';
     }
-    if (b.options) {
-      h += b.options.map(function (o, i) { return '<div class="o' + (i === a.correct ? ' right' : '') + '">' + (i === a.correct ? '✔ ' : '○ ') + esc(L(o)) + '</div>'; }).join('');
-    }
+    if (b.options) h += b.options.map(function (o, i) { return '<div class="o' + (i === a.correct ? ' right' : '') + '">' + (i === a.correct ? '✔ ' : '○ ') + esc(L(o)) + '</div>'; }).join('');
     if (a.accept) h += '<div class="o right">' + esc(T('accepts')) + ': <span translate="no">' + esc(a.accept.join('  /  ')) + '</span></div>';
     if (a.explain) h += '<div class="ex">' + esc(L(a.explain)) + '</div>';
     return h + '</div>';
   }
 
-  /* ---------- screens ---------- */
-  var state = { owner: false };
+  /* ================= chapter checks and module tests ================= */
+  var quizAudio = [];
+  function startQuiz(box, slug, kind, id, opts) {
+    opts = opts || {};
+    box.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    api('/api/courses/' + enc(slug) + '/quiz/start', 'POST', { kind: kind, id: id }).then(function (q) {
+      if (q.noCheck) { box.innerHTML = '<div class="okbox">' + esc(T('noCheckDone')) + '</div>'; if (opts.onPassed) opts.onPassed(); return; }
+      renderQuiz(box, slug, kind, id, q, opts);
+    }).catch(function (e) {
+      if (e.message === 'login') return;
+      box.innerHTML = '<div class="msg">' + esc(e.message || T('err')) + '</div>';
+    });
+  }
+  function renderQuiz(box, slug, kind, id, q, opts) {
+    quizAudio = [];
+    var h = '<div class="qhead">' + esc(T('checkHelpShort', { total: q.total, need: q.need })) + (state.admin && mode !== 'learner' ? '<div class="ohelp">' + esc(T('practiceOnly')) + '</div>' : '') + '</div>';
+    q.questions.forEach(function (it, i) {
+      h += '<div class="qq" data-i="' + i + '"><div class="qn">' + (i + 1) + '</div><div class="qbody">';
+      if (it.stem) h += '<div class="qs">' + bil(it.stem) + '</div>';
+      if (it.audioText) { quizAudio[i] = it.audioText; h += '<div class="qs"><button class="ebtn big" data-lis="' + i + '">🔊 ' + esc(T('listen')) + '</button> <span class="b2">' + esc(T('listenHint')) + '</span></div>'; }
+      if (it.options) {
+        h += it.options.map(function (o, k) { return '<label class="opt"><input type="radio" name="q' + i + '" value="' + k + '"><span>' + bil(o) + '</span></label>'; }).join('');
+      } else {
+        h += '<input class="ty" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(T('typeHere')) + '">';
+      }
+      h += '<div class="qres"></div></div></div>';
+    });
+    h += '<div class="qerr" id="qErr"></div><p><button class="main" id="qSubmit">' + esc(T('submit')) + '</button></p>';
+    box.innerHTML = h;
+    box.querySelector('#qSubmit').onclick = async function () {
+      var btn = this, answers = [];
+      box.querySelectorAll('.qq').forEach(function (el, i) {
+        var r = el.querySelector('input[type=radio]:checked'), t = el.querySelector('.ty');
+        answers[i] = t ? t.value : (r ? Number(r.value) : -1);
+      });
+      if (answers.some(function (a) { return a === -1 || a === ''; }) && !confirm(T('unanswered'))) return;
+      btn.disabled = true;
+      try {
+        var res = await api('/api/courses/' + enc(slug) + '/quiz/' + q.attemptId + '/submit', 'POST', { answers: answers });
+        showResults(box, slug, kind, id, q, res, opts);
+      } catch (e) { btn.disabled = false; if (e.message !== 'login') box.querySelector('#qErr').textContent = e.message; }
+    };
+  }
+  function showResults(box, slug, kind, id, q, res, opts) {
+    box.querySelectorAll('.qq').forEach(function (el, i) {
+      var r = res.results[i] || {}; el.classList.add(r.correct ? 'good' : 'badq');
+      el.querySelectorAll('input').forEach(function (x) { x.disabled = true; });
+      var h = r.correct ? '<div class="mk ok">✓ ' + esc(T('correct')) + '</div>'
+        : '<div class="mk no">✗ ' + esc(T('wrong')) + (r.right ? ' · ' + esc(T('rightAnswer')) + ': <b>' + bil(r.right) + '</b>' : '') + '</div>';
+      if (r.explain) h += '<div class="ex">' + esc(L(r.explain)) + '</div>';
+      el.querySelector('.qres').innerHTML = h;
+    });
+    var sub = box.querySelector('#qSubmit'); if (sub) sub.parentNode.remove();
+    var tail = '<div class="qsum ' + (res.passed ? 'okbox' : 'badbox') + '"><b>' + esc(T('score', { s: res.score, t: res.total })) + '</b> · ' + esc(T(res.passed ? 'passedMsg' : 'failedMsg')) + '<p>';
+    if (res.passed) tail += '<button class="main" id="qNext">' + esc(T('goNext')) + '</button> ';
+    tail += '<button class="' + (res.passed ? 'light' : 'main') + '" id="qAgain">' + esc(T('tryAgain')) + '</button> ' + (opts.review ? '<button class="light" id="qReview">' + esc(T('review')) + '</button>' : '') + '</p></div>';
+    box.insertAdjacentHTML('beforeend', tail);
+    box.querySelector('.qsum').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    box.querySelector('#qAgain').onclick = function () { startQuiz(box, slug, kind, id, opts); };
+    var nx = box.querySelector('#qNext'); if (nx) nx.onclick = function () { if (opts.onContinue) opts.onContinue(); };
+    var rv = box.querySelector('#qReview'); if (rv) rv.onclick = function () { opts.review(); };
+    if (res.passed && opts.onPassed) opts.onPassed();
+  }
 
+  /* ================= screens ================= */
   async function showList() {
     document.getElementById('hTitle').textContent = T('courses');
     app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
     try {
       var r = await api('/api/courses');
-      state.owner = r.isOwner;
-      var newBtn = '';
-      if (r.isOwner) newBtn = '<div class="owner"><b>' + esc(T('ownerBar')) + '</b><button class="light" id="editToggle">' + (editMode ? '✎ Edit mode is ON (click to turn off)' : '✎ Turn on edit mode') + '</button></div>' + (editMode ? '<p><button class="ebtn" id="newCourse">+ New course</button></p>' : '');
-      if (!r.courses.length) { app.innerHTML = newBtn + '<div class="msg">' + esc(T('none')) + '</div>'; wireTop(); return; }
-      app.innerHTML = newBtn +
-        r.courses.map(function (c) {
-          return '<div class="card"><h2>' + esc(L(c.title)) + '</h2>' +
-            (r.isOwner ? '<span class="tag ' + (c.status === 'published' ? 'pub' : 'draft') + '">' + esc(T(c.status === 'published' ? 'published' : 'draft')) + '</span>' : '') +
-            '<span class="tag">' + c.modules + ' ' + esc(T('modules')) + '</span><span class="tag">' + c.chapters + ' ' + esc(T('chapters')) + '</span>' +
-            '<p>' + esc(L(c.summary)) + '</p>' +
-            '<a class="main" href="#/c/' + encodeURIComponent(c.slug) + '">' + esc(T('open')) + '</a></div>';
-        }).join('');
+      state.admin = !!r.admin; state.owner = r.isOwner;
+      var top = modeBar(null) + (editMode ? '<p><button class="ebtn" id="newCourse">+ New course</button></p>' : '');
+      var list = r.courses.slice().sort(function (a, b) { return b.chapters - a.chapters; });
+      if (!list.length) { app.innerHTML = top + '<div class="msg">' + esc(T('none')) + '</div>'; wireTop(); return; }
+      app.innerHTML = top + list.map(function (c) {
+        return '<div class="card cc"><h2>' + esc(L(c.title)) + '</h2>' +
+          (state.admin ? '<span class="tag ' + (c.status === 'published' ? 'pub' : 'draft') + '">' + esc(T(c.status === 'published' ? 'published' : 'draft')) + '</span>' : '') +
+          '<span class="tag">' + c.modules + ' ' + esc(T('modules')) + '</span><span class="tag">' + c.chapters + ' ' + esc(T('chapters')) + '</span>' +
+          '<p>' + esc(L(c.summary)) + '</p>' +
+          '<a class="main" href="#/c/' + enc(c.slug) + '">' + esc(T('open')) + '</a></div>';
+      }).join('');
       wireTop();
     } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + '</div>'; }
   }
   function wireTop() {
-    var t = document.getElementById('editToggle'); if (t) t.onclick = function () { setEdit(!editMode); };
     var n = document.getElementById('newCourse');
     if (n) n.onclick = function () {
       askForm('New course', [
@@ -242,123 +627,229 @@
         { k: 'sz', label: 'Summary (中文)', type: 'area' }, { k: 'se', label: 'Summary (English)', type: 'area' }
       ], async function (v) {
         var res = await adm('/courses', 'POST', { slug: v.slug, title: { zh: v.tz, en: v.te }, summary: { zh: v.sz, en: v.se } });
-        toast('Course created as a draft.'); location.hash = '#/c/' + encodeURIComponent(res.slug);
+        toast('Course created as a draft.'); location.hash = '#/c/' + enc(res.slug);
       }, 'Create course');
     };
   }
 
+  function stIcon(status, n) {
+    if (status === 'passed') return '<span class="n ok">✓</span>';
+    if (status === 'locked') return '<span class="n lk">🔒</span>';
+    if (status === 'current') return '<span class="n cur">▶</span>';
+    return '<span class="n">' + n + '</span>';
+  }
+  function row(slug, href, icon, title, status, tools, sub) {
+    var locked = status === 'locked';
+    return '<div class="chap ' + (status || '') + '" ' + (locked ? 'data-lock="1"' : 'data-go="' + href + '"') + '>' + icon +
+      '<span class="grow">' + title + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span>' + (tools || '') + '</div>';
+  }
   async function showCourse(slug) {
     app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
     try {
-      var r = await api('/api/courses/' + encodeURIComponent(slug));
-      state.owner = r.isOwner;
-      var c = r.course;
+      var r = await api('/api/courses/' + enc(slug));
+      state.admin = !!r.admin; state.owner = r.isOwner;
+      var c = r.course, learner = !r.isOwner, en = r.enrolment, started = en && en.status === 'active', p = r.progress;
       document.getElementById('hTitle').textContent = L(c.title);
-      var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a></div>';
-      if (r.isOwner) {
-        html += '<div class="owner"><b>' + esc(T('ownerBar')) + '<br>' + esc(T(c.status === 'published' ? 'ownerPub' : 'ownerDraft')) + '</b>' +
-          '<button class="light" id="editToggle">' + (editMode ? '✎ Edit mode is ON (click to turn off)' : '✎ Turn on edit mode') + '</button>' +
-          '<button class="light" id="pubBtn">' + esc(T(c.status === 'published' ? 'unpublish' : 'publish')) + '</button></div>';
-        if (editMode) html += courseTools(slug, r);
+      var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a></div>' + modeBar(slug);
+      if (state.admin && mode !== 'learner') {
+        html += '<div class="owner light"><b>' + esc(T(c.status === 'published' ? 'ownerPub' : 'ownerDraft')) + '</b><button class="light" id="pubBtn">' + esc(T(c.status === 'published' ? 'unpublish' : 'publish')) + '</button></div>';
+      } else if (state.admin) {
+        html += '<div class="ohelp" style="margin:-6px 0 10px;">' + esc(T(c.status === 'published' ? 'ownerPub' : 'ownerDraft')) + '</div>';
       }
-      html += '<div class="card"><h2>' + esc(L(c.title)) + '</h2><p>' + esc(L(c.summary)) + '</p><p>' + esc(T('langNote')) + '</p></div>';
-      var en = r.enrolment, canOpen = r.isOwner || (en && en.status === 'active');
-      if (!r.isOwner) {
+      if (editMode) html += courseTools(slug, r);
+
+      var pct = learner && p && p.total ? Math.round(100 * p.done / p.total) : 0;
+      html += '<div class="hero"><h2>' + esc(L(c.title)) + '</h2><p>' + esc(L(c.summary)) + '</p><div class="tags"><span class="tag">' + r.modules.length + ' ' + esc(T('modules')) + '</span><span class="tag">' + r.modules.reduce(function (a, m) { return a + m.chapters.length; }, 0) + ' ' + esc(T('chapters')) + '</span><span class="tag">' + esc(T('daysLimit', { d: c.deadlineDays })) + '</span></div>';
+      if (learner && started && p) {
+        html += '<div class="pbar"><div style="width:' + pct + '%"></div></div><div class="pmeta">' + esc(T('progressOf', { a: p.done, b: p.total, p: pct })) + '</div>';
+        if (p.next) html += '<a class="main" href="' + (p.next.type === 'chapter' ? '#/c/' + enc(slug) + '/ch/' + p.next.id : '#/c/' + enc(slug) + '/test/' + p.next.id) + '">' + esc(T(p.done ? 'continue' : 'startLearning')) + ' →</a>';
+        else if (p.allDone) html += '<div class="okbox">' + esc(T('allDone')) + '</div>';
+      }
+      html += '</div>';
+      if (learner) {
         if (!en) html += enrolCard(r);
         else if (en.status === 'active') html += '<div class="deadline">' + esc(T('finishBy')) + ' <b>' + esc(new Date(en.deadlineAt).toLocaleDateString(lang() === 'zh' ? 'zh-CN' : 'en-GB')) + '</b></div>';
         else html += '<div class="note">' + esc(T('expiredMsg')) + '</div>';
       }
-      r.modules.forEach(function (m) {
-        html += '<div class="mod"><div class="mh"><span class="t">' + esc(L(m.title)) + '</span>' +
-          (r.isOwner && editMode ? '<span class="tools"><button class="ebtn" data-mact="medit" data-id="' + m.id + '">✎ Edit</button><button class="ebtn" data-mact="mup" data-id="' + m.id + '">↑</button><button class="ebtn" data-mact="mdown" data-id="' + m.id + '">↓</button><button class="ebtn" data-mact="cadd" data-id="' + m.id + '">+ Chapter</button><button class="ebtn del" data-mact="mdel" data-id="' + m.id + '">🗑</button></span>' : '') + '</div>';
+      html += '<div class="path">';
+      r.modules.forEach(function (m, mi) {
+        var sts = m.chapters.map(function (x) { return x.status; }).concat(m.test ? [m.test.status] : []);
+        var mst = !learner ? 'open' : sts.length && sts.every(function (x) { return x === 'passed'; }) ? 'passed' : sts.indexOf('current') > -1 ? 'current' : sts.some(function (x) { return x === 'passed'; }) ? 'current' : 'locked';
+        var chip = learner ? '<span class="chip ' + mst + '">' + esc(T(mst === 'passed' ? 'stDone' : mst === 'current' ? 'stNow' : 'stLocked')) + '</span>' : '';
+        html += '<div class="mod ' + mst + '"><div class="mh"><span class="mn">' + (mst === 'locked' ? '🔒' : mi + 1) + '</span><span class="t">' + esc(L(m.title)) +
+          '<span class="sub">' + esc(m.chapters.length + ' ' + T('chapters') + (m.test ? ' · ' + T('moduleTest') : '')) + '</span></span>' + chip +
+          (editMode ? '<span class="tools"><button class="ebtn" data-mact="medit" data-id="' + m.id + '">✎ Edit</button><button class="ebtn" data-mact="mup" data-id="' + m.id + '">↑</button><button class="ebtn" data-mact="mdown" data-id="' + m.id + '">↓</button><button class="ebtn" data-mact="cadd" data-id="' + m.id + '">+ Chapter</button><button class="ebtn del" data-mact="mdel" data-id="' + m.id + '">🗑</button></span>' : '') + '</div>';
         m.chapters.forEach(function (ch) {
-          var tools = r.isOwner && editMode ? '<span class="tools"><button class="ebtn" data-mact="cup" data-id="' + ch.id + '">↑</button><button class="ebtn" data-mact="cdown" data-id="' + ch.id + '">↓</button><button class="ebtn del" data-mact="cdel" data-id="' + ch.id + '">🗑</button></span>' : '';
-          if (canOpen) html += '<div class="chap" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + ch.id + '\'"><span class="n">' + ch.position + '</span><span class="grow">' + esc(L(ch.title)) + '</span>' + tools + '</div>';
-          else html += '<div class="chap locked"><span class="n">🔒</span><span>' + esc(L(ch.title)) + '</span></div>';
+          var tools = editMode ? '<span class="tools"><button class="ebtn" data-mact="cup" data-id="' + ch.id + '">↑</button><button class="ebtn" data-mact="cdown" data-id="' + ch.id + '">↓</button><button class="ebtn del" data-mact="cdel" data-id="' + ch.id + '">🗑</button></span>' : '';
+          html += row(slug, '#/c/' + enc(slug) + '/ch/' + ch.id, stIcon(ch.status, ch.position), esc(L(ch.title)), ch.status, tools);
         });
+        if (m.test) html += row(slug, '#/c/' + enc(slug) + '/test/' + m.id, stIcon(m.test.status, '✎'), '📝 ' + esc(T('moduleTest')), m.test.status, '', esc(T('testSub', { n: m.test.questions, p: m.testPassPct })));
         m.recordedTests.forEach(function (k) {
-          html += '<div class="rec">🎙 ' + esc(T('recorded')) + ' · ' + esc(T(k.kind === 'audio' ? 'audio' : 'videoK')) + ' · ' + k.maxSeconds + ' ' + esc(T('secs')) + '<br>' + esc(L(k.prompt)) + '</div>';
+          html += '<div class="rec">🎙 ' + esc(T('recorded')) + ' · ' + esc(T(k.kind === 'audio' ? 'audio' : 'videoK')) + ' · ' + k.maxSeconds + ' ' + esc(T('secs')) + ' <span class="tag">' + esc(T('soonTag')) + '</span><br>' + esc(L(k.prompt)) + '</div>';
         });
-        html += '<div class="soon">' + esc(T('moduleTest')) + ' · ' + esc(T('passMark')) + ' ' + m.testPassPct + '%';
-        if (r.isOwner) {
+        if (!learner) {
           var n = (r.counts || {})['module:' + m.id] || 0;
-          html += ' · ' + n + ' ' + esc(lang() === 'zh' ? '题' : 'questions') +
-            ' <button class="light" data-mod="' + m.id + '" onclick="__loadQ(this)">' + esc(T('previewQ')) + '</button><div class="qbox"></div>';
+          html += '<div class="soon">' + esc(T('moduleTest')) + ' · ' + esc(T('passMark')) + ' ' + m.testPassPct + '% · ' + n + ' ' + esc(lang() === 'zh' ? '题' : 'questions') +
+            ' <button class="light" data-mod="' + m.id + '" onclick="__loadQ(this)">' + esc(T('previewQ')) + '</button><div class="qbox"></div></div>';
         }
-        html += '</div></div>';
+        html += '</div>';
       });
-      html += '<div class="card"><h2>' + esc(T('final')) + '</h2><p>' + esc(T('finalInfo', { p: c.finalPassPct, a: c.finalAttempts, d: c.deadlineDays })) + '</p>';
-      if (r.isOwner) {
-        html += '<p>' + ((r.counts || {}).final || 0) + ' ' + esc(lang() === 'zh' ? '题' : 'questions') + '</p>' +
-          '<button class="light" data-final="1" onclick="__loadQ(this)">' + esc(T('previewQ')) + '</button><div class="qbox"></div>';
-      }
-      html += '</div>';
+      var fl = learner ? (p && p.allDone ? 'current' : 'locked') : 'open';
+      html += '<div class="mod final ' + fl + '"><div class="mh"><span class="mn">' + (fl === 'locked' ? '🔒' : '🏆') + '</span><span class="t">' + esc(T('final')) + '<span class="sub">' + esc(T('finalInfo', { p: c.finalPassPct, a: c.finalAttempts, d: c.deadlineDays })) + '</span></span>' +
+        (learner ? '<span class="chip ' + fl + '">' + esc(T(fl === 'locked' ? 'stLocked' : 'stNow')) + '</span>' : '') + '</div>';
+      html += '<div class="soon">' + esc(learner ? (fl === 'locked' ? T('finalLocked') : T('finalSoon')) : T('finalSoon'));
+      if (!learner) html += '<p>' + ((r.counts || {}).final || 0) + ' ' + esc(lang() === 'zh' ? '题' : 'questions') + ' <button class="light" data-final="1" onclick="__loadQ(this)">' + esc(T('previewQ')) + '</button><div class="qbox"></div></p>';
+      html += '</div></div></div>';
       app.innerHTML = html;
       wireEnrol(slug);
-      if (r.isOwner) { var tg = document.getElementById('editToggle'); if (tg) tg.onclick = function () { setEdit(!editMode); }; if (editMode) wireCourseTools(slug, r); }
       var pb = document.getElementById('pubBtn');
       if (pb) pb.onclick = async function () {
         var toPub = c.status !== 'published';
         if (!confirm(T(toPub ? 'confirmPub' : 'confirmDraft'))) return;
         pb.disabled = true;
-        try { await api('/api/courses/' + encodeURIComponent(slug) + '/status', 'POST', { status: toPub ? 'published' : 'draft' }); } catch (e) {}
+        try { await api('/api/courses/' + enc(slug) + '/status', 'POST', { status: toPub ? 'published' : 'draft' }); } catch (e) {}
         showCourse(slug);
       };
+      if (editMode) wireCourseTools(slug, r);
       window.__loadQ = async function (btn) {
         var box = btn.nextElementSibling;
         if (box.innerHTML) { box.innerHTML = ''; return; }
         box.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
         try {
-          var q = await api('/api/courses/' + encodeURIComponent(slug) + '/questions?scope=' + (btn.dataset.final ? 'final' : 'module&module=' + btn.dataset.mod));
+          var q = await api('/api/courses/' + enc(slug) + '/questions?scope=' + (btn.dataset.final ? 'final' : 'module&module=' + btn.dataset.mod));
           box.innerHTML = q.questions.map(function (x, i) { return questionHtml(x, i + 1); }).join('');
         } catch (e) { box.innerHTML = '<div class="msg">' + esc(T('err')) + '</div>'; }
       };
     } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
   }
 
+  function navHtml(slug, r) {
+    var learner = !r.isOwner, h = '<div class="nav2"><div>';
+    if (r.prev) h += '<button class="light" data-go="#/c/' + enc(slug) + '/ch/' + r.prev.id + '">← ' + esc(T('prev')) + '</button>';
+    h += '</div><div>';
+    if (!learner) {
+      if (r.next) h += '<button class="main" data-go="#/c/' + enc(slug) + '/ch/' + r.next.id + '">' + esc(T('next')) + ' →</button>';
+    } else {
+      var ns = r.step && r.step.nextStep;
+      if (!ns) h += '';
+      else if (ns.status === 'locked') h += '<button class="light" disabled>🔒 ' + esc(T('passToUnlock')) + '</button>';
+      else if (ns.type === 'chapter') h += '<button class="main" data-go="#/c/' + enc(slug) + '/ch/' + ns.id + '">' + esc(T('next')) + ' →</button>';
+      else if (ns.type === 'module') h += '<button class="main" data-go="#/c/' + enc(slug) + '/test/' + ns.id + '">' + esc(T('goModuleTest')) + ' →</button>';
+      else h += '<button class="main" data-go="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + ' →</button>';
+    }
+    return h + '</div></div>';
+  }
+
   async function showChapter(slug, id) {
     app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
     try {
-      var r = await api('/api/courses/' + encodeURIComponent(slug) + '/chapters/' + id);
-      var ch = r.chapter;
+      var r = await api('/api/courses/' + enc(slug) + '/chapters/' + id);
+      state.admin = !!r.admin; state.owner = r.isOwner;
+      var ch = r.chapter, learner = !r.isOwner;
       document.getElementById('hTitle').textContent = L(ch.title);
-      var back = '<a href="#/c/' + encodeURIComponent(slug) + '">' + esc(T('courses')) + '</a>';
-      var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › ' + back + '</div>';
-      html += '<div class="card"><h2>' + esc(L(ch.title)) + '</h2>';
-      if (ch.meta.studyMinutes) html += '<span class="tag">' + ch.meta.studyMinutes + ' ' + esc(T('minutes')) + '</span>';
-      html += '</div>';
-      if (r.isOwner) html += '<div class="owner"><b>Owner view</b><button class="light" id="editToggle">' + (editMode ? '👁 Show it as a learner sees it' : '✎ Edit this chapter') + '</button></div>';
-      if (r.isOwner && editMode) html += chapterEditor(slug, r);
-      html += '<div class="card"><div class="sec">' + esc(T('video')) + '</div>';
-      html += '<div class="soon">' + esc(T('videoSoon')) + '</div>';
-      if (r.isOwner && ch.videoPlan) html += '<div class="note"><h4>' + esc(T('plan')) + '</h4><div class="lesson" translate="no">' + blocks(ch.videoPlan) + '</div></div>';
-      html += '</div>';
-      html += '<div class="card"><div class="sec">' + esc(T('lesson')) + '</div><div class="lesson" translate="no">' + blocks(ch.lesson) + '</div></div>';
-      if (ch.tryIt && ch.tryIt.length) html += '<div class="card"><div class="sec">' + esc(T('tryit')) + '</div><div class="lesson" translate="no">' + blocks(ch.tryIt) + '</div></div>';
-      if (ch.translations && ch.translations.length) {
-        html += '<div class="card"><div class="sec">' + esc(T('translations')) + '</div><div class="lesson" translate="no"><table><tbody>' +
-          ch.translations.map(function (t) { return '<tr><td>' + esc(t.ex + t.n) + '</td><td>' + esc(t.en) + '</td><td>' + esc(t.zh) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/c/' + enc(slug) + '">' + esc(T('courseWord')) + '</a></div>' + modeBar(slug);
+      html += '<div class="card"><h2>' + esc(L(ch.title)) + '</h2>' + (ch.meta.studyMinutes ? '<span class="tag">' + ch.meta.studyMinutes + ' ' + esc(T('minutes')) + '</span>' : '') +
+        (learner && r.step && r.step.status === 'passed' ? '<span class="tag pub">' + esc(T('stDone')) + '</span>' : '') + '</div>';
+      if (state.admin && editMode) html += chapterEditor(slug, r);
+      if (!editMode) {
+        html += playerHtml();
+        html += '<div id="readArea"><div class="card"><div class="sec">' + esc(T('lesson')) + '</div><div class="lesson" translate="no">' + blocks(ch.lesson) + '</div></div>';
+        if (ch.tryIt && ch.tryIt.length) html += '<div class="card"><div class="sec">' + esc(T('tryit')) + '</div><div class="lesson" translate="no">' + blocks(ch.tryIt) + '</div></div>';
+        if (ch.translations && ch.translations.length) {
+          html += '<div class="card"><div class="sec">' + esc(T('translations')) + '</div><div class="lesson" translate="no"><table><tbody>' +
+            ch.translations.map(function (t) { return '<tr data-read><td>' + esc(t.ex + t.n) + '</td><td>' + richA(t.en) + '</td><td>' + richA(t.zh) + '</td><td class="ptd">' + PB + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+        }
+        html += '</div>';
+        html += '<div class="card"><div class="sec">' + esc(T('video')) + '</div><div class="soon">' + esc(T('videoSoon')) + '</div>' +
+          (state.admin && r.isOwner && ch.videoPlan ? '<div class="note"><h4>' + esc(T('plan')) + '</h4><div class="lesson" translate="no">' + blocks(ch.videoPlan) + '</div></div>' : '') + '</div>';
+        if (ch.meta.check) html += '<div class="card" id="checkCard"><div class="sec">' + esc(T('chapterCheck')) + '</div><p>' + esc(T('checkHelp', { show: ch.meta.check.show, pass: ch.meta.check.pass })) + '</p><div id="quizBox"><button class="main" id="startCheck">' + esc(T('startCheck')) + '</button></div></div>';
       }
-      if (ch.meta.check) html += '<div class="soon">' + esc(T('checkSoon', { show: ch.meta.check.show, pass: ch.meta.check.pass })) + '</div>';
-      if (r.isOwner) {
-        if (ch.teacherNote) html += '<div class="note"><h4>' + esc(T('teacher')) + '</h4>' + blocksFromNote(ch.teacherNote) + '</div>';
+      if (state.admin && r.isOwner) {
+        if (ch.teacherNote && !editMode) html += '<div class="note"><h4>' + esc(T('teacher')) + '</h4>' + blocksFromNote(ch.teacherNote) + '</div>';
         if (ch.mediaNote) html += '<div class="note"><h4>' + esc(T('media')) + '</h4><div class="lesson">' + blocks(ch.mediaNote) + '</div></div>';
         if (ch.checkQuestions && ch.checkQuestions.length) {
-          html += '<div class="card"><div class="sec">' + esc(T('chk')) + ' (' + ch.checkQuestions.length + ')</div>' +
-            ch.checkQuestions.map(function (q, i) { return questionHtml(q, i + 1); }).join('') + '</div>';
+          html += '<div class="card"><div class="sec">' + esc(T('chk')) + ' (' + ch.checkQuestions.length + ')</div>' + ch.checkQuestions.map(function (q, i) { return questionHtml(q, i + 1); }).join('') + '</div>';
         }
       }
-      html += '<div class="nav2"><div>' + (r.prev ? '<button class="light" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + r.prev.id + '\'">← ' + esc(T('prev')) + '</button>' : '') + '</div>' +
-        '<div>' + (r.next ? '<button class="main" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + r.next.id + '\'">' + esc(T('next')) + ' →</button>' : '') + '</div></div>';
+      html += '<div id="navBox">' + navHtml(slug, r) + '</div>';
       app.innerHTML = html;
-      if (r.isOwner) { var tg2 = document.getElementById('editToggle'); if (tg2) tg2.onclick = function () { setEdit(!editMode); }; if (editMode) wireChapterEditor(slug, r); }
+      if (state.admin && editMode) wireChapterEditor(slug, r);
+      if (!editMode) {
+        wirePlayer();
+        var sc = document.getElementById('startCheck');
+        if (sc) sc.onclick = function () {
+          startQuiz(document.getElementById('quizBox'), slug, 'chapter', ch.id, {
+            review: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); },
+            onPassed: async function () { try { var r2 = await api('/api/courses/' + enc(slug) + '/chapters/' + id); document.getElementById('navBox').innerHTML = navHtml(slug, r2); } catch (e) {} },
+            onContinue: function () { var b = document.querySelector('#navBox .main'); if (b) b.click(); else location.hash = '#/c/' + enc(slug); }
+          });
+        };
+      }
       window.scrollTo(0, 0);
-    } catch (e) { if (e.needsEnrol || e.expired) { location.hash = '#/c/' + encodeURIComponent(slug); return; } if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
+    } catch (e) {
+      if (e.needsEnrol || e.expired) { location.hash = '#/c/' + enc(slug); return; }
+      if (e.message === 'login') return;
+      app.innerHTML = '<div class="msg">' + esc(e.message && /earlier steps/i.test(e.message) ? T('lockedStep') : T('err')) + ' <br><a href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></div>';
+    }
+  }
+
+  async function showTest(slug, mid) {
+    app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    try {
+      var r = await api('/api/courses/' + enc(slug));
+      state.admin = !!r.admin; state.owner = r.isOwner;
+      var m = r.modules.find(function (x) { return x.id === mid; });
+      if (!m || !m.test && r.progress) { location.hash = '#/c/' + enc(slug); return; }
+      var learner = !r.isOwner;
+      document.getElementById('hTitle').textContent = L(r.course.title);
+      var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/c/' + enc(slug) + '">' + esc(L(r.course.title)) + '</a></div>' + modeBar(slug);
+      if (learner && m.test && m.test.status === 'locked') { app.innerHTML = html + '<div class="msg">' + esc(T('lockedStep')) + '<br><a href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></div>'; return; }
+      html += '<div class="card"><h2>📝 ' + esc(T('moduleTest')) + ': ' + esc(L(m.title)) + '</h2><p>' + esc(T('testHelp', { n: Math.min(15, (r.counts || {})['module:' + mid] || (m.test && m.test.questions) || 15), p: m.testPassPct })) + '</p><div id="quizBox"><button class="main" id="startTest">' + esc(T('startTest')) + '</button></div></div>';
+      html += '<div class="nav2"><div><button class="light" data-go="#/c/' + enc(slug) + '">← ' + esc(T('backCourse')) + '</button></div><div></div></div>';
+      app.innerHTML = html;
+      document.getElementById('startTest').onclick = function () {
+        startQuiz(document.getElementById('quizBox'), slug, 'module', mid, { onContinue: function () { location.hash = '#/c/' + enc(slug); } });
+      };
+      window.scrollTo(0, 0);
+    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + '</div>'; }
   }
   function blocksFromNote(n) {
     var items = lang() === 'zh' && n.zh && n.zh.length ? n.zh : (n.en || n.zh || []);
     return '<div class="lesson">' + (Array.isArray(items) ? items : [items]).map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') + '</div>';
   }
+
+  /* ================= clicks anywhere on the page ================= */
+  app.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest) {
+      var w = t.closest('.w');
+      if (w) { Voice.say(w.dataset.w, 'en'); return; }
+      var sp = t.closest('.spk');
+      if (sp) { Voice.say(sp.parentNode.dataset.s, 'en'); return; }
+      var pb = t.closest('.pbtn');
+      if (pb) { var el = pb.closest('[data-read]'); if (el) { Voice.collect(document.getElementById('readArea') || document.body); Voice.playEl(el); } return; }
+      var li = t.closest('[data-lis]');
+      if (li) { Voice.say(quizAudio[Number(li.dataset.lis)] || '', 'en'); return; }
+      var lt = t.closest('[data-lis-text]');
+      if (lt) { Voice.say(lt.dataset.lisText, 'en'); return; }
+      var tv = t.closest('[data-testv]');
+      if (tv) { Voice.say(tv.dataset.testv === 'en' ? 'Hello. My name is Anna. Nice to meet you.' : '你好,欢迎学习英语。', tv.dataset.testv); return; }
+      var md = t.closest('[data-mode]');
+      if (md) { setMode(md.dataset.mode); return; }
+      if (t.closest('#resetTest')) {
+        var slug = (location.hash.match(/^#\/c\/([^\/]+)/) || [])[1];
+        if (slug && confirm('Start over as a brand new learner? Your test progress and your enrolment in this course will be wiped, and your name unlocked.')) {
+          api('/api/courses/' + slug + '/reset-test', 'POST').then(function () { toast('Reset. You are a new learner again.'); location.hash = '#/c/' + slug; route(); }).catch(function (er) { toast(er.message, true); });
+        }
+        return;
+      }
+      if (t.closest('.tools')) return;
+      var lk = t.closest('[data-lock]');
+      if (lk) { toast(T('lockedStep')); return; }
+      var go = t.closest('[data-go]');
+      if (go) { location.hash = go.dataset.go; return; }
+    }
+  });
 
   /* ---------- starting a course ---------- */
   var CZ = { 'Kenya': '肯尼亚', 'China': '中国', 'United States': '美国', 'United Kingdom': '英国', 'Nigeria': '尼日利亚', 'Ghana': '加纳', 'South Africa': '南非', 'Uganda': '乌干达', 'Tanzania': '坦桑尼亚', 'India': '印度', 'United Arab Emirates': '阿联酋', 'Canada': '加拿大', 'Australia': '澳大利亚', 'Germany': '德国', 'Other': '其他' };
@@ -392,9 +883,6 @@
   }
 
   /* ---------- the owner's editor ---------- */
-  var editMode = false;
-  try { editMode = sessionStorage.getItem('meEdit') === '1'; } catch (e) {}
-  function setEdit(v) { editMode = v; try { sessionStorage.setItem('meEdit', v ? '1' : '0'); } catch (e) {} route(); }
   function toast(msg, bad) {
     var t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, bad ? 5000 : 2200);
@@ -574,9 +1062,11 @@
 
   /* ---------- routing ---------- */
   function route() {
+    Voice.stop();
     var h = location.hash || '#/';
     var m;
     if ((m = h.match(/^#\/c\/([^\/]+)\/ch\/([0-9a-fA-F-]{36})$/))) return showChapter(decodeURIComponent(m[1]), m[2]);
+    if ((m = h.match(/^#\/c\/([^\/]+)\/test\/([0-9a-fA-F-]{36})$/))) return showTest(decodeURIComponent(m[1]), m[2]);
     if ((m = h.match(/^#\/c\/([^\/]+)$/))) return showCourse(decodeURIComponent(m[1]));
     return showList();
   }

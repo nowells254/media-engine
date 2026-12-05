@@ -834,6 +834,7 @@ processOrder = collectApi.processOrder;
 require('./courses')(app, { supabase });
 require('./course-routes')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 require('./course-admin')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
+require('./course-learn')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 
 /* ---------------- orders ---------------- */
 app.post('/orders', requireAuth, async (req, res) => {

@@ -5,6 +5,7 @@
 //  - Learners only see courses whose status is "published". The owner (admin) sees every course, draft or not.
 //  - Right answers, teacher notes and production notes are only ever sent to the owner.
 //  - Chapter checks, module tests and the final exam for learners come in Step 4. Here the owner can only preview them.
+const core = require('./course-core');
 module.exports = function (app, d) {
   const { supabase, requireAuth, isAdmin } = d;
 
@@ -46,9 +47,9 @@ module.exports = function (app, d) {
   // 1. The list of courses
   app.get('/api/courses', requireAuth, async (req, res) => {
     try {
-      const owner = isAdmin(req.user);
+      const owner = core.ownerView(req, isAdmin);
       let q = supabase.from('courses').select('id,slug,title,summary,status,deadline_days').order('created_at', { ascending: true });
-      if (!owner) q = q.eq('status', 'published');
+      if (!isAdmin(req.user)) q = q.eq('status', 'published');
       const { data, error } = await q;
       if (error) throw new Error(error.message);
       const out = [];
@@ -57,15 +58,15 @@ module.exports = function (app, d) {
         const ch = await supabase.from('chapters').select('*', { count: 'exact', head: true }).eq('course_id', c.id);
         out.push({ slug: c.slug, title: c.title, summary: c.summary, status: c.status, deadlineDays: c.deadline_days, modules: m.count || 0, chapters: ch.count || 0 });
       }
-      res.json({ success: true, isOwner: owner, courses: out });
+      res.json({ success: true, isOwner: owner, admin: isAdmin(req.user), courses: out });
     } catch (e) { fail(res, e); }
   });
 
   // 2. One course: its modules, chapters (titles only) and recorded tests
   app.get('/api/courses/:slug', requireAuth, async (req, res) => {
     try {
-      const owner = isAdmin(req.user);
-      const c = await findCourse(req.params.slug, owner);
+      const owner = core.ownerView(req, isAdmin);
+      const c = await findCourse(req.params.slug, isAdmin(req.user));
       if (!c) return res.status(404).json({ success: false, error: 'Course not found.' });
       const mods = await supabase.from('modules').select('id,position,title,test_pass_pct').eq('course_id', c.id).order('position');
       const chs = await supabase.from('chapters').select('id,module_id,position,title').eq('course_id', c.id).order('position');
@@ -77,8 +78,26 @@ module.exports = function (app, d) {
         recordedTests: (cps.data || []).filter(k => k.after_module_id === m.id).map(k => ({ position: k.position, kind: k.kind, prompt: k.prompt, maxSeconds: k.max_seconds }))
       }));
       const enrol = await getEnrolment(req.user.id, c);
+      // Which steps are passed, open or locked (learners and the owner's "Learner view")
+      let progress = null;
+      if (!owner) {
+        const tc = await core.moduleTestCounts(supabase, c.id);
+        const steps = core.buildSteps(mods.data || [], chs.data || [], tc);
+        const passed = enrol && enrol.status === 'active' ? await core.loadProgress(supabase, enrol.id) : new Set();
+        const st = core.statuses(steps, passed);
+        const locked = !enrol || enrol.status !== 'active';
+        const stat = k => (locked ? 'locked' : st.map[k]);
+        modules.forEach(m => {
+          m.chapters.forEach(ch => { ch.status = stat('chapter:' + ch.id); });
+          m.test = tc[m.id] ? { status: stat('module:' + m.id), questions: Math.min(15, tc[m.id]) } : null;
+        });
+        progress = {
+          done: locked ? 0 : st.passedCount, total: st.total, allDone: !locked && st.allDone,
+          next: locked || !st.current ? null : { type: st.current.type, id: st.current.id }
+        };
+      }
       const out = {
-        success: true, isOwner: owner, enrolment: enrolView(enrol), details: detailsOf(req.user), countries: COUNTRIES,
+        success: true, isOwner: owner, admin: isAdmin(req.user), progress, enrolment: enrolView(enrol), details: detailsOf(req.user), countries: COUNTRIES,
         course: { slug: c.slug, title: c.title, summary: c.summary, status: c.status, deadlineDays: c.deadline_days, finalPassPct: c.final_pass_pct, finalAttempts: c.final_attempts },
         modules
       };
@@ -99,18 +118,29 @@ module.exports = function (app, d) {
   // 3. One chapter: the lesson itself
   app.get('/api/courses/:slug/chapters/:id', requireAuth, async (req, res) => {
     try {
-      const owner = isAdmin(req.user);
+      const owner = core.ownerView(req, isAdmin);
       if (!UUID.test(req.params.id)) return res.status(404).json({ success: false, error: 'Chapter not found.' });
-      const c = await findCourse(req.params.slug, owner);
+      const c = await findCourse(req.params.slug, isAdmin(req.user));
       if (!c) return res.status(404).json({ success: false, error: 'Course not found.' });
       const { data, error } = await supabase.from('chapters').select('*').eq('id', req.params.id).eq('course_id', c.id).limit(1);
       if (error) throw new Error(error.message);
       const ch = data && data[0];
       if (!ch) return res.status(404).json({ success: false, error: 'Chapter not found.' });
+      let stepInfo = null;
       if (!owner) {
         const enrol = await getEnrolment(req.user.id, c);
         if (!enrol) return res.status(403).json({ success: false, needsEnrol: true, error: 'Please start the course first.' });
         if (enrol.status !== 'active') return res.status(403).json({ success: false, expired: true, error: 'Your time for this course has ended.' });
+        const mods2 = await supabase.from('modules').select('id,position').eq('course_id', c.id);
+        const chs2 = await supabase.from('chapters').select('id,module_id,position').eq('course_id', c.id);
+        const tc = await core.moduleTestCounts(supabase, c.id);
+        const steps = core.buildSteps(mods2.data || [], chs2.data || [], tc);
+        const st = core.statuses(steps, await core.loadProgress(supabase, enrol.id));
+        const me = st.map['chapter:' + ch.id];
+        if (me === 'locked') return res.status(403).json({ success: false, locked: true, error: 'Pass the earlier steps first.' });
+        const i = steps.findIndex(x => x.type === 'chapter' && x.id === ch.id);
+        const nx = steps[i + 1];
+        stepInfo = { status: me, nextStep: nx ? { type: nx.type, id: nx.id, status: st.map[nx.type + ':' + nx.id] } : { type: 'final', id: null, status: st.allDone ? 'current' : 'locked' } };
       }
 
       // previous and next chapter (in course order)
@@ -123,12 +153,13 @@ module.exports = function (app, d) {
         check: content.check ? { show: content.check.show, pass: content.check.pass } : null
       };
       const out = {
-        success: true, isOwner: owner,
+        success: true, isOwner: owner, admin: isAdmin(req.user),
         chapter: {
           id: ch.id, position: ch.position, title: ch.title, moduleId: ch.module_id,
           lesson: content.lesson || [], tryIt: content.try_it || [], hasVideoPlan: !!content.video,
           translations: content.translations || [], meta
         },
+        step: stepInfo,
         prev: i > 0 ? { id: list[i - 1].id, title: list[i - 1].title } : null,
         next: i >= 0 && i < list.length - 1 ? { id: list[i + 1].id, title: list[i + 1].title } : null
       };
@@ -147,7 +178,7 @@ module.exports = function (app, d) {
   // 4. Owner only: preview a module test or the final exam, with right answers
   app.get('/api/courses/:slug/questions', requireAuth, async (req, res) => {
     try {
-      if (!isAdmin(req.user)) return res.status(403).json({ success: false, error: 'Not allowed.' });
+      if (!core.ownerView(req, isAdmin)) return res.status(403).json({ success: false, error: 'Not allowed.' });
       const c = await findCourse(req.params.slug, true);
       if (!c) return res.status(404).json({ success: false, error: 'Course not found.' });
       const scope = req.query.scope === 'final' ? 'final' : 'module';
@@ -195,6 +226,27 @@ module.exports = function (app, d) {
       const up = await supabase.auth.admin.updateUserById(req.user.id, { user_metadata: next });
       if (up.error) throw new Error(up.error.message);
       res.json({ success: true, enrolment: enrolView(enrol) });
+    } catch (e) { fail(res, e); }
+  });
+
+  // 4c. Owner only: wipe the owner's own test progress, so the course can be tried again as a brand new learner
+  app.post('/api/courses/:slug/reset-test', requireAuth, async (req, res) => {
+    try {
+      if (!isAdmin(req.user)) return res.status(403).json({ success: false, error: 'Not allowed.' });
+      const c = await findCourse(req.params.slug, true);
+      if (!c) return res.status(404).json({ success: false, error: 'Course not found.' });
+      const e = await getEnrolment(req.user.id, c);
+      if (e) {
+        for (const t of ['course_progress', 'course_attempts']) {
+          const r = await supabase.from(t).delete().eq('enrolment_id', String(e.id));
+          if (r.error) throw new Error(r.error.message);
+        }
+        const r2 = await supabase.from('enrolments').delete().eq('id', e.id);
+        if (r2.error) throw new Error(r2.error.message);
+      }
+      const meta = Object.assign({}, req.user.user_metadata || {}); delete meta.name_locked_at;
+      await supabase.auth.admin.updateUserById(req.user.id, { user_metadata: meta });
+      res.json({ success: true });
     } catch (e) { fail(res, e); }
   });
 
