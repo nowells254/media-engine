@@ -61,6 +61,27 @@
     .form .err { color:var(--bad); font-size:14px; margin-top:10px; }
     .form .hint { font-size:12px; color:var(--muted); font-weight:400; }
     .deadline { background:#eef1ff; border:1px solid #cfd6ff; border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:14px; }
+    .ebtn { background:white; border:1px solid var(--border); border-radius:8px; padding:5px 9px; font-size:13px; cursor:pointer; font-family:inherit; color:var(--dark); }
+    .ebtn:hover { background:#eef1ff; }
+    .ebtn.del { color:var(--bad); }
+    .ebtn:disabled { opacity:.4; cursor:default; }
+    .mh .tools, .chap .tools { display:flex; gap:5px; flex:none; }
+    .chap .grow { flex:1; }
+    .modal { position:fixed; inset:0; background:rgba(20,22,40,.55); z-index:50; display:flex; align-items:flex-start; justify-content:center; padding:30px 12px; overflow-y:auto; }
+    .modal .box { background:white; border-radius:14px; padding:20px; width:100%; max-width:520px; }
+    .modal h3 { margin:0 0 6px; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#2b2d42; color:white; padding:12px 20px; border-radius:10px; font-size:14px; z-index:60; max-width:90%; }
+    .toast.bad { background:var(--bad); }
+    .editor .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .editor textarea, .modal textarea { width:100%; padding:10px 12px; font-size:15px; border:1px solid var(--border); border-radius:10px; font-family:inherit; line-height:1.6; resize:vertical; }
+    .editor input, .modal input, .modal select { width:100%; padding:10px 12px; font-size:15px; border:1px solid var(--border); border-radius:10px; font-family:inherit; margin-top:4px; }
+    .editor label, .modal label { display:block; font-size:13px; font-weight:700; margin-top:10px; }
+    .blk { border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:10px; padding:10px 12px; margin:10px 0; background:#fcfcff; }
+    .blk .bh { display:flex; gap:6px; align-items:center; margin-bottom:6px; font-size:12px; font-weight:800; color:var(--brand); text-transform:uppercase; }
+    .blk .bh span { flex:1; }
+    .blk small { color:var(--muted); font-weight:400; text-transform:none; display:block; margin:2px 0 4px; font-size:12px; }
+    .adds { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 4px; }
+    @media (max-width:640px) { .editor .row2 { grid-template-columns:1fr; } }
     .msg { text-align:center; color:var(--muted); padding:40px 10px; font-size:15px; }
     @media (max-width:560px) { .lesson { font-size:15px; } }
   </style>
@@ -197,8 +218,10 @@
     try {
       var r = await api('/api/courses');
       state.owner = r.isOwner;
-      if (!r.courses.length) { app.innerHTML = '<div class="msg">' + esc(T('none')) + '</div>'; return; }
-      app.innerHTML = (r.isOwner ? '<div class="owner"><b>' + esc(T('ownerBar')) + '</b></div>' : '') +
+      var newBtn = '';
+      if (r.isOwner) newBtn = '<div class="owner"><b>' + esc(T('ownerBar')) + '</b><button class="light" id="editToggle">' + (editMode ? '✎ Edit mode is ON (click to turn off)' : '✎ Turn on edit mode') + '</button></div>' + (editMode ? '<p><button class="ebtn" id="newCourse">+ New course</button></p>' : '');
+      if (!r.courses.length) { app.innerHTML = newBtn + '<div class="msg">' + esc(T('none')) + '</div>'; wireTop(); return; }
+      app.innerHTML = newBtn +
         r.courses.map(function (c) {
           return '<div class="card"><h2>' + esc(L(c.title)) + '</h2>' +
             (r.isOwner ? '<span class="tag ' + (c.status === 'published' ? 'pub' : 'draft') + '">' + esc(T(c.status === 'published' ? 'published' : 'draft')) + '</span>' : '') +
@@ -206,7 +229,22 @@
             '<p>' + esc(L(c.summary)) + '</p>' +
             '<a class="main" href="#/c/' + encodeURIComponent(c.slug) + '">' + esc(T('open')) + '</a></div>';
         }).join('');
+      wireTop();
     } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + '</div>'; }
+  }
+  function wireTop() {
+    var t = document.getElementById('editToggle'); if (t) t.onclick = function () { setEdit(!editMode); };
+    var n = document.getElementById('newCourse');
+    if (n) n.onclick = function () {
+      askForm('New course', [
+        { k: 'slug', label: 'Short name (letters, numbers, dashes)', hint: 'For example: advanced-grammar. It is used in the web address and cannot be changed later.' },
+        { k: 'tz', label: 'Title (中文)' }, { k: 'te', label: 'Title (English)' },
+        { k: 'sz', label: 'Summary (中文)', type: 'area' }, { k: 'se', label: 'Summary (English)', type: 'area' }
+      ], async function (v) {
+        var res = await adm('/courses', 'POST', { slug: v.slug, title: { zh: v.tz, en: v.te }, summary: { zh: v.sz, en: v.se } });
+        toast('Course created as a draft.'); location.hash = '#/c/' + encodeURIComponent(res.slug);
+      }, 'Create course');
+    };
   }
 
   async function showCourse(slug) {
@@ -219,7 +257,9 @@
       var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a></div>';
       if (r.isOwner) {
         html += '<div class="owner"><b>' + esc(T('ownerBar')) + '<br>' + esc(T(c.status === 'published' ? 'ownerPub' : 'ownerDraft')) + '</b>' +
+          '<button class="light" id="editToggle">' + (editMode ? '✎ Edit mode is ON (click to turn off)' : '✎ Turn on edit mode') + '</button>' +
           '<button class="light" id="pubBtn">' + esc(T(c.status === 'published' ? 'unpublish' : 'publish')) + '</button></div>';
+        if (editMode) html += courseTools(slug, r);
       }
       html += '<div class="card"><h2>' + esc(L(c.title)) + '</h2><p>' + esc(L(c.summary)) + '</p><p>' + esc(T('langNote')) + '</p></div>';
       var en = r.enrolment, canOpen = r.isOwner || (en && en.status === 'active');
@@ -229,9 +269,11 @@
         else html += '<div class="note">' + esc(T('expiredMsg')) + '</div>';
       }
       r.modules.forEach(function (m) {
-        html += '<div class="mod"><div class="mh"><span class="t">' + esc(T('module')) + ' ' + m.position + ': ' + esc(L(m.title)) + '</span></div>';
+        html += '<div class="mod"><div class="mh"><span class="t">' + esc(L(m.title)) + '</span>' +
+          (r.isOwner && editMode ? '<span class="tools"><button class="ebtn" data-mact="medit" data-id="' + m.id + '">✎ Edit</button><button class="ebtn" data-mact="mup" data-id="' + m.id + '">↑</button><button class="ebtn" data-mact="mdown" data-id="' + m.id + '">↓</button><button class="ebtn" data-mact="cadd" data-id="' + m.id + '">+ Chapter</button><button class="ebtn del" data-mact="mdel" data-id="' + m.id + '">🗑</button></span>' : '') + '</div>';
         m.chapters.forEach(function (ch) {
-          if (canOpen) html += '<div class="chap" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + ch.id + '\'"><span class="n">' + ch.position + '</span><span>' + esc(L(ch.title)) + '</span></div>';
+          var tools = r.isOwner && editMode ? '<span class="tools"><button class="ebtn" data-mact="cup" data-id="' + ch.id + '">↑</button><button class="ebtn" data-mact="cdown" data-id="' + ch.id + '">↓</button><button class="ebtn del" data-mact="cdel" data-id="' + ch.id + '">🗑</button></span>' : '';
+          if (canOpen) html += '<div class="chap" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + ch.id + '\'"><span class="n">' + ch.position + '</span><span class="grow">' + esc(L(ch.title)) + '</span>' + tools + '</div>';
           else html += '<div class="chap locked"><span class="n">🔒</span><span>' + esc(L(ch.title)) + '</span></div>';
         });
         m.recordedTests.forEach(function (k) {
@@ -253,6 +295,7 @@
       html += '</div>';
       app.innerHTML = html;
       wireEnrol(slug);
+      if (r.isOwner) { var tg = document.getElementById('editToggle'); if (tg) tg.onclick = function () { setEdit(!editMode); }; if (editMode) wireCourseTools(slug, r); }
       var pb = document.getElementById('pubBtn');
       if (pb) pb.onclick = async function () {
         var toPub = c.status !== 'published';
@@ -281,9 +324,11 @@
       document.getElementById('hTitle').textContent = L(ch.title);
       var back = '<a href="#/c/' + encodeURIComponent(slug) + '">' + esc(T('courses')) + '</a>';
       var html = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › ' + back + '</div>';
-      html += '<div class="card"><h2>' + esc(T('chapter')) + (lang() === 'zh' ? ' ' + ch.position + ' 章' : ' ' + ch.position) + ': ' + esc(L(ch.title)) + '</h2>';
+      html += '<div class="card"><h2>' + esc(L(ch.title)) + '</h2>';
       if (ch.meta.studyMinutes) html += '<span class="tag">' + ch.meta.studyMinutes + ' ' + esc(T('minutes')) + '</span>';
       html += '</div>';
+      if (r.isOwner) html += '<div class="owner"><b>Owner view</b><button class="light" id="editToggle">' + (editMode ? '👁 Show it as a learner sees it' : '✎ Edit this chapter') + '</button></div>';
+      if (r.isOwner && editMode) html += chapterEditor(slug, r);
       html += '<div class="card"><div class="sec">' + esc(T('video')) + '</div>';
       html += '<div class="soon">' + esc(T('videoSoon')) + '</div>';
       if (r.isOwner && ch.videoPlan) html += '<div class="note"><h4>' + esc(T('plan')) + '</h4><div class="lesson" translate="no">' + blocks(ch.videoPlan) + '</div></div>';
@@ -306,6 +351,7 @@
       html += '<div class="nav2"><div>' + (r.prev ? '<button class="light" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + r.prev.id + '\'">← ' + esc(T('prev')) + '</button>' : '') + '</div>' +
         '<div>' + (r.next ? '<button class="main" onclick="location.hash=\'#/c/' + encodeURIComponent(slug) + '/ch/' + r.next.id + '\'">' + esc(T('next')) + ' →</button>' : '') + '</div></div>';
       app.innerHTML = html;
+      if (r.isOwner) { var tg2 = document.getElementById('editToggle'); if (tg2) tg2.onclick = function () { setEdit(!editMode); }; if (editMode) wireChapterEditor(slug, r); }
       window.scrollTo(0, 0);
     } catch (e) { if (e.needsEnrol || e.expired) { location.hash = '#/c/' + encodeURIComponent(slug); return; } if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
   }
@@ -343,6 +389,187 @@
         showCourse(slug);
       } catch (e) { if (e.message !== 'login') { err.textContent = e.message; btn.disabled = false; } }
     };
+  }
+
+  /* ---------- the owner's editor ---------- */
+  var editMode = false;
+  try { editMode = sessionStorage.getItem('meEdit') === '1'; } catch (e) {}
+  function setEdit(v) { editMode = v; try { sessionStorage.setItem('meEdit', v ? '1' : '0'); } catch (e) {} route(); }
+  function toast(msg, bad) {
+    var t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, bad ? 5000 : 2200);
+  }
+  // A small pop-up form. fields: [{k,label,type,value,hint}] -> onSave(values) returns a promise.
+  function askForm(title, fields, onSave, saveLabel) {
+    var m = document.createElement('div'); m.className = 'modal';
+    var h = '<div class="box"><h3>' + esc(title) + '</h3>';
+    fields.forEach(function (f) {
+      h += '<label>' + esc(f.label) + (f.type === 'area'
+        ? '<textarea data-k="' + f.k + '" rows="3">' + esc(f.value || '') + '</textarea>'
+        : '<input data-k="' + f.k + '" type="' + (f.type || 'text') + '" value="' + esc(f.value == null ? '' : f.value) + '">') + '</label>';
+      if (f.hint) h += '<div class="hint" style="font-size:12px;color:#6b6f85;">' + esc(f.hint) + '</div>';
+    });
+    h += '<div class="err" id="mErr" style="color:#c92a4a;font-size:14px;margin-top:10px;"></div><p style="margin-top:14px;display:flex;gap:8px;"><button class="main" id="mSave">' + esc(saveLabel || 'Save') + '</button><button class="light" id="mCancel">Cancel</button></p></div>';
+    m.innerHTML = h; document.body.appendChild(m);
+    m.querySelector('#mCancel').onclick = function () { m.remove(); };
+    m.querySelector('#mSave').onclick = async function () {
+      var vals = {}; m.querySelectorAll('[data-k]').forEach(function (el) { vals[el.dataset.k] = el.value; });
+      var b = m.querySelector('#mSave'); b.disabled = true;
+      try { await onSave(vals); m.remove(); } catch (e) { b.disabled = false; m.querySelector('#mErr').textContent = e.message; }
+    };
+  }
+  async function adm(path, method, body) { return api('/api/admin' + path, method, body); }
+
+  /* block editor: paragraphs, bullet lists, numbered lists, tables */
+  function tableToText(head, rows) { return [head || []].concat(rows || []).map(function (r) { return r.join(' | '); }).join('\n'); }
+  function textToTable(t) {
+    var lines = String(t || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+    var parse = function (l) { return l.split('|').map(function (c) { return c.trim(); }); };
+    if (!lines.length) return { head: [], rows: [] };
+    var head = parse(lines[0]), rows = lines.slice(1).map(parse);
+    rows = rows.map(function (r) { while (r.length < head.length) r.push(''); return r; });
+    return { head: head, rows: rows };
+  }
+  function blockHtml(b) {
+    var tools = '<button class="ebtn" data-a="up" title="Move up">↑</button><button class="ebtn" data-a="down" title="Move down">↓</button><button class="ebtn del" data-a="del" title="Delete this block">🗑</button>';
+    var body = '', name = '';
+    if (b.t === 'p') {
+      name = 'Paragraph';
+      body = '<label>中文 (Chinese)<small>Use **word** to make a word bold.</small><textarea data-f="zh" rows="3">' + esc(b.text) + '</textarea></label>' +
+        '<label>English translation<textarea data-f="en" rows="2">' + esc(b.text_en || '') + '</textarea></label>';
+    } else if (b.t === 'ul' || b.t === 'ol') {
+      name = b.t === 'ul' ? 'Bullet list' : 'Numbered list';
+      body = '<label>中文 (Chinese)<small>One item on each line.</small><textarea data-f="zh" rows="4">' + esc((b.items || []).join('\n')) + '</textarea></label>' +
+        '<label>English translation<small>One item on each line, same order.</small><textarea data-f="en" rows="3">' + esc((b.items_en || []).join('\n')) + '</textarea></label>';
+    } else if (b.t === 'table') {
+      name = 'Table';
+      body = '<label>Table (Chinese side)<small>First line = column titles. Each next line = one row. Separate the cells with the | sign.</small><textarea data-f="zh" rows="6" style="white-space:pre;font-family:Consolas,monospace;">' + esc(tableToText(b.head, b.rows)) + '</textarea></label>' +
+        '<label>English version of the table (optional)<small>Same shape and same number of columns.</small><textarea data-f="en" rows="5" style="white-space:pre;font-family:Consolas,monospace;">' + esc(b.head_en ? tableToText(b.head_en, b.rows_en) : '') + '</textarea></label>';
+    }
+    return '<div class="blk" data-t="' + b.t + '"><div class="bh"><span>' + name + '</span>' + tools + '</div>' + body + '</div>';
+  }
+  function blockEditorHtml(id, list) {
+    return '<div id="' + id + '">' + (list || []).map(blockHtml).join('') + '</div>' +
+      '<div class="adds" data-for="' + id + '"><button class="ebtn" data-add="p">+ Paragraph</button><button class="ebtn" data-add="ul">+ Bullet list</button><button class="ebtn" data-add="ol">+ Numbered list</button><button class="ebtn" data-add="table">+ Table</button></div>';
+  }
+  function wireBlockEditor(id) {
+    var box = document.getElementById(id), adds = document.querySelector('.adds[data-for="' + id + '"]');
+    box.onclick = function (e) {
+      var a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      var blk = e.target.closest('.blk');
+      if (a === 'del') { if (confirm('Delete this block? (It is gone for good once you press Save.)')) blk.remove(); }
+      if (a === 'up' && blk.previousElementSibling) box.insertBefore(blk, blk.previousElementSibling);
+      if (a === 'down' && blk.nextElementSibling) box.insertBefore(blk.nextElementSibling, blk);
+    };
+    adds.onclick = function (e) {
+      var t = e.target.dataset && e.target.dataset.add; if (!t) return;
+      var b = t === 'p' ? { t: 'p', text: '' } : t === 'table' ? { t: 'table', head: ['', ''], rows: [['', '']] } : { t: t, items: [''] };
+      var d = document.createElement('div'); d.innerHTML = blockHtml(b); box.appendChild(d.firstChild);
+      box.lastChild.scrollIntoView({ block: 'center' });
+    };
+  }
+  function collectBlocks(id) {
+    var out = [];
+    document.querySelectorAll('#' + id + ' .blk').forEach(function (blk) {
+      var t = blk.dataset.t, zh = blk.querySelector('[data-f="zh"]').value, en = blk.querySelector('[data-f="en"]').value;
+      if (t === 'p') { var o = { t: 'p', text: zh }; if (en.trim()) o.text_en = en; out.push(o); }
+      else if (t === 'ul' || t === 'ol') {
+        var items = zh.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        var o2 = { t: t, items: items }; var ie = en.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (ie.length) o2.items_en = ie; out.push(o2);
+      } else if (t === 'table') {
+        var tb = textToTable(zh), o3 = { t: 'table', head: tb.head, rows: tb.rows };
+        if (en.trim()) { var te = textToTable(en); o3.head_en = te.head; o3.rows_en = te.rows; }
+        out.push(o3);
+      }
+    });
+    return out;
+  }
+
+  function chapterEditor(slug, r) {
+    var ch = r.chapter, tn = (ch.teacherNote && ch.teacherNote.en) || [];
+    return '<div class="card editor"><h2>✎ Edit this chapter</h2>' +
+      '<div class="row2"><label>Chapter title (中文)<input id="cTz" value="' + esc((ch.title || {}).zh) + '"></label><label>Chapter title (English)<input id="cTe" value="' + esc((ch.title || {}).en) + '"></label></div>' +
+      '<label>Study time (minutes)<input id="cMin" type="number" min="1" max="600" value="' + esc(ch.meta.studyMinutes || 30) + '" style="max-width:140px;"></label>' +
+      '<div class="sec">Lesson</div>' + blockEditorHtml('edLesson', ch.lesson) +
+      '<div class="sec">Try it (practice)</div>' + blockEditorHtml('edTry', ch.tryIt) +
+      '<div class="sec">Teacher notes (only you see these)</div><textarea id="cTn" rows="5" style="width:100%">' + esc(tn.join('\n')) + '</textarea><div class="hint" style="font-size:12px;color:#6b6f85;">One note on each line.</div>' +
+      '<p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;"><button class="main" id="cSave">Save changes</button><button class="ebtn del" id="cDel">Delete this chapter</button></p></div>';
+  }
+  function wireChapterEditor(slug, r) {
+    wireBlockEditor('edLesson'); wireBlockEditor('edTry');
+    document.getElementById('cSave').onclick = async function () {
+      var b = this; b.disabled = true;
+      try {
+        await adm('/chapters/' + r.chapter.id, 'PUT', {
+          title: { zh: document.getElementById('cTz').value, en: document.getElementById('cTe').value },
+          content: {
+            lesson: collectBlocks('edLesson'), try_it: collectBlocks('edTry'), study_minutes: Number(document.getElementById('cMin').value),
+            teacher_note: { en: document.getElementById('cTn').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean) }
+          }
+        });
+        toast('Saved.');
+      } catch (e) { if (e.message !== 'login') toast(e.message, true); }
+      b.disabled = false;
+    };
+    document.getElementById('cDel').onclick = async function () {
+      if (!confirm('Delete this whole chapter and its check questions? This cannot be undone.')) return;
+      try { await adm('/chapters/' + r.chapter.id, 'DELETE'); toast('Chapter deleted.'); location.hash = '#/c/' + encodeURIComponent(slug); } catch (e) { toast(e.message, true); }
+    };
+  }
+
+  // course page tools (edit mode)
+  function courseTools(slug, r) {
+    var c = r.course;
+    return '<div class="card"><button class="ebtn" id="ecCourse">✎ Edit course details</button> <button class="ebtn" id="ecModule">+ Add module</button> <button class="ebtn del" id="ecDelete">Delete this course</button></div>';
+  }
+  function wireCourseTools(slug, r) {
+    var c = r.course, $ = function (i) { return document.getElementById(i); };
+    if ($('ecCourse')) $('ecCourse').onclick = function () {
+      askForm('Course details', [
+        { k: 'tz', label: 'Title (中文)', value: (c.title || {}).zh }, { k: 'te', label: 'Title (English)', value: (c.title || {}).en },
+        { k: 'sz', label: 'Summary (中文)', type: 'area', value: (c.summary || {}).zh }, { k: 'se', label: 'Summary (English)', type: 'area', value: (c.summary || {}).en },
+        { k: 'dd', label: 'Deadline for learners (days)', type: 'number', value: c.deadlineDays },
+        { k: 'fp', label: 'Final exam pass mark (%)', type: 'number', value: c.finalPassPct },
+        { k: 'fa', label: 'Final exam attempts allowed', type: 'number', value: c.finalAttempts }
+      ], async function (v) {
+        await adm('/courses/' + encodeURIComponent(slug), 'PUT', { title: { zh: v.tz, en: v.te }, summary: { zh: v.sz, en: v.se }, deadlineDays: v.dd, finalPassPct: v.fp, finalAttempts: v.fa });
+        toast('Saved.'); showCourse(slug);
+      });
+    };
+    if ($('ecModule')) $('ecModule').onclick = function () {
+      askForm('Add a module', [{ k: 'tz', label: 'Module title (中文)' }, { k: 'te', label: 'Module title (English)' }], async function (v) {
+        await adm('/courses/' + encodeURIComponent(slug) + '/modules', 'POST', { title: { zh: v.tz, en: v.te } });
+        toast('Module added.'); showCourse(slug);
+      }, 'Add module');
+    };
+    if ($('ecDelete')) $('ecDelete').onclick = async function () {
+      if (!confirm('Delete the whole course "' + (c.title.en || c.title.zh) + '" with all its modules, chapters and questions? This cannot be undone.')) return;
+      try { await adm('/courses/' + encodeURIComponent(slug), 'DELETE'); toast('Course deleted.'); location.hash = '#/'; } catch (e) { toast(e.message, true); }
+    };
+    document.querySelectorAll('[data-mact]').forEach(function (b) {
+      b.onclick = async function (ev) {
+        ev.stopPropagation();
+        var act = b.dataset.mact, id = b.dataset.id;
+        try {
+          if (act === 'mup' || act === 'mdown') { await adm('/modules/' + id + '/move', 'POST', { dir: act === 'mup' ? -1 : 1 }); showCourse(slug); }
+          else if (act === 'cup' || act === 'cdown') { await adm('/chapters/' + id + '/move', 'POST', { dir: act === 'cup' ? -1 : 1 }); showCourse(slug); }
+          else if (act === 'mdel') { if (!confirm('Delete this module with all its chapters and questions? This cannot be undone.')) return; await adm('/modules/' + id, 'DELETE'); toast('Module deleted.'); showCourse(slug); }
+          else if (act === 'cdel') { if (!confirm('Delete this chapter and its check questions? This cannot be undone.')) return; await adm('/chapters/' + id, 'DELETE'); toast('Chapter deleted.'); showCourse(slug); }
+          else if (act === 'medit') {
+            var m = null; r.modules.forEach(function (x) { if (x.id === id) m = x; });
+            askForm('Edit module', [{ k: 'tz', label: 'Module title (中文)', value: m.title.zh }, { k: 'te', label: 'Module title (English)', value: m.title.en }, { k: 'pp', label: 'Module test pass mark (%)', type: 'number', value: m.testPassPct }], async function (v) {
+              await adm('/modules/' + id, 'PUT', { title: { zh: v.tz, en: v.te }, testPassPct: v.pp }); toast('Saved.'); showCourse(slug);
+            });
+          } else if (act === 'cadd') {
+            askForm('Add a chapter to this module', [{ k: 'tz', label: 'Chapter title (中文)' }, { k: 'te', label: 'Chapter title (English)' }], async function (v) {
+              var res = await adm('/modules/' + id + '/chapters', 'POST', { title: { zh: v.tz, en: v.te } });
+              toast('Chapter added. Now write it.'); location.hash = '#/c/' + encodeURIComponent(slug) + '/ch/' + res.id;
+            }, 'Add chapter');
+          }
+        } catch (e) { if (e.message !== 'login') toast(e.message, true); }
+      };
+    });
   }
 
   /* ---------- routing ---------- */

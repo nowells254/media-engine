@@ -104,6 +104,8 @@ module.exports = function (app, d) {
       final_attempts: c.final_attempts === undefined ? 3 : c.final_attempts
     };
     let course = await one(supabase.from('courses').select('id').eq('slug', c.slug).limit(1));
+    // Safety: a course already in the database may have been edited in the app. It is only overwritten when SEED_COURSES is set to: overwrite
+    if (course && process.env.SEED_COURSES !== 'overwrite') return { slug: c.slug, skipped: true };
     if (course) {
       await must(supabase.from('courses').update(fields).eq('id', course.id));
     } else {
@@ -165,6 +167,7 @@ module.exports = function (app, d) {
       try {
         const c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
         const r = await seedCourse(c);
+        if (r.skipped) { console.log('[courses] ALREADY IN THE DATABASE ' + f + ': left as it is (your edits are safe)'); continue; }
         console.log('[courses] LOADED ' + f + ': ' + r.modules + ' modules, ' + r.chapters + ' chapters, ' + r.questions + ' questions, ' + r.checkpoints + ' recorded tests');
       } catch (e) {
         console.log('[courses] PROBLEM in ' + f + ': ' + e.message);
