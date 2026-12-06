@@ -156,6 +156,29 @@
     .qsum { margin-top:14px; }
     .qerr { color:var(--bad); font-size:14px; margin-top:8px; }
     .chap .n { transition:none; }
+    /* ---------- payments ---------- */
+    .price { font-size:30px; font-weight:800; color:var(--brand); margin:2px 0 6px; }
+    .sub2 { color:var(--muted); font-size:14px; line-height:1.7; margin:6px 0; }
+    .paysteps { margin:0 0 14px; padding-left:22px; line-height:1.75; font-size:15px; }
+    .paysteps li { margin:8px 0; }
+    .qrbox { text-align:center; margin:12px 0; }
+    .qrbox img { width:100%; max-width:300px; border:1px solid var(--border); border-radius:14px; background:white; padding:8px; }
+    .qrbox .payto { font-weight:700; margin-top:8px; } .qrbox .amt { font-size:22px; font-weight:800; color:var(--brand); margin-top:4px; }
+    .filebtn { display:inline-block; cursor:pointer; position:relative; } .filebtn input { position:absolute; width:1px; height:1px; opacity:0; }
+    .filebtn span { display:inline-block; background:#eef1ff; color:var(--brand); border:2px dashed var(--brand); border-radius:12px; padding:14px 18px; font-weight:700; font-size:15px; }
+    .upl .filebtn { display:block; } .upl .filebtn span { display:block; text-align:center; }
+    .shotprev { max-width:100%; max-height:380px; border:1px solid var(--border); border-radius:10px; margin:12px auto; }
+    .fl { display:block; font-size:14px; font-weight:600; margin:12px 0; } .fl input { display:block; width:100%; margin-top:6px; padding:11px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px; font-family:inherit; }
+    .btnrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .badbox { background:#fff0f0; border:1px solid #f3b3b3; color:#a12a2a; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.7; margin:12px 0; }
+    .pcard { border:1px solid var(--border); border-radius:14px; padding:14px; margin:12px 0; background:#fbfcff; }
+    .pcard.pending { border-left:4px solid #f0a500; } .pcard.approved { border-left:4px solid #1aa97a; } .pcard.declined { border-left:4px solid #d64545; }
+    .pcard .phead { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:4px; }
+    .pcard .pline { font-size:14px; line-height:1.7; word-break:break-word; }
+    .proof { display:block; max-width:100%; max-height:420px; margin:10px 0; border:1px solid var(--border); border-radius:10px; }
+    .dup { background:#fff3cd; border:1px solid #f1d27a; color:#7a5a00; padding:8px 10px; border-radius:8px; font-size:13px; margin:8px 0; font-weight:700; }
+    .checkl { background:#eef6ff; border:1px solid #bcd8f5; color:#1d4f80; padding:10px 12px; border-radius:10px; font-size:14px; line-height:1.7; margin-bottom:10px; }
+    .payl { text-decoration:none; } .bdg { display:none; background:#d64545; color:white; border-radius:999px; padding:1px 7px; font-size:12px; margin-left:4px; }
     /* ---------- phones and small screens ---------- */
     html, body { overflow-x:hidden; -webkit-text-size-adjust:100%; }
     img, video { max-width:100%; }
@@ -283,7 +306,7 @@
     unanswered: { en: 'Some questions are not answered. Hand in anyway?', zh: '还有题目没有作答,确定要提交吗?' },
     correct: { en: 'Correct', zh: '正确' }, wrong: { en: 'Not correct', zh: '错误' }, rightAnswer: { en: 'Right answer', zh: '正确答案' },
     score: { en: 'Score: {s} / {t}', zh: '得分:{s} / {t}' },
-    passedMsg: { en: 'Passed! The next step is open.', zh: '通过!下一步已解锁。' },
+    passedMsg: { en: 'Passed! Well done.', zh: '通过!做得好。' },
     failedMsg: { en: 'Not passed yet. Read the lesson again, then try again with new questions.', zh: '还没有通过。请再读一遍课文,然后用新的题目再试一次。' },
     goNext: { en: 'Continue', zh: '继续' }, tryAgain: { en: 'Try again with new questions', zh: '换一组题再试' }, review: { en: 'Read the lesson again', zh: '重读课文' },
     daysLimit: { en: '{d} days to finish', zh: '学习期限 {d} 天' }, progressOf: { en: '{a} of {b} steps done ({p}%)', zh: '已完成 {a} / {b} 步({p}%)' },
@@ -301,6 +324,27 @@
     lockedStep: { en: 'Locked. Pass the earlier steps first.', zh: '已锁定,请先通过前面的内容。' },
     testHelp: { en: '{n} questions, mixed from the whole module, with listening and typing. Pass mark {p}%. You can try as many times as you like; every try has new questions.', zh: '共 {n} 题,包含听力和打字题。及格线 {p}%。可以无限次重试,每次题目都不同。' },
     startTest: { en: 'Start the module test', zh: '开始模块测验' },
+    payTitle: { en: 'Unlock {t}', zh: '解锁 {t}' }, payYuan: { en: '{p} yuan', zh: '{p} 元' }, freeTag: { en: 'Free', zh: '免费' },
+    payWhy: { en: 'The first {f} chapter(s) are free. Every chapter after that costs {p} yuan. You pay once for a chapter, and it stays open for you.', zh: '前 {f} 章免费。之后每一章 {p} 元。每章只需付费一次,付费后将一直为您保持开启。' },
+    payS1: { en: 'Open Alipay and scan this QR code.', zh: '打开支付宝,扫描下面的二维码。' },
+    payS2: { en: 'Pay exactly {p} yuan.', zh: '准确支付 {p} 元。' },
+    payS3: { en: 'Take a screenshot of the Alipay "Payment successful" page. It must clearly show the amount, the transaction number (订单号 / 交易号) and the date and time of the payment.', zh: '对支付宝“支付成功”页面截图。截图必须清楚显示金额、订单号/交易号,以及付款日期和时间。' },
+    payS4: { en: 'Upload the screenshot below and tap "Send for approval".', zh: '在下方上传截图,然后点击“提交审核”。' },
+    payS5: { en: 'After your payment is checked, this chapter opens. It stays open every time you log in again.', zh: '付款核对无误后,本章将解锁,以后每次登录都会保持开启。' },
+    payTo: { en: 'Pay to: {n}', zh: '收款人:{n}' }, chooseShot: { en: 'Choose the screenshot', zh: '选择截图' },
+    payNote: { en: 'Note (optional): your Alipay name, or the last 4 digits of the transaction number', zh: '备注(选填):您的支付宝姓名,或订单号后四位' },
+    sendProof: { en: 'Send for approval', zh: '提交审核' }, sendingProof: { en: 'Sending...', zh: '正在提交…' },
+    payPending: { en: 'Your screenshot was received and is waiting for approval. You can close this page and come back later.', zh: '已收到您的截图,正在等待审核。您可以关闭本页,稍后再来。' },
+    payDeclined: { en: 'Your payment was not approved.', zh: '您的付款未通过审核。' }, payReason: { en: 'Reason', zh: '原因' },
+    payAgain: { en: 'Please pay again if needed and upload a correct screenshot.', zh: '如有需要请重新支付,并上传正确的截图。' },
+    payApproved: { en: 'Payment approved. This chapter is open.', zh: '付款已通过,本章已解锁。' }, openChapter: { en: 'Open the chapter', zh: '打开本章' },
+    payNotYet: { en: 'First pass the check of the previous chapter. Then you can pay for this chapter.', zh: '请先通过上一章的小测,然后再支付本章。' },
+    payNoQr: { en: 'Payment is not open yet. Please contact support.', zh: '暂未开放支付,请联系客服。' },
+    payFree: { en: 'This chapter is free.', zh: '本章免费。' },
+    payToUnlock: { en: 'Pay {p} yuan to unlock the next chapter', zh: '支付 {p} 元解锁下一章' },
+    payPicked: { en: 'Screenshot ready.', zh: '截图已选好。' }, payChooseFirst: { en: 'Please choose your screenshot first.', zh: '请先选择截图。' },
+    paySent: { en: 'Sent. Waiting for approval.', zh: '已提交,等待审核。' },
+    payOwnerNote: { en: 'Owner preview of the payment page. Learners see this page after they pass the check of the previous chapter. Switch to Learner view to test paying.', zh: '管理员预览付款页面。学习者通过上一章小测后会看到此页面。切换到“Learner view”可测试付款。' },
     langNote: { en: 'The lesson text is written in Chinese on purpose. The toggle changes the titles, buttons and questions.', zh: '课文本身用中文讲解。切换语言会改变标题、按钮和题目的语言。' }
   };
   function lang() { return (window.ME_LANG && window.ME_LANG()) === 'en' ? 'en' : 'zh'; }
@@ -322,7 +366,7 @@
     });
     if (r.status === 401) { try { localStorage.removeItem('mediaEngineToken'); } catch (e) {} window.location.href = '/login.html'; throw new Error('login'); }
     var j = await r.json().catch(function () { return { success: false }; });
-    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; er.locked = j.locked; throw er; }
+    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; er.locked = j.locked; er.needsPayment = j.needsPayment; throw er; }
     return j;
   }
 
@@ -345,6 +389,7 @@
       : mode === 'edit' ? 'You can change, add, move and delete anything in the course.'
       : 'You see everything open, with the right answers.';
     return '<div class="owner"><div style="flex:1;min-width:240px;"><b>Owner controls</b><div class="ohelp">' + help + '</div></div><span class="seg">' + segs + '</span>' +
+      '<a class="ebtn payl" href="#/payments">💳 Payments <span class="bdg" id="payBadge"></span></a>' +
       (mode === 'learner' && slug ? '<button class="ebtn" id="resetTest">↺ Start over as a new learner</button>' : '') + '</div>';
   }
 
@@ -670,6 +715,7 @@
     } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + '</div>'; }
   }
   function wireTop() {
+    refreshBadge();
     var n = document.getElementById('newCourse');
     if (n) n.onclick = function () {
       askForm('New course', [
@@ -687,6 +733,7 @@
     if (status === 'passed') return '<span class="n ok">✓</span>';
     if (status === 'locked') return '<span class="n lk">🔒</span>';
     if (status === 'current') return '<span class="n cur">▶</span>';
+    if (status === 'pay') return '<span class="n cur">💳</span>';
     return '<span class="n">' + n + '</span>';
   }
   function row(slug, href, icon, title, status, tools, sub) {
@@ -725,14 +772,16 @@
       html += '<div class="path">';
       r.modules.forEach(function (m, mi) {
         var sts = m.chapters.map(function (x) { return x.status; }).concat(m.test ? [m.test.status] : []);
-        var mst = !learner ? 'open' : sts.length && sts.every(function (x) { return x === 'passed'; }) ? 'passed' : sts.indexOf('current') > -1 ? 'current' : sts.some(function (x) { return x === 'passed'; }) ? 'current' : 'locked';
+        var mst = !learner ? 'open' : sts.length && sts.every(function (x) { return x === 'passed'; }) ? 'passed' : (sts.indexOf('current') > -1 || sts.indexOf('pay') > -1) ? 'current' : sts.some(function (x) { return x === 'passed'; }) ? 'current' : 'locked';
         var chip = learner ? '<span class="chip ' + mst + '">' + esc(T(mst === 'passed' ? 'stDone' : mst === 'current' ? 'stNow' : 'stLocked')) + '</span>' : '';
         html += '<div class="mod ' + mst + '"><div class="mh"><span class="mn">' + (mst === 'locked' ? '🔒' : mi + 1) + '</span><span class="t">' + esc(L(m.title)) +
           '<span class="sub">' + esc(m.chapters.length + ' ' + T('chapters') + (m.test ? ' · ' + T('moduleTest') : '')) + '</span></span>' + chip +
           (editMode ? '<span class="tools"><button class="ebtn" data-mact="medit" data-id="' + m.id + '">✎ Edit</button><button class="ebtn" data-mact="mup" data-id="' + m.id + '">↑</button><button class="ebtn" data-mact="mdown" data-id="' + m.id + '">↓</button><button class="ebtn" data-mact="cadd" data-id="' + m.id + '">+ Chapter</button><button class="ebtn del" data-mact="mdel" data-id="' + m.id + '">🗑</button></span>' : '') + '</div>';
         m.chapters.forEach(function (ch) {
           var tools = editMode ? '<span class="tools"><button class="ebtn" data-mact="cup" data-id="' + ch.id + '">↑</button><button class="ebtn" data-mact="cdown" data-id="' + ch.id + '">↓</button><button class="ebtn del" data-mact="cdel" data-id="' + ch.id + '">🗑</button></span>' : '';
-          html += row(slug, '#/c/' + enc(slug) + '/ch/' + ch.id, stIcon(ch.status, ch.position), esc(L(ch.title)), ch.status, tools);
+          var psub = '';
+          if (learner && r.progress && r.progress.pay && ch.n) psub = ch.free ? '<span class="tag pub">' + esc(T('freeTag')) + '</span>' : (ch.status === 'passed' ? '' : '💳 ' + esc(T('payYuan', { p: r.progress.pay.priceCny })));
+          html += row(slug, '#/c/' + enc(slug) + (ch.status === 'pay' ? '/pay/' : '/ch/') + ch.id, stIcon(ch.status, ch.position), esc(L(ch.title)), ch.status, tools, psub);
         });
         if (m.test) html += row(slug, '#/c/' + enc(slug) + '/test/' + m.id, stIcon(m.test.status, '✎'), '📝 ' + esc(T('moduleTest')), m.test.status, '', esc(T('testSub', { n: m.test.questions, p: m.testPassPct })));
         m.recordedTests.forEach(function (k) {
@@ -752,7 +801,7 @@
       if (!learner) html += '<p>' + ((r.counts || {}).final || 0) + ' ' + esc(lang() === 'zh' ? '题' : 'questions') + ' <button class="light" data-final="1" onclick="__loadQ(this)">' + esc(T('previewQ')) + '</button><div class="qbox"></div></p>';
       html += '</div></div></div>';
       app.innerHTML = html;
-      wireEnrol(slug);
+      wireEnrol(slug); refreshBadge();
       var pb = document.getElementById('pubBtn');
       if (pb) pb.onclick = async function () {
         var toPub = c.status !== 'published';
@@ -784,6 +833,7 @@
       var ns = r.step && r.step.nextStep;
       if (!ns) h += '';
       else if (ns.status === 'locked') h += '<button class="light" disabled>🔒 ' + esc(T('passToUnlock')) + '</button>';
+      else if (ns.status === 'pay') h += '<button class="main" data-go="#/c/' + enc(slug) + '/pay/' + ns.id + '">💳 ' + esc(T('payToUnlock', { p: (r.payPrice || '') })) + ' →</button>';
       else if (ns.type === 'chapter') h += '<button class="main" data-go="#/c/' + enc(slug) + '/ch/' + ns.id + '">' + esc(T('next')) + ' →</button>';
       else if (ns.type === 'module') h += '<button class="main" data-go="#/c/' + enc(slug) + '/test/' + ns.id + '">' + esc(T('goModuleTest')) + ' →</button>';
       else h += '<button class="main" data-go="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + ' →</button>';
@@ -838,6 +888,7 @@
       }
       window.scrollTo(0, 0);
     } catch (e) {
+      if (e.needsPayment) { location.hash = '#/c/' + enc(slug) + '/pay/' + id; return; }
       if (e.needsEnrol || e.expired) { location.hash = '#/c/' + enc(slug); return; }
       if (e.message === 'login') return;
       app.innerHTML = '<div class="msg">' + esc(e.message && /earlier steps/i.test(e.message) ? T('lockedStep') : T('err')) + ' <br><a href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></div>';
@@ -870,6 +921,146 @@
   }
 
   /* ================= clicks anywhere on the page ================= */
+
+  /* ================= pay per chapter ================= */
+  // Makes a phone screenshot small enough to send: longest side limited, then saved as a picture file.
+  function shrinkImage(file, max, type, q) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL(type, q));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('That file is not a picture.')); };
+      img.src = url;
+    });
+  }
+
+  async function showPay(slug, id) {
+    app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    try {
+      var o = await api('/api/courses/' + enc(slug) + '/pay/' + id);
+      state.admin = !!o.admin || state.admin;
+      var title = L(o.chapter.title);
+      document.getElementById('hTitle').textContent = title;
+      var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/c/' + enc(slug) + '">' + esc(T('courseWord')) + '</a></div>' + modeBar(slug);
+      h += '<div class="card paycard"><h2>💳 ' + esc(T('payTitle', { t: title })) + '</h2><div class="price">' + esc(T('payYuan', { p: o.price })) + '</div><p class="sub2">' + esc(T('payWhy', { f: o.free, p: o.price })) + '</p></div>';
+      if (o.state === 'preview') h += '<div class="note">' + esc(T('payOwnerNote')) + '</div>';
+      if (o.state === 'free') h += '<div class="okbox">' + esc(T('payFree')) + '</div><p><a class="main" href="#/c/' + enc(slug) + '/ch/' + id + '">' + esc(T('openChapter')) + ' →</a></p>';
+      else if (o.state === 'paid') h += '<div class="okbox">✅ ' + esc(T('payApproved')) + '</div><p><a class="main" href="#/c/' + enc(slug) + '/ch/' + id + '">' + esc(T('openChapter')) + ' →</a></p>';
+      else if (o.state === 'notyet') h += '<div class="note">' + esc(T('payNotYet')) + '</div><p><a class="light" href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></p>';
+      else {
+        if (!o.qrUrl) h += '<div class="note">' + esc(T('payNoQr')) + '</div>';
+        else {
+          h += '<div class="card"><ol class="paysteps"><li>' + esc(T('payS1')) + '</li><li>' + esc(T('payS2', { p: o.price })) + '</li><li>' + esc(T('payS3')) + '</li><li>' + esc(T('payS4')) + '</li><li>' + esc(T('payS5')) + '</li></ol>' +
+            '<div class="qrbox"><img src="' + o.qrUrl + '" alt="Alipay QR code">' + (o.alipayName ? '<div class="payto">' + esc(T('payTo', { n: o.alipayName })) + '</div>' : '') + '<div class="amt">' + esc(T('payYuan', { p: o.price })) + '</div></div>' +
+            (o.note ? '<p class="sub2">' + esc(o.note) + '</p>' : '') + '</div>';
+          if (o.state === 'pending') h += '<div class="okbox">⏳ ' + esc(T('payPending')) + '</div>';
+          else if (o.state !== 'preview') {
+            if (o.state === 'declined') h += '<div class="badbox"><b>' + esc(T('payDeclined')) + '</b>' + (o.payment && o.payment.reviewerNote ? '<br>' + esc(T('payReason')) + ': ' + esc(o.payment.reviewerNote) : '') + '<br>' + esc(T('payAgain')) + '</div>';
+            h += '<div class="card upl"><label class="filebtn"><input type="file" id="shot" accept="image/*"><span>📷 ' + esc(T('chooseShot')) + '</span></label><img id="shotPrev" class="shotprev" alt="" style="display:none">' +
+              '<label class="fl">' + esc(T('payNote')) + '<input type="text" id="shotNote" maxlength="80"></label>' +
+              '<button class="main" id="sendProof">' + esc(T('sendProof')) + '</button></div>';
+          }
+        }
+      }
+      app.innerHTML = h;
+      refreshBadge();
+      var sh = document.getElementById('shot'), data = null;
+      if (sh) sh.onchange = async function () {
+        data = null; var f = sh.files && sh.files[0]; if (!f) return;
+        try { data = await shrinkImage(f, 2400, 'image/jpeg', 0.85); var pv = document.getElementById('shotPrev'); pv.src = data; pv.style.display = 'block'; toast(T('payPicked')); }
+        catch (er) { toast(er.message, true); }
+      };
+      var sp = document.getElementById('sendProof');
+      if (sp) sp.onclick = async function () {
+        if (!data) { toast(T('payChooseFirst'), true); return; }
+        sp.disabled = true; sp.textContent = T('sendingProof');
+        try { await api('/api/courses/' + enc(slug) + '/pay/' + id + '/proof', 'POST', { dataUrl: data, note: document.getElementById('shotNote').value }); toast(T('paySent')); showPay(slug, id); }
+        catch (er) { toast(er.message, true); sp.disabled = false; sp.textContent = T('sendProof'); }
+      };
+      window.scrollTo(0, 0);
+    } catch (e) {
+      if (e.needsEnrol || e.expired) { location.hash = '#/c/' + enc(slug); return; }
+      if (e.message === 'login') return;
+      app.innerHTML = '<div class="msg">' + esc(e.message && e.message.length < 140 ? e.message : T('err')) + ' <br><a href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></div>';
+    }
+  }
+
+  async function refreshBadge() {
+    var b = document.getElementById('payBadge'); if (!b || !state.admin) return;
+    try { var r = await api('/api/admin/pay/count'); b.textContent = r.pending ? String(r.pending) : ''; b.style.display = r.pending ? 'inline-block' : 'none'; } catch (e) {}
+  }
+
+  // Owner: the Payments screen (QR code, price, and the screenshots waiting for approval)
+  async function showPayAdmin() {
+    document.getElementById('hTitle').textContent = 'Payments';
+    app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    try {
+      var r = await api('/api/admin/pay');
+      state.admin = true;
+      var s = r.settings;
+      var when = function (t) { return t ? new Date(t).toLocaleString() : ''; };
+      var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › Payments</div>';
+      h += '<div class="card"><div class="sec">Your Alipay QR code</div><p class="sub2">Learners see this QR code on the payment page. Upload the QR picture from your Alipay app (Receive money, then save the QR picture).</p>' +
+        '<div class="qrbox">' + (s.qrUrl ? '<img src="' + s.qrUrl + '" alt="QR">' : '<div class="sub2">No QR code yet. Learners cannot pay until you upload one.</div>') + '</div>' +
+        '<div class="btnrow"><label class="filebtn"><input type="file" id="qrFile" accept="image/*"><span>' + (s.qrUrl ? '🔄 Change QR code' : '⬆ Upload QR code') + '</span></label>' + (s.qrUrl ? '<button class="ebtn del" id="qrDel">🗑 Delete QR code</button>' : '') + '</div></div>';
+      h += '<div class="card"><div class="sec">Price and rules</div>' +
+        '<label class="fl">Price per chapter (yuan)<input type="number" id="pPrice" min="1" step="1" value="' + s.priceCny + '"></label>' +
+        '<label class="fl">Free chapters at the start of the course<input type="number" id="pFree" min="0" step="1" value="' + s.freeChapters + '"></label>' +
+        '<label class="fl">Name shown to payers (the name on your Alipay account)<input type="text" id="pName" maxlength="80" value="' + esc(s.alipayName) + '"></label>' +
+        '<label class="fl">Extra message under the QR code (optional)<input type="text" id="pNote" maxlength="300" value="' + esc(s.note) + '"></label>' +
+        '<button class="main" id="pSave">Save</button></div>';
+      h += '<div class="card"><div class="sec">Waiting for your approval (' + r.pending.length + ')</div><div class="checkl">For each one, check: <b>1)</b> the amount is ' + s.priceCny + ' yuan, <b>2)</b> a transaction number is visible, <b>3)</b> the date and time are today or very recent, <b>4)</b> the money really arrived in your Alipay. Then press Approve.</div>';
+      if (!r.pending.length) h += '<div class="sub2">Nothing is waiting.</div>';
+      r.pending.forEach(function (p) { h += payCard(p, true, when); });
+      h += '</div>';
+      if (r.decided.length) { h += '<div class="card"><div class="sec">Recently decided</div>'; r.decided.forEach(function (p) { h += payCard(p, false, when); }); h += '</div>'; }
+      app.innerHTML = h;
+      refreshBadge();
+
+      var qf = document.getElementById('qrFile');
+      qf.onchange = async function () {
+        var f = qf.files && qf.files[0]; if (!f) return;
+        try { var d = await shrinkImage(f, 1400, 'image/png'); await api('/api/admin/pay/qr', 'POST', { dataUrl: d }); toast('QR code saved.'); showPayAdmin(); }
+        catch (er) { toast(er.message, true); }
+      };
+      var qd = document.getElementById('qrDel');
+      if (qd) qd.onclick = async function () { if (!confirm('Delete the QR code? Learners will not be able to pay until you upload a new one.')) return; try { await api('/api/admin/pay/qr', 'DELETE'); toast('QR code deleted.'); showPayAdmin(); } catch (er) { toast(er.message, true); } };
+      document.getElementById('pSave').onclick = async function () {
+        try {
+          await api('/api/admin/pay/settings', 'PUT', { priceCny: Number(document.getElementById('pPrice').value), freeChapters: Number(document.getElementById('pFree').value), alipayName: document.getElementById('pName').value, note: document.getElementById('pNote').value });
+          toast('Saved.');
+        } catch (er) { toast(er.message, true); }
+      };
+      app.querySelectorAll('[data-pay]').forEach(function (b) {
+        b.onclick = async function () {
+          var id = b.dataset.id, ok = b.dataset.pay === 'approve', reason = '';
+          if (ok) { if (!confirm('Approve this payment? The learner\'s next chapter opens and stays open.')) return; }
+          else { reason = prompt('Why is it declined? The learner will read this. Example: The amount is not 125 yuan.'); if (!reason) return; }
+          b.disabled = true;
+          try { await api('/api/admin/pay/' + id + '/' + (ok ? 'approve' : 'decline'), 'POST', { reason: reason }); toast(ok ? 'Approved. The chapter is open for the learner.' : 'Declined.'); showPayAdmin(); }
+          catch (er) { toast(er.message, true); b.disabled = false; }
+        };
+      });
+      window.scrollTo(0, 0);
+    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(e.message && e.message.length < 160 ? e.message : T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
+  }
+  function payCard(p, open, when) {
+    var u = p.user || {};
+    return '<div class="pcard ' + p.status + '"><div class="phead"><b>' + esc(u.name || u.email || '') + '</b><span class="tag ' + (p.status === 'approved' ? 'pub' : p.status === 'declined' ? 'draft' : '') + '">' + esc(p.status) + '</span></div>' +
+      '<div class="pline">' + esc(u.email || '') + (u.phone ? ' · ' + esc(u.phone) : '') + '</div>' +
+      '<div class="pline"><b>' + esc(p.course) + '</b> · ' + esc(p.chapter) + ' · <b>' + p.amount + ' yuan</b></div>' +
+      '<div class="pline">Sent: ' + esc(when(p.createdAt)) + (p.decidedAt ? ' · Decided: ' + esc(when(p.decidedAt)) : '') + '</div>' +
+      (p.payerNote ? '<div class="pline">Note from learner: ' + esc(p.payerNote) + '</div>' : '') +
+      (p.reviewerNote ? '<div class="pline">Your note: ' + esc(p.reviewerNote) + '</div>' : '') +
+      (p.duplicate ? '<div class="dup">⚠ This exact screenshot was sent more than once. Check carefully.</div>' : '') +
+      (p.proofUrl ? '<a href="' + esc(p.proofUrl) + '" target="_blank" rel="noopener"><img class="proof" src="' + esc(p.proofUrl) + '" alt="screenshot" loading="lazy"></a>' : '<div class="sub2">Screenshot not available.</div>') +
+      (open ? '<div class="btnrow"><button class="main" data-pay="approve" data-id="' + p.id + '">✓ Approve and unlock</button><button class="light" data-pay="decline" data-id="' + p.id + '">✗ Decline</button></div>' : '') + '</div>';
+  }
+
   app.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest) {
@@ -1117,6 +1308,8 @@
     var h = location.hash || '#/';
     var m;
     if ((m = h.match(/^#\/c\/([^\/]+)\/ch\/([0-9a-fA-F-]{36})$/))) return showChapter(decodeURIComponent(m[1]), m[2]);
+    if (h === '#/payments') return showPayAdmin();
+    if ((m = h.match(/^#\/c\/([^\/]+)\/pay\/([0-9a-fA-F-]{36})$/))) return showPay(decodeURIComponent(m[1]), m[2]);
     if ((m = h.match(/^#\/c\/([^\/]+)\/test\/([0-9a-fA-F-]{36})$/))) return showTest(decodeURIComponent(m[1]), m[2]);
     if ((m = h.match(/^#\/c\/([^\/]+)$/))) return showCourse(decodeURIComponent(m[1]));
     return showList();

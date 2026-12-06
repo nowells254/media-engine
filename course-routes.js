@@ -84,17 +84,20 @@ module.exports = function (app, d) {
         const tc = await core.moduleTestCounts(supabase, c.id);
         const steps = core.buildSteps(mods.data || [], chs.data || [], tc);
         const passed = enrol && enrol.status === 'active' ? await core.loadProgress(supabase, enrol.id) : new Set();
-        const st = core.statuses(steps, passed);
+        const pay = enrol && enrol.status === 'active' ? await core.loadPay(supabase, enrol.id) : { free: 1, price: 125, paid: new Set() };
+        const st = core.statuses(steps, passed, pay);
         const locked = !enrol || enrol.status !== 'active';
+        const numOf = {}; steps.forEach(x => { if (x.type === 'chapter') numOf[x.id] = x.n; });
         const stat = k => (locked ? 'locked' : st.map[k]);
         modules.forEach(m => {
-          m.chapters.forEach(ch => { ch.status = stat('chapter:' + ch.id); });
+          m.chapters.forEach(ch => { ch.status = stat('chapter:' + ch.id); ch.n = numOf[ch.id]; ch.free = ch.n <= pay.free; });
           m.test = tc[m.id] ? { status: stat('module:' + m.id), questions: Math.min(15, tc[m.id]) } : null;
         });
         progress = {
           done: locked ? 0 : st.passedCount, total: st.total, allDone: !locked && st.allDone,
           next: locked || !st.current ? null : { type: st.current.type, id: st.current.id }
         };
+        progress.pay = { priceCny: pay.price, freeChapters: pay.free };
       }
       const out = {
         success: true, isOwner: owner, admin: isAdmin(req.user), progress, enrolment: enrolView(enrol), details: detailsOf(req.user), countries: COUNTRIES,
@@ -126,7 +129,7 @@ module.exports = function (app, d) {
       if (error) throw new Error(error.message);
       const ch = data && data[0];
       if (!ch) return res.status(404).json({ success: false, error: 'Chapter not found.' });
-      let stepInfo = null;
+      let stepInfo = null, payPrice = null;
       if (!owner) {
         const enrol = await getEnrolment(req.user.id, c);
         if (!enrol) return res.status(403).json({ success: false, needsEnrol: true, error: 'Please start the course first.' });
@@ -135,8 +138,10 @@ module.exports = function (app, d) {
         const chs2 = await supabase.from('chapters').select('id,module_id,position').eq('course_id', c.id);
         const tc = await core.moduleTestCounts(supabase, c.id);
         const steps = core.buildSteps(mods2.data || [], chs2.data || [], tc);
-        const st = core.statuses(steps, await core.loadProgress(supabase, enrol.id));
+        const st = core.statuses(steps, await core.loadProgress(supabase, enrol.id), await core.loadPay(supabase, enrol.id));
+        const payRules = await core.loadPay(supabase, enrol.id); payPrice = payRules.price;
         const me = st.map['chapter:' + ch.id];
+        if (me === 'pay') return res.status(403).json({ success: false, needsPayment: true, chapterId: ch.id, error: 'Please unlock this chapter first.' });
         if (me === 'locked') return res.status(403).json({ success: false, locked: true, error: 'Pass the earlier steps first.' });
         const i = steps.findIndex(x => x.type === 'chapter' && x.id === ch.id);
         const nx = steps[i + 1];
@@ -159,7 +164,7 @@ module.exports = function (app, d) {
           lesson: content.lesson || [], tryIt: content.try_it || [], hasVideoPlan: !!content.video,
           translations: content.translations || [], meta
         },
-        step: stepInfo,
+        step: stepInfo, payPrice: payPrice,
         prev: i > 0 ? { id: list[i - 1].id, title: list[i - 1].title } : null,
         next: i >= 0 && i < list.length - 1 ? { id: list[i + 1].id, title: list[i + 1].title } : null
       };
@@ -237,7 +242,7 @@ module.exports = function (app, d) {
       if (!c) return res.status(404).json({ success: false, error: 'Course not found.' });
       const e = await getEnrolment(req.user.id, c);
       if (e) {
-        for (const t of ['course_progress', 'course_attempts']) {
+        for (const t of ['course_progress', 'course_attempts', 'course_payments']) {
           const r = await supabase.from(t).delete().eq('enrolment_id', String(e.id));
           if (r.error) throw new Error(r.error.message);
         }

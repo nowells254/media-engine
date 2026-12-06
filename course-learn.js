@@ -74,7 +74,7 @@ module.exports = function (app, d) {
     const e = await getEnrolment(req.user.id, course);
     if (!e) throw bad('Please start the course first.', 403, { needsEnrol: true });
     if (e.status !== 'active') throw bad('Your time for this course has ended.', 403, { expired: true });
-    const st = core.statuses(steps, await core.loadProgress(supabase, e.id));
+    const st = core.statuses(steps, await core.loadProgress(supabase, e.id), await core.loadPay(supabase, e.id));
     return { owner, key: String(e.id), steps, st, mods, tc };
   }
 
@@ -87,7 +87,7 @@ module.exports = function (app, d) {
       const kind = b.kind === 'module' ? 'module' : 'chapter';
       if (!UUID.test(String(b.id || ''))) throw bad('Test not found.', 404);
       const cx = await context(req, course);
-      if (!cx.owner && cx.st.map[kind + ':' + b.id] === 'locked') throw bad('Pass the earlier steps first.', 403, { locked: true });
+      if (!cx.owner && ['locked', 'pay'].indexOf(cx.st.map[kind + ':' + b.id]) > -1) throw bad('Pass the earlier steps first.', 403, { locked: true });
 
       let bank, show, need, label;
       if (kind === 'chapter') {
