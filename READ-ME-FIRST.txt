@@ -1,22 +1,14 @@
-STEP 7 - Teacher video (Chapter 1 pilot)
+STEP 8 - Teacher videos for ALL 31 chapters
 
-Copy these into your media-engine folder, keeping the same folders (replace when asked):
-  course-admin.js, course-routes.js, course-learn.js      -> project root
-  public/courses.html, public/teacher.js (new)            -> public folder
-  courses/teach/english-grammar-foundations.json (new)    -> courses/teach folder
-No new SQL. No new packages.
+Only ONE file changes:
+  courses/teach/english-grammar-foundations.json  (replace the old one)
 
-Then commit and push, wait for Render to say "Live".
-
-Then do this ONCE:
- 1. Open the course, switch to Edit mode (owner).
- 2. Press the button "Load teacher scripts" (中文: 载入老师脚本), first button in the box.
- 3. Expect a small message: "Loaded 1 teacher script(s)."
-
-Test on your phone, Learner view:
- - Open Chapter 1. The "Video lesson" card shows a teacher, a Teacher dropdown (Woman / Man / Robot), speed, subtitles.
- - Under it the question card shows a lock: "Watch the teacher video above first".
- - Press Play. It teaches for about 10-12 minutes, then says see you in the next lesson and good luck.
- - A green "Watched" label appears and the lock disappears. Start the questions.
- - Try Next / Back / the slider, and change the Teacher dropdown mid-video.
-Note: you must watch the whole video; skipping with the slider to the end does NOT unlock it (the server checks minimum watch time, about 5 minutes).
+1. Copy it into your media-engine folder, inside courses/teach/ (replace).
+2. In the terminal, inside media-engine, type these one by one:
+   git add .
+   git commit -m "Teacher videos for all 31 chapters"
+   git push
+3. Wait until Render says Live.
+4. Open the course > Edit mode > press the first button (Load teacher scripts).
+   Expect: "Loaded 31 teacher script(s)."
+5. Open any chapter in Learner view and press Play.
