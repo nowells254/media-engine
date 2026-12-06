@@ -172,7 +172,7 @@
     .btnrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
     .badbox { background:#fff0f0; border:1px solid #f3b3b3; color:#a12a2a; padding:12px 14px; border-radius:10px; font-size:14px; line-height:1.7; margin:12px 0; }
     .pcard { border:1px solid var(--border); border-radius:14px; padding:14px; margin:12px 0; background:#fbfcff; }
-    .pcard.pending { border-left:4px solid #f0a500; } .pcard.approved { border-left:4px solid #1aa97a; } .pcard.declined { border-left:4px solid #d64545; }
+    .pcard.pending { border-left:4px solid #f0a500; } .pcard.approved { border-left:4px solid #1aa97a; } .pcard.declined, .pcard.revoked { border-left:4px solid #d64545; }
     .pcard .phead { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:4px; }
     .pcard .pline { font-size:14px; line-height:1.7; word-break:break-word; }
     .proof { display:block; max-width:100%; max-height:420px; margin:10px 0; border:1px solid var(--border); border-radius:10px; }
@@ -1038,11 +1038,12 @@
       };
       app.querySelectorAll('[data-pay]').forEach(function (b) {
         b.onclick = async function () {
-          var id = b.dataset.id, ok = b.dataset.pay === 'approve', reason = '';
+          var id = b.dataset.id, kind = b.dataset.pay, ok = kind === 'approve', reason = '';
           if (ok) { if (!confirm('Approve this payment? The learner\'s next chapter opens and stays open.')) return; }
+          else if (kind === 'revoke') { reason = prompt('Take back this approval? The chapter locks again and the learner must pay again. Write the reason (the learner will read it). Example: The payment did not arrive in my account.'); if (!reason) return; }
           else { reason = prompt('Why is it declined? The learner will read this. Example: The amount is not 125 yuan.'); if (!reason) return; }
           b.disabled = true;
-          try { await api('/api/admin/pay/' + id + '/' + (ok ? 'approve' : 'decline'), 'POST', { reason: reason }); toast(ok ? 'Approved. The chapter is open for the learner.' : 'Declined.'); showPayAdmin(); }
+          try { await api('/api/admin/pay/' + id + '/' + kind, 'POST', { reason: reason }); toast(ok ? 'Approved. The chapter is open for the learner.' : kind === 'revoke' ? 'Approval taken back. The chapter is locked again.' : 'Declined.'); showPayAdmin(); }
           catch (er) { toast(er.message, true); b.disabled = false; }
         };
       });
@@ -1051,7 +1052,7 @@
   }
   function payCard(p, open, when) {
     var u = p.user || {};
-    return '<div class="pcard ' + p.status + '"><div class="phead"><b>' + esc(u.name || u.email || '') + '</b><span class="tag ' + (p.status === 'approved' ? 'pub' : p.status === 'declined' ? 'draft' : '') + '">' + esc(p.status) + '</span></div>' +
+    return '<div class="pcard ' + p.status + '"><div class="phead"><b>' + esc(u.name || u.email || '') + '</b><span class="tag ' + (p.status === 'approved' ? 'pub' : (p.status === 'declined' || p.status === 'revoked') ? 'draft' : '') + '">' + esc(p.status) + '</span></div>' +
       '<div class="pline">' + esc(u.email || '') + (u.phone ? ' · ' + esc(u.phone) : '') + '</div>' +
       '<div class="pline"><b>' + esc(p.course) + '</b> · ' + esc(p.chapter) + ' · <b>' + p.amount + ' yuan</b></div>' +
       '<div class="pline">Sent: ' + esc(when(p.createdAt)) + (p.decidedAt ? ' · Decided: ' + esc(when(p.decidedAt)) : '') + '</div>' +
@@ -1059,7 +1060,8 @@
       (p.reviewerNote ? '<div class="pline">Your note: ' + esc(p.reviewerNote) + '</div>' : '') +
       (p.duplicate ? '<div class="dup">⚠ This exact screenshot was sent more than once. Check carefully.</div>' : '') +
       (p.proofUrl ? '<a href="' + esc(p.proofUrl) + '" target="_blank" rel="noopener"><img class="proof" src="' + esc(p.proofUrl) + '" alt="screenshot" loading="lazy"></a>' : '<div class="sub2">Screenshot not available.</div>') +
-      (open ? '<div class="btnrow"><button class="main" data-pay="approve" data-id="' + p.id + '">✓ Approve and unlock</button><button class="light" data-pay="decline" data-id="' + p.id + '">✗ Decline</button></div>' : '') + '</div>';
+      (open ? '<div class="btnrow"><button class="main" data-pay="approve" data-id="' + p.id + '">✓ Approve and unlock</button><button class="light" data-pay="decline" data-id="' + p.id + '">✗ Decline</button></div>' : '') +
+      (p.status === 'approved' ? '<div class="btnrow"><button class="light" data-pay="revoke" data-id="' + p.id + '">↩ Take back this approval</button></div>' : '') + '</div>';
   }
 
   app.addEventListener('click', function (e) {

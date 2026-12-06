@@ -98,7 +98,7 @@ module.exports = function (app, d) {
     else if (pay.paid.has(chapterId)) state = 'paid';
     else if (st.map['chapter:' + chapterId] !== 'pay') state = 'notyet';
     else if (last && last.status === 'pending') state = 'pending';
-    else if (last && last.status === 'declined') state = 'declined';
+    else if (last && (last.status === 'declined' || last.status === 'revoked')) state = 'declined';
     else state = 'needpay';
     return Object.assign(base, { state, enrol: e, steps, step, payment: last ? { status: last.status, createdAt: last.created_at, reviewerNote: last.reviewer_note || '' } : null, tries: (mine || []).length });
   }
@@ -251,6 +251,23 @@ module.exports = function (app, d) {
       res.json({ success: true });
     } catch (e) { fail(res, e); }
   }
+  // Take an approval back (for example the screenshot turned out to be fake). The chapter locks again and
+  // the learner's pass for that chapter is removed, so they must pay again and redo that chapter check.
+  app.post('/api/admin/pay/:id/revoke', requireAuth, needAdmin, async (req, res) => {
+    try {
+      if (!UUID.test(req.params.id)) throw bad('Payment not found.', 404);
+      const reason = String((req.body || {}).reason || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (!reason) throw bad('Please write a short reason.');
+      const upd = await ok(supabase.from('course_payments')
+        .update({ status: 'revoked', reviewer_note: reason, decided_at: new Date().toISOString() })
+        .eq('id', req.params.id).eq('status', 'approved').select('enrolment_id,chapter_id'));
+      if (!upd || !upd.length) throw bad('Only an approved payment can be taken back.', 409);
+      const r = await supabase.from('course_progress').delete()
+        .eq('enrolment_id', String(upd[0].enrolment_id)).eq('kind', 'chapter').eq('ref_id', upd[0].chapter_id);
+      if (r.error) throw new Error(r.error.message);
+      res.json({ success: true });
+    } catch (e) { fail(res, e); }
+  });
   app.post('/api/admin/pay/:id/approve', requireAuth, needAdmin, (req, res) => decide(req, res, 'approved'));
   app.post('/api/admin/pay/:id/decline', requireAuth, needAdmin, (req, res) => decide(req, res, 'declined'));
 };
