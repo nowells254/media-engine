@@ -42,6 +42,40 @@
     .lesson li { margin:5px 0; }
     .sec { margin:22px 0 8px; font-size:17px; font-weight:800; color:var(--brand); }
     .nav2 { display:flex; justify-content:space-between; gap:10px; margin-top:22px; flex-wrap:wrap; }
+    .tv { border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#fff; }
+    .tvhead { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; background:#f0f2ff; }
+    .tvhead b { font-size:15px; } .tvbadge { background:#e3f7ec; color:#0a7a45; border-radius:20px; padding:2px 9px; font-size:12px; font-weight:700; }
+    .tvsel { margin-left:auto; font-size:13px; } .tvsel select, .tvopts select { font-size:14px; padding:5px 6px; border:1px solid var(--border); border-radius:8px; background:#fff; }
+    .stage { display:flex; gap:8px; background:linear-gradient(#eef2ff,#f9fbff); padding:8px; min-height:290px; align-items:stretch; }
+    .tchr { flex:0 0 108px; display:flex; align-items:flex-end; } .tsvg { width:108px; height:auto; }
+    .board { flex:1; min-width:0; max-height:330px; overflow-y:auto; background:#fff; border:3px solid #8e9ad6; border-radius:12px; padding:10px; scroll-behavior:smooth; }
+    .bi { margin:8px 0; animation:bin .5s ease both; } .bi.still { animation:none; }
+    @keyframes bin { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+    .scenehead { border-bottom:2px dashed #c9cde0; padding-bottom:6px; } .scenehead b { font-size:17px; color:var(--brand); display:block; } .scenehead span { font-size:12px; color:var(--muted); }
+    .bi.title { text-align:center; padding:10px 0; } .bi.title b { display:block; font-size:20px; color:var(--brand); } .bi.title span { font-size:13px; color:var(--muted); }
+    .bi.point { font-size:16px; line-height:1.6; background:#f4f6ff; border-left:4px solid var(--brand); padding:7px 10px; border-radius:6px; }
+    .bi.tip { display:flex; gap:8px; background:#fff8e1; border-radius:8px; padding:7px 10px; font-size:15px; line-height:1.55; }
+    .bi.words { display:flex; gap:8px; flex-wrap:wrap; } .wd { flex:1; min-width:90px; text-align:center; background:#f4f6ff; border-radius:10px; padding:8px; } .wd i { font-style:normal; font-size:28px; display:block; } .wd b { display:block; } .wd span { font-size:13px; color:var(--muted); }
+    .card2 { border:2px solid #c9cde0; border-radius:12px; padding:9px 11px; background:#fbfcff; } .ch { display:flex; gap:9px; align-items:center; } .ch i { font-style:normal; font-size:34px; } .ch b { font-size:20px; display:block; color:var(--brand); } .ch span { font-size:14px; color:var(--muted); }
+    .cr { font-size:14px; margin:5px 0; line-height:1.5; } .cw { font-size:14px; background:#eef2ff; border-radius:6px; padding:4px 8px; font-weight:600; }
+    .ce { margin-top:6px; } .ce b { display:block; font-size:15px; } .ce span { font-size:13px; color:var(--muted); }
+    .bi.tbl { overflow-x:auto; } .tbl table { border-collapse:collapse; width:100%; font-size:13px; } .tbl th, .tbl td { border:1px solid var(--border); padding:5px 6px; text-align:left; } .tbl th { background:#f0f2ff; }
+    .tbl tr { animation:bin .5s ease both; } .tbl tr.hl td { background:#fff3b0; font-weight:700; }
+    .pair2 { border:2px solid #c9cde0; border-radius:12px; padding:8px; } .pw { text-align:center; font-size:22px; font-weight:800; color:var(--brand); } .pcols { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; } .pc { flex:1; min-width:120px; background:#f4f6ff; border-radius:8px; padding:7px; } .pc em { font-style:normal; font-size:12px; background:var(--brand); color:#fff; border-radius:10px; padding:1px 7px; } .pc b { display:block; margin-top:4px; } .pc span { font-size:13px; color:var(--muted); }
+    .fix { border-radius:10px; overflow:hidden; border:2px solid #c9cde0; } .fix .bad { background:#fdeaea; padding:7px 10px; color:#b3261e; } .fix .good { background:#e3f7ec; padding:7px 10px; color:#0a7a45; } .fix .why { padding:7px 10px; font-size:13px; line-height:1.5; }
+    .chips2, .build { display:flex; gap:7px; flex-wrap:wrap; } .cp, .tile { background:#eef2ff; border-radius:10px; padding:6px 10px; text-align:center; animation:bin .5s ease both; border-bottom:4px solid #8e9ad6; } .cp b, .tile b { display:block; font-size:15px; } .cp span, .tile span { font-size:12px; color:var(--muted); }
+    .c-noun { border-color:#4361ee !important; } .c-pron { border-color:#9b5de5 !important; } .c-adj { border-color:#f15bb5 !important; } .c-verb { border-color:#e63946 !important; } .c-adv { border-color:#f4a261 !important; } .c-prep { border-color:#2a9d8f !important; } .c-conj { border-color:#6c757d !important; } .c-interj { border-color:#fb8500 !important; } .c-det { border-color:#8ac926 !important; }
+    .subs { background:#1f2340; color:#fff; padding:8px 12px; text-align:center; min-height:62px; } .subs .s1 { font-size:16px; line-height:1.5; } .subs .s2 { font-size:13px; color:#c9cde0; margin-top:3px; line-height:1.4; }
+    .tvbar { display:flex; gap:8px; align-items:center; padding:8px 10px; flex-wrap:wrap; } .tvinfo { margin-left:auto; font-size:13px; color:var(--muted); } #tvSeek { width:calc(100% - 20px); margin:0 10px; }
+    .tvopts { display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding:8px 12px; font-size:13px; } .tvopts .ck { display:flex; gap:4px; align-items:center; } .tvhint { padding:6px 12px 12px; font-size:13px; color:var(--muted); line-height:1.5; }
+    .bob { animation:bob 3s ease-in-out infinite; transform-origin:60px 150px; } @keyframes bob { 50% { transform:translateY(-3px); } }
+    .tchr .mo { opacity:0; } .tchr.talking .mo { animation:mouth .34s steps(2) infinite; } .tchr.talking .mc { opacity:0; }
+    @keyframes mouth { 0% { opacity:1; } 50% { opacity:.15; } 100% { opacity:1; } }
+    .eyes { animation:blink 4.5s infinite; transform-origin:60px 66px; } @keyframes blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
+    .arm { transform-origin:88px 112px; transform:rotate(18deg); transition:transform .5s; } .tchr.point .arm, .tchr.talking .arm { animation:wave 1.6s ease-in-out infinite; } @keyframes wave { 50% { transform:rotate(-8deg); } }
+    .ant { animation:ant 1.2s infinite; } @keyframes ant { 50% { fill:#ff5d5d; } }
+    .lockbox { background:#fff8e1; border:1px solid #f1d98a; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.6; }
+    @media (max-width:560px) { .stage { flex-direction:column; align-items:center; min-height:0; } .tchr { flex:none; } .tsvg { width:96px; } .board { width:100%; max-height:300px; } }
     .soon { background:#f3f4fa; border:1px dashed #c9cde0; border-radius:10px; padding:14px; color:var(--muted); font-size:14px; line-height:1.6; margin-top:14px; }
     .q { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:10px 0; background:#fcfcff; font-size:15px; line-height:1.6; }
     .q .o { padding:3px 0 3px 4px; }
@@ -275,6 +309,7 @@
 
 <script>try { if (!localStorage.getItem('meLang')) localStorage.setItem('meLang', 'zh'); } catch (e) {}</script>
   <script src="/i18n.js"></script>
+<script src="/teacher.js"></script>
 <script>
 (function () {
   'use strict';
@@ -298,6 +333,10 @@
     module: { en: 'Module', zh: '模块' }, chapter: { en: 'Chapter', zh: '第' },
     minutes: { en: 'minutes', zh: '分钟' }, prev: { en: 'Previous', zh: '上一章' }, next: { en: 'Next', zh: '下一章' },
     lesson: { en: 'Lesson', zh: '课文' }, tryit: { en: 'Try it', zh: '动手练一练' }, video: { en: 'Video lesson', zh: '视频课' },
+    watchFirst: { en: 'Watch the teacher video above first. When it ends, the questions open here.', zh: '请先观看上面的老师视频。视频播放完后,这里才会开放练习题。' },
+    watchTooFast: { en: 'Please watch the whole video. The questions open when it ends.', zh: '请完整观看视频。视频结束后才会开放练习题。' },
+    watchNow: { en: 'The video is finished. You can start the questions now.', zh: '视频已看完,现在可以开始做练习题了。' },
+    loadTeach: { en: '🎬 Load teacher scripts', zh: '🎬 载入老师脚本' },
     videoSoon: { en: 'The video for this chapter is being made. It will appear here.', zh: '本章视频正在制作中,完成后会显示在这里。' },
     checkSoon: { en: 'Chapter check: {show} questions, you need {pass} correct to pass. Learners will take it here (coming in the next step).', zh: '章节小测:共 {show} 题,答对 {pass} 题即通过。学习者将在这里作答(下一步开放)。' },
     moduleTest: { en: 'Module test', zh: '模块测验' }, passMark: { en: 'pass mark', zh: '及格线' },
@@ -411,7 +450,7 @@
     });
     if (r.status === 401) { try { localStorage.removeItem('mediaEngineToken'); } catch (e) {} window.location.href = '/login.html'; throw new Error('login'); }
     var j = await r.json().catch(function () { return { success: false }; });
-    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; er.locked = j.locked; er.needsPayment = j.needsPayment; throw er; }
+    if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; er.locked = j.locked; er.needsPayment = j.needsPayment; er.needsVideo = j.needsVideo; throw er; }
     return j;
   }
 
@@ -463,16 +502,26 @@
     var token = 0, items = [], idx = -1, state2 = 'idle';
     function notify() { if (listeners.state) listeners.state({ state: state2, idx: idx, total: items.length }); }
 
-    function speakOne(seg, done) {
+    var MALE = /yunxi|yunyang|yunjian|kangkang|male|david|guy|mark|daniel|alex|james|george|fred|ryan|liam/i, FEMALE = /xiaoxiao|xiaoyi|huihui|yaoyao|ting|female|aria|jenny|samantha|zira|susan|karen|victoria/i;
+    function pickWho(l, who) {
+      if (who !== 'man' && who !== 'woman') return pick(l);
+      var list = forLang(l), re = who === 'man' ? MALE : FEMALE, i, other = who === 'man' ? FEMALE : MALE, pref = l === 'en' ? /en[-_]us/i : /zh[-_]cn/i;
+      for (i = 0; i < list.length; i++) if (re.test(list[i].name) && pref.test(list[i].lang)) return list[i];
+      for (i = 0; i < list.length; i++) if (re.test(list[i].name)) return list[i];
+      for (i = 0; i < list.length; i++) if (!other.test(list[i].name) && pref.test(list[i].lang)) return list[i];
+      return pick(l);
+    }
+    var PITCH = { woman: 1.12, man: 0.78, robot: 0.55 };
+    function speakOne(seg, done, who) {
       if (!synth) { done(); return; }
       var u = new SpeechSynthesisUtterance(seg.t);
       u.lang = seg.l === 'en' ? 'en-US' : 'zh-CN';
-      var v = pick(seg.l); if (v) { try { u.voice = v; u.lang = v.lang || u.lang; } catch (e) {} }
-      u.rate = SPEEDS[cfg.speed][seg.l]; u.pitch = 1;
+      var v = who ? pickWho(seg.l, who) : pick(seg.l); if (v) { try { u.voice = v; u.lang = v.lang || u.lang; } catch (e) {} }
+      u.rate = SPEEDS[cfg.speed][seg.l] * (who === 'robot' ? 0.9 : 1); u.pitch = who ? (PITCH[who] || 1) : 1;
       var fired = false, fin = function () { if (fired) return; fired = true; done(); };
       u.onend = fin; u.onerror = fin;
       keep.push(u); if (keep.length > 20) keep.shift();
-      synth.speak(u);
+      try { synth.speak(u); } catch (e) { fin(); return; }
       // safety: some browsers never report the end of a short phrase
       setTimeout(function () { if (!fired && !synth.speaking && !synth.pending) fin(); }, Math.max(2500, seg.t.length * 260));
     }
@@ -541,6 +590,18 @@
       stop: function () { hard(); idx = -1; state2 = 'idle'; mark(null); notify(); },
       step: function (d) { var n = Math.max(0, Math.min(items.length - 1, (idx < 0 ? 0 : idx) + d)); run(n, state2 !== 'playing' && state2 !== 'paused' ? true : false); },
       replay: function () { if (idx > -1) run(idx, true); },
+      halt: function () { hard(); },
+      // the teacher video: speaks Chinese and English parts one after another in the chosen character, then calls done
+      teach: function (text, who, done) {
+        hard(); state2 = 'idle'; mark(null); notify();
+        var my = token, segs = segments(text), fin = false;
+        var end = function () { if (!fin) { fin = true; done && done(); } };
+        (function one(j) {
+          if (my !== token) return;
+          if (j >= segs.length) { end(); return; }
+          speakOne(segs[j], function () { if (my !== token) return; setTimeout(function () { one(j + 1); }, segs[j].l === 'en' ? 300 : 120); }, who);
+        })(0);
+      },
       say: function (text, l) {
         hard(); state2 = 'idle'; mark(null); notify();
         var my = token; setTimeout(function () { if (my === token) speakOne({ t: String(text), l: l || 'en' }, function () {}); }, 80);
@@ -906,9 +967,10 @@
             ch.translations.map(function (t) { return '<tr data-read><td>' + esc(t.ex + t.n) + '</td><td>' + richA(t.en) + '</td><td>' + richA(t.zh) + '</td><td class="ptd">' + PB + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
         }
         html += '</div>';
-        html += '<div class="card"><div class="sec">' + esc(T('video')) + '</div><div class="soon">' + esc(T('videoSoon')) + '</div>' +
+        var hasTeach = !!(ch.teach && ch.teach.steps && ch.teach.steps.length), needVideo = learner && hasTeach && !ch.teachWatched;
+        html += '<div class="card"><div class="sec">' + esc(T('video')) + '</div>' + (hasTeach ? '<div id="teachBox"></div>' : '<div class="soon">' + esc(T('videoSoon')) + '</div>') +
           (state.admin && r.isOwner && ch.videoPlan ? '<div class="note"><h4>' + esc(T('plan')) + '</h4><div class="lesson" translate="no">' + blocks(ch.videoPlan) + '</div></div>' : '') + '</div>';
-        if (ch.meta.check) html += '<div class="card" id="checkCard"><div class="sec">' + esc(T('chapterCheck')) + '</div><p>' + esc(T('checkHelp', { show: ch.meta.check.show, pass: ch.meta.check.pass })) + '</p><div id="quizBox"><button class="main" id="startCheck">' + esc(T('startCheck')) + '</button></div></div>';
+        if (ch.meta.check) html += '<div class="card" id="checkCard"><div class="sec">' + esc(T('chapterCheck')) + '</div><p>' + esc(T('checkHelp', { show: ch.meta.check.show, pass: ch.meta.check.pass })) + '</p><div id="quizBox">' + (needVideo ? '<div class="lockbox" id="lockBox">🔒 ' + esc(T('watchFirst')) + '</div>' : '') + '<button class="main" id="startCheck"' + (needVideo ? ' style="display:none"' : '') + '>' + esc(T('startCheck')) + '</button></div></div>';
       }
       if (state.admin && r.isOwner) {
         if (ch.teacherNote && !editMode) html += '<div class="note"><h4>' + esc(T('teacher')) + '</h4>' + blocksFromNote(ch.teacherNote) + '</div>';
@@ -922,6 +984,20 @@
       if (state.admin && editMode) wireChapterEditor(slug, r);
       if (!editMode) {
         wirePlayer();
+        if (hasTeach && window.MeTeacher) {
+          var wtok = null, wmin = 0;
+          MeTeacher.mount(document.getElementById('teachBox'), {
+            teach: ch.teach, watched: !needVideo, Voice: Voice, lang: lang,
+            onStart: async function () { Voice.stop(); if (!learner || wtok) return; try { var w = await api('/api/courses/' + enc(slug) + '/chapters/' + id + '/watch/start', 'POST', {}); if (w.token) { wtok = w.token; wmin = w.minSeconds; } } catch (e) {} },
+            onDone: async function () {
+              if (!needVideo) return;
+              try { if (wtok) await api('/api/courses/' + enc(slug) + '/chapters/' + id + '/watch/done', 'POST', { token: wtok }); }
+              catch (e) { toast(e.needsVideo || e.message ? T('watchTooFast') : e.message, true); wtok = null; return; }
+              needVideo = false; var lb = document.getElementById('lockBox'); if (lb) lb.remove();
+              var sb = document.getElementById('startCheck'); if (sb) sb.style.display = ''; toast(T('watchNow'));
+            }
+          });
+        }
         var sc = document.getElementById('startCheck');
         if (sc) sc.onclick = function () {
           startQuiz(document.getElementById('quizBox'), slug, 'chapter', ch.id, {
@@ -1399,10 +1475,13 @@
   // course page tools (edit mode)
   function courseTools(slug, r) {
     var c = r.course;
-    return '<div class="card"><button class="ebtn" id="ecCourse">✎ Edit course details</button> <button class="ebtn" id="ecModule">+ Add module</button> <button class="ebtn del" id="ecDelete">Delete this course</button></div>';
+    return '<div class="card"><button class="ebtn" id="importTeach">' + esc(T('loadTeach')) + '</button> <button class="ebtn" id="ecCourse">✎ Edit course details</button> <button class="ebtn" id="ecModule">+ Add module</button> <button class="ebtn del" id="ecDelete">Delete this course</button></div>';
   }
   function wireCourseTools(slug, r) {
     var c = r.course, $ = function (i) { return document.getElementById(i); };
+    if ($('importTeach')) $('importTeach').onclick = async function () {
+      try { var j = await adm('/courses/' + encodeURIComponent(slug) + '/teach/import', 'POST', {}); toast('Loaded ' + j.loaded + ' teacher script(s)' + (j.missing && j.missing.length ? '; chapter numbers not found: ' + j.missing.join(', ') : '') + '.'); } catch (e) { toast(e.message, true); }
+    };
     if ($('ecCourse')) $('ecCourse').onclick = function () {
       askForm('Course details', [
         { k: 'tz', label: 'Title (中文)', value: (c.title || {}).zh }, { k: 'te', label: 'Title (English)', value: (c.title || {}).en },
@@ -1452,7 +1531,7 @@
 
   /* ---------- routing ---------- */
   function route() {
-    Voice.stop();
+    Voice.stop(); if (window.MeTeacher) MeTeacher.stop();
     var h = location.hash || '#/';
     var m;
     if ((m = h.match(/^#\/c\/([^\/]+)\/ch\/([0-9a-fA-F-]{36})$/))) return showChapter(decodeURIComponent(m[1]), m[2]);

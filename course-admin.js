@@ -25,6 +25,37 @@ module.exports = function (app, d) {
   }
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 
+  /* ---------- teacher video scripts (content.teach) ---------- */
+  const TEACH_KINDS = ['title', 'point', 'words', 'card', 'eg', 'table', 'hl', 'pair', 'fix', 'tip', 'chips', 'build'];
+  function cleanDeep(v, depth) {
+    if (depth > 6) throw new Bad('A teacher script is nested too deeply.');
+    if (typeof v === 'string') return v.slice(0, 700);
+    if (typeof v === 'number' || typeof v === 'boolean') return v;
+    if (Array.isArray(v)) { if (v.length > 60) throw new Bad('A list in a teacher script is too long.'); return v.map(x => cleanDeep(x, depth + 1)); }
+    if (v && typeof v === 'object') { const o = {}; Object.keys(v).slice(0, 20).forEach(k => { o[String(k).slice(0, 30)] = cleanDeep(v[k], depth + 1); }); return o; }
+    return null;
+  }
+  function validateTeach(t, where) {
+    if (!t || typeof t !== 'object' || !Array.isArray(t.steps) || !t.steps.length) throw new Bad(where + ': the teacher script needs a list of steps.');
+    if (t.steps.length > 200) throw new Bad(where + ': too many steps (200 at most).');
+    const steps = t.steps.map((st, i) => {
+      if (!st || typeof st.zh !== 'string' || !st.zh.trim()) throw new Bad(where + ', step ' + (i + 1) + ': the spoken text (zh) is missing.');
+      if (typeof st.en !== 'string') throw new Bad(where + ', step ' + (i + 1) + ': the English subtitle (en) is missing.');
+      const out = { zh: st.zh.slice(0, 900), en: st.en.slice(0, 1200) };
+      if (st.scene) out.scene = cleanDeep(st.scene, 0);
+      if (st.show !== undefined && st.show !== null) {
+        const list = Array.isArray(st.show) ? st.show : [st.show];
+        list.forEach(it => { if (!it || TEACH_KINDS.indexOf(it.k) < 0) throw new Bad(where + ', step ' + (i + 1) + ': unknown board item "' + (it && it.k) + '".'); });
+        out.show = cleanDeep(Array.isArray(st.show) ? st.show : st.show, 0);
+      }
+      return out;
+    });
+    const out = { steps };
+    if (t.outro) out.outro = cleanDeep(t.outro, 0);
+    if (JSON.stringify(out).length > 150000) throw new Bad(where + ': the teacher script is too big.');
+    return out;
+  }
+
   /* ---------- checking what the owner sends ---------- */
   function bi(v, what, needZh) {
     if (!v || typeof v !== 'object') throw new Bad(what + ' is missing.');
@@ -235,6 +266,7 @@ module.exports = function (app, d) {
       const c = b.content || {};
       if (c.lesson !== undefined) content.lesson = blocks(c.lesson, 'Lesson');
       if (c.try_it !== undefined) content.try_it = blocks(c.try_it, 'Try it');
+      if (c.teach !== undefined) { if (c.teach === null) delete content.teach; else content.teach = validateTeach(c.teach, 'Teacher video'); }
       if (c.study_minutes !== undefined) {
         const n = Number(c.study_minutes);
         if (!Number.isInteger(n) || n < 1 || n > 600) throw new Bad('Study minutes must be a whole number from 1 to 600.');
@@ -247,6 +279,31 @@ module.exports = function (app, d) {
       if (JSON.stringify(content).length > 600000) throw new Bad('This chapter is too big.');
       await ok(supabase.from('chapters').update({ title: bi(b.title, 'Chapter title', true), content }).eq('id', ch.id));
       res.json({ success: true });
+    } catch (e) { fail(res, e); }
+  });
+
+  // Loads the teacher video scripts from courses/teach/<course-slug>.json into the chapters (key = chapter number in the course).
+  app.post('/api/admin/courses/:slug/teach/import', ...guard, async (req, res) => {
+    try {
+      const slug = String(req.params.slug || '').replace(/[^a-z0-9-]/gi, '');
+      const course = (await ok(supabase.from('courses').select('id,slug').eq('slug', slug).limit(1)) || [])[0];
+      if (!course) throw new Bad('Course not found.');
+      const file = require('path').join(__dirname, 'courses', 'teach', slug + '.json');
+      let data;
+      try { data = JSON.parse(require('fs').readFileSync(file, 'utf8')); } catch (e) { throw new Bad('The file courses/teach/' + slug + '.json was not found on the server. Upload it with git first.'); }
+      const chs = (await ok(supabase.from('chapters').select('id,module_id,position,content').eq('course_id', course.id))) || [];
+      const mods = (await ok(supabase.from('modules').select('id,position').eq('course_id', course.id))) || [];
+      const mpos = {}; mods.forEach(m => { mpos[m.id] = m.position; });
+      chs.sort((x, y) => ((mpos[x.module_id] || 0) - (mpos[y.module_id] || 0)) || (x.position - y.position));
+      let done = 0; const missing = [];
+      for (const k of Object.keys(data)) {
+        const ch = chs[Number(k) - 1];   // the key is the chapter number counted across the whole course
+        if (!ch) { missing.push(k); continue; }
+        const content = Object.assign({}, ch.content || {}, { teach: validateTeach(data[k], 'Chapter ' + k) });
+        await ok(supabase.from('chapters').update({ content }).eq('id', ch.id));
+        done++;
+      }
+      res.json({ success: true, loaded: done, missing });
     } catch (e) { fail(res, e); }
   });
 

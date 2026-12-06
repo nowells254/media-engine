@@ -129,7 +129,7 @@ module.exports = function (app, d) {
       if (error) throw new Error(error.message);
       const ch = data && data[0];
       if (!ch) return res.status(404).json({ success: false, error: 'Chapter not found.' });
-      let stepInfo = null, payPrice = null;
+      let stepInfo = null, payPrice = null, watched = false;
       if (!owner) {
         const enrol = await getEnrolment(req.user.id, c);
         if (!enrol) return res.status(403).json({ success: false, needsEnrol: true, error: 'Please start the course first.' });
@@ -138,7 +138,9 @@ module.exports = function (app, d) {
         const chs2 = await supabase.from('chapters').select('id,module_id,position').eq('course_id', c.id);
         const tc = await core.moduleTestCounts(supabase, c.id);
         const steps = core.buildSteps(mods2.data || [], chs2.data || [], tc);
-        const st = core.statuses(steps, await core.loadProgress(supabase, enrol.id), await core.loadPay(supabase, enrol.id));
+        const passedSet = await core.loadProgress(supabase, enrol.id);
+        watched = passedSet.has('video:' + ch.id);
+        const st = core.statuses(steps, passedSet, await core.loadPay(supabase, enrol.id));
         const payRules = await core.loadPay(supabase, enrol.id); payPrice = payRules.price;
         const me = st.map['chapter:' + ch.id];
         if (me === 'pay') return res.status(403).json({ success: false, needsPayment: true, chapterId: ch.id, error: 'Please unlock this chapter first.' });
@@ -162,7 +164,9 @@ module.exports = function (app, d) {
         chapter: {
           id: ch.id, position: ch.position, title: ch.title, moduleId: ch.module_id,
           lesson: content.lesson || [], tryIt: content.try_it || [], hasVideoPlan: !!content.video,
-          translations: content.translations || [], meta
+          translations: content.translations || [], meta,
+          teach: content.teach && Array.isArray(content.teach.steps) ? content.teach : null,
+          teachWatched: owner ? true : watched
         },
         step: stepInfo, payPrice: payPrice,
         prev: i > 0 ? { id: list[i - 1].id, title: list[i - 1].title } : null,

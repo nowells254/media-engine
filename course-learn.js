@@ -3,6 +3,7 @@
 //   require('./course-learn')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 // The right answers never leave the server until a test has been handed in.
 const core = require('./course-core');
+const crypto = require('crypto');
 
 module.exports = function (app, d) {
   const { supabase, requireAuth, isAdmin } = d;
@@ -74,9 +75,54 @@ module.exports = function (app, d) {
     const e = await getEnrolment(req.user.id, course);
     if (!e) throw bad('Please start the course first.', 403, { needsEnrol: true });
     if (e.status !== 'active') throw bad('Your time for this course has ended.', 403, { expired: true });
-    const st = core.statuses(steps, await core.loadProgress(supabase, e.id), await core.loadPay(supabase, e.id));
-    return { owner, key: String(e.id), steps, st, mods, tc };
+    const passed = await core.loadProgress(supabase, e.id);
+    const st = core.statuses(steps, passed, await core.loadPay(supabase, e.id));
+    return { owner, key: String(e.id), steps, st, mods, tc, passed };
   }
+
+  /* ---- the teacher video: start and finish (the questions open after it) ---- */
+  const SECRET = process.env.COURSE_SECRET || process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || 'dev-secret';
+  const sign = t => crypto.createHmac('sha256', SECRET).update(t).digest('hex').slice(0, 32);
+  // A learner cannot just tap "finished": the video has to run for at least half of its normal length.
+  function minSeconds(teach) {
+    const chars = (teach.steps || []).reduce((n, s) => n + String(s.zh || '').length, 0);
+    return Math.max(20, Math.min(600, Math.round(chars * 0.2 * 0.5)));
+  }
+  async function teachFor(req, course, chapterId) {
+    if (!UUID.test(String(chapterId))) throw bad('Chapter not found.', 404);
+    const chs = await ok(supabase.from('chapters').select('id,content').eq('id', chapterId).eq('course_id', course.id).limit(1));
+    if (!chs || !chs[0]) throw bad('Chapter not found.', 404);
+    const t = (chs[0].content || {}).teach;
+    if (!t || !Array.isArray(t.steps) || !t.steps.length) throw bad('This chapter has no teacher video.', 404);
+    const cx = await context(req, course);
+    if (!cx.owner && ['locked', 'pay'].indexOf(cx.st.map['chapter:' + chapterId]) > -1) throw bad('Pass the earlier steps first.', 403, { locked: true });
+    return { t, cx };
+  }
+  app.post('/api/courses/:slug/chapters/:id/watch/start', requireAuth, async (req, res) => {
+    try {
+      const course = await findCourse(req.params.slug, isAdmin(req.user));
+      if (!course) throw bad('Course not found.', 404);
+      const { t, cx } = await teachFor(req, course, req.params.id);
+      if (cx.owner) return res.json({ success: true, skip: true });
+      const body = req.params.id + '.' + cx.key + '.' + Date.now();
+      res.json({ success: true, token: body + '.' + sign(body), minSeconds: minSeconds(t) });
+    } catch (e) { fail(res, e); }
+  });
+  app.post('/api/courses/:slug/chapters/:id/watch/done', requireAuth, async (req, res) => {
+    try {
+      const course = await findCourse(req.params.slug, isAdmin(req.user));
+      if (!course) throw bad('Course not found.', 404);
+      const { t, cx } = await teachFor(req, course, req.params.id);
+      if (cx.owner) return res.json({ success: true, skip: true });
+      const parts = String((req.body || {}).token || '').split('.');
+      const sig = parts.pop(), body = parts.join('.');
+      if (!sig || sig !== sign(body) || parts[0] !== req.params.id || parts[1] !== cx.key) throw bad('Please watch the video from the start.', 400, { restart: true });
+      const secs = (Date.now() - Number(parts[2])) / 1000;
+      if (!(secs >= minSeconds(t))) throw bad('Please watch the whole video. The questions open when it ends.', 400, { tooFast: true });
+      await markPassed(cx.key, 'video', req.params.id, 0);
+      res.json({ success: true });
+    } catch (e) { fail(res, e); }
+  });
 
   /* ---- start a test ---- */
   app.post('/api/courses/:slug/quiz/start', requireAuth, async (req, res) => {
@@ -94,6 +140,9 @@ module.exports = function (app, d) {
         const chs = await ok(supabase.from('chapters').select('id,content').eq('id', b.id).eq('course_id', course.id).limit(1));
         if (!chs || !chs[0]) throw bad('Chapter not found.', 404);
         bank = await ok(supabase.from('questions').select('id,kind,body,answer').eq('chapter_id', b.id).eq('scope', 'chapter').limit(500));
+        // the questions open only after the learner has watched the teacher video of this chapter
+        const tv = (chs[0].content || {}).teach;
+        if (!cx.owner && tv && Array.isArray(tv.steps) && tv.steps.length && !(cx.passed && cx.passed.has('video:' + b.id))) throw bad('Please watch the teacher video first.', 403, { needsVideo: true });
         const chk = (chs[0].content || {}).check || {};
         show = Math.min(chk.show || 5, bank.length);
         need = Math.min(chk.pass || Math.ceil(show * 0.8), show);

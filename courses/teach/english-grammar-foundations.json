@@ -1,0 +1,679 @@
+{
+ "1": {
+  "steps": [
+   {
+    "zh": "大家好!我是你的英语老师。欢迎来到第一课:语法与八大词类。请跟着我,一步一步地学。",
+    "en": "Hello everyone! I am your English teacher. Welcome to Lesson 1: Grammar and the eight parts of speech. Follow me, step by step.",
+    "scene": {
+     "zh": "开始",
+     "en": "Start"
+    },
+    "show": {
+     "k": "title",
+     "zh": "第1课 语法与八大词类",
+     "en": "Lesson 1: Grammar and the eight parts of speech"
+    }
+   },
+   {
+    "zh": "这一课,我们要学五件事。第一,什么是语法。第二,八大词类。第三,怎样判断一个词的词类。第四,词的家族。第五,中国学生常见的错误。",
+    "en": "In this lesson we will learn five things: what grammar is, the eight parts of speech, how to tell a word's part of speech, word families, and common mistakes.",
+    "show": [
+     {
+      "k": "point",
+      "text": "**1** 什么是语法"
+     },
+     {
+      "k": "point",
+      "text": "**2** 八大词类"
+     },
+     {
+      "k": "point",
+      "text": "**3** 判断词类"
+     },
+     {
+      "k": "point",
+      "text": "**4** 词的家族"
+     },
+     {
+      "k": "point",
+      "text": "**5** 常见错误"
+     }
+    ]
+   },
+   {
+    "zh": "第一件事:什么是语法?语法,就是用单词造出正确句子的规则。",
+    "en": "First: what is grammar? Grammar is the set of rules for building correct sentences with words.",
+    "scene": {
+     "zh": "一、什么是语法?",
+     "en": "1. What is grammar?"
+    },
+    "show": {
+     "k": "point",
+     "text": "语法 = 用单词造出**正确句子**的规则"
+    }
+   },
+   {
+    "zh": "好比盖房子。单词是砖,语法是图纸。",
+    "en": "It is like building a house. Words are the bricks, and grammar is the plan.",
+    "show": {
+     "k": "words",
+     "items": [
+      {
+       "ico": "🧱",
+       "en": "words",
+       "zh": "单词 = 砖"
+      },
+      {
+       "ico": "📐",
+       "en": "grammar",
+       "zh": "语法 = 图纸"
+      }
+     ]
+    }
+   },
+   {
+    "zh": "学好语法,你说和写的英语,别人才听得懂,也不容易出错。",
+    "en": "When you learn grammar well, people can understand your spoken and written English, and you make fewer mistakes.",
+    "show": {
+     "k": "tip",
+     "text": "学好语法 → 别人听得懂,不容易出错"
+    }
+   },
+   {
+    "zh": "第二件事:八大词类。英语单词按用法分成八类,叫做词类,英文是 parts of speech。我们一类一类地看。",
+    "en": "Second: the eight parts of speech. English words are sorted into eight groups by how they are used. We will look at them one by one.",
+    "scene": {
+     "zh": "二、八大词类",
+     "en": "2. The eight parts of speech"
+    },
+    "show": {
+     "k": "point",
+     "text": "英语单词按用法分成八类:**词类** (parts of speech)"
+    }
+   },
+   {
+    "zh": "第一类:名词,英文是 noun。名词表示人、事物、地点、想法的名称。比如:boy, dog, school, love。例句:Tom has a dog. 汤姆有一只狗。",
+    "en": "Number 1: nouns. A noun is the name of a person, thing, place or idea. For example: boy, dog, school, love. Example: Tom has a dog.",
+    "show": {
+     "k": "card",
+     "ico": "🐶",
+     "en": "noun",
+     "zh": "名词",
+     "role": "表示人、事物、地点、想法的名称",
+     "words": "boy, dog, school, love",
+     "eg": {
+      "en": "Tom has a dog.",
+      "zh": "汤姆有一只狗。"
+     }
+    }
+   },
+   {
+    "zh": "第二类:代词,英文是 pronoun。代词代替名词,避免重复。比如:he, she, it, they, this。例句:She likes it. 她喜欢它。",
+    "en": "Number 2: pronouns. A pronoun replaces a noun, so we do not repeat it. For example: he, she, it, they, this. Example: She likes it.",
+    "show": {
+     "k": "card",
+     "ico": "🙋",
+     "en": "pronoun",
+     "zh": "代词",
+     "role": "代替名词,避免重复",
+     "words": "he, she, it, they, this",
+     "eg": {
+      "en": "She likes it.",
+      "zh": "她喜欢它。"
+     }
+    }
+   },
+   {
+    "zh": "第三类:形容词,英文是 adjective。形容词描写、修饰名词。比如:big, red, happy。例句:It is a big dog. 它是一只大狗。",
+    "en": "Number 3: adjectives. An adjective describes a noun. For example: big, red, happy. Example: It is a big dog.",
+    "show": {
+     "k": "card",
+     "ico": "🎨",
+     "en": "adjective",
+     "zh": "形容词",
+     "role": "描写、修饰名词",
+     "words": "big, red, happy",
+     "eg": {
+      "en": "It is a big dog.",
+      "zh": "它是一只大狗。"
+     }
+    }
+   },
+   {
+    "zh": "第四类:动词,英文是 verb。动词表示动作或状态。比如:run, eat, be, have。例句:The dog runs. 狗在跑。",
+    "en": "Number 4: verbs. A verb shows an action or a state. For example: run, eat, be, have. Example: The dog runs.",
+    "show": {
+     "k": "card",
+     "ico": "🏃",
+     "en": "verb",
+     "zh": "动词",
+     "role": "表示动作或状态",
+     "words": "run, eat, be, have",
+     "eg": {
+      "en": "The dog runs.",
+      "zh": "狗在跑。"
+     }
+    }
+   },
+   {
+    "zh": "第五类:副词,英文是 adverb。副词修饰动词、形容词或别的副词,说明方式、时间、地点、程度。比如:fast, now, here, very。例句:The dog runs fast. 狗跑得很快。",
+    "en": "Number 5: adverbs. An adverb describes a verb, an adjective or another adverb, and tells how, when, where or how much. For example: fast, now, here, very. Example: The dog runs fast.",
+    "show": {
+     "k": "card",
+     "ico": "⚡",
+     "en": "adverb",
+     "zh": "副词",
+     "role": "修饰动词、形容词或别的副词,说明方式、时间、地点、程度",
+     "words": "fast, now, here, very",
+     "eg": {
+      "en": "The dog runs fast.",
+      "zh": "狗跑得很快。"
+     }
+    }
+   },
+   {
+    "zh": "第六类:介词,英文是 preposition。介词放在名词或代词前面,表示位置、时间、方式等关系。比如:in, on, at, under, with。例句:The dog is under the table. 狗在桌子下面。",
+    "en": "Number 6: prepositions. A preposition goes before a noun or pronoun and shows position, time or manner. For example: in, on, at, under, with. Example: The dog is under the table.",
+    "show": {
+     "k": "card",
+     "ico": "📍",
+     "en": "preposition",
+     "zh": "介词",
+     "role": "放在名词或代词前,表示位置、时间、方式等关系",
+     "words": "in, on, at, under, with",
+     "eg": {
+      "en": "The dog is under the table.",
+      "zh": "狗在桌子下面。"
+     }
+    }
+   },
+   {
+    "zh": "第七类:连词,英文是 conjunction。连词连接单词、短语或句子。比如:and, but, or, because。例句:Tom likes dogs, but Anna likes cats. 汤姆喜欢狗,但安娜喜欢猫。",
+    "en": "Number 7: conjunctions. A conjunction joins words, phrases or sentences. For example: and, but, or, because. Example: Tom likes dogs, but Anna likes cats.",
+    "show": {
+     "k": "card",
+     "ico": "🔗",
+     "en": "conjunction",
+     "zh": "连词",
+     "role": "连接单词、短语或句子",
+     "words": "and, but, or, because",
+     "eg": {
+      "en": "Tom likes dogs, but Anna likes cats.",
+      "zh": "汤姆喜欢狗,但安娜喜欢猫。"
+     }
+    }
+   },
+   {
+    "zh": "第八类:感叹词,英文是 interjection。感叹词表达感情,常常单独使用。比如:oh, wow, hello, ouch。例句:Wow! What a nice dog! 哇!多漂亮的狗啊!",
+    "en": "Number 8: interjections. An interjection shows feeling and is often used alone. For example: oh, wow, hello, ouch. Example: Wow! What a nice dog!",
+    "show": {
+     "k": "card",
+     "ico": "😮",
+     "en": "interjection",
+     "zh": "感叹词",
+     "role": "表达感情,常单独使用",
+     "words": "oh, wow, hello, ouch",
+     "eg": {
+      "en": "Wow! What a nice dog!",
+      "zh": "哇!多漂亮的狗啊!"
+     }
+    }
+   },
+   {
+    "zh": "注意:中国课本常常列出十大词类。多出来的是数词,比如 one, two, first,和冠词,也就是 a, an, the。国际上,通常把冠词和数词归入限定词或形容词。第七章到第九章会专门讲冠词、限定词和数词,所以你不会漏掉任何内容。",
+    "en": "Note: Chinese textbooks often list ten parts of speech. The extra two are numerals, such as one, two, first, and articles: a, an, the. Internationally, articles and numerals are usually counted as determiners or adjectives. Chapters 7 to 9 teach them, so you will not miss anything.",
+    "show": {
+     "k": "tip",
+     "text": "十大词类 = 八大词类 + **数词** (one, two, first) + **冠词** (a, an, the)。第7至9章会讲。"
+    }
+   },
+   {
+    "zh": "我们来看一个句子,看看每个词属于哪一类。Tom has a big dog and he runs fast. Tom,名词。has,动词。a,冠词。big,形容词。dog,名词。and,连词。he,代词。runs,动词。fast,副词。",
+    "en": "Let us look at one sentence and see which group each word belongs to. Tom: noun. has: verb. a: article. big: adjective. dog: noun. and: conjunction. he: pronoun. runs: verb. fast: adverb.",
+    "show": {
+     "k": "build",
+     "gap": 1.7,
+     "words": [
+      {
+       "w": "Tom",
+       "c": "noun",
+       "zh": "名词"
+      },
+      {
+       "w": "has",
+       "c": "verb",
+       "zh": "动词"
+      },
+      {
+       "w": "a",
+       "c": "det",
+       "zh": "冠词"
+      },
+      {
+       "w": "big",
+       "c": "adj",
+       "zh": "形容词"
+      },
+      {
+       "w": "dog",
+       "c": "noun",
+       "zh": "名词"
+      },
+      {
+       "w": "and",
+       "c": "conj",
+       "zh": "连词"
+      },
+      {
+       "w": "he",
+       "c": "pron",
+       "zh": "代词"
+      },
+      {
+       "w": "runs",
+       "c": "verb",
+       "zh": "动词"
+      },
+      {
+       "w": "fast",
+       "c": "adv",
+       "zh": "副词"
+      }
+     ]
+    }
+   },
+   {
+    "zh": "第三件事:判断词类。同一个单词,在不同的句子里,可以是不同的词类。判断的时候,不要只看单词,要看它在句子中做什么。",
+    "en": "Third: how to tell the part of speech. The same word can be a different part of speech in different sentences. Do not look only at the word; look at what it does in the sentence.",
+    "scene": {
+     "zh": "三、判断词类",
+     "en": "3. Telling the part of speech"
+    },
+    "show": {
+     "k": "point",
+     "text": "同一个词 → 不同句子 → 不同词类。要看它在句子里**做什么**。"
+    }
+   },
+   {
+    "zh": "比如 water。I drink water. 这里是名词,我喝水。Please water the flowers. 这里是动词,请给花浇水。",
+    "en": "For example, water. In I drink water, it is a noun. In Please water the flowers, it is a verb: water the flowers.",
+    "show": {
+     "k": "pair",
+     "word": "water",
+     "a": {
+      "cls": "名词",
+      "en": "I drink water.",
+      "zh": "我喝水。"
+     },
+     "b": {
+      "cls": "动词",
+      "en": "Please water the flowers.",
+      "zh": "请给花浇水。"
+     }
+    }
+   },
+   {
+    "zh": "再看 work。I like my work. 这里是名词,工作。I work in a school. 这里是动词,我在学校工作。",
+    "en": "Next, work. In I like my work, it is a noun. In I work in a school, it is a verb.",
+    "show": {
+     "k": "pair",
+     "word": "work",
+     "a": {
+      "cls": "名词",
+      "en": "I like my work.",
+      "zh": "我喜欢我的工作。"
+     },
+     "b": {
+      "cls": "动词",
+      "en": "I work in a school.",
+      "zh": "我在学校工作。"
+     }
+    }
+   },
+   {
+    "zh": "再看 fast。He is a fast runner. 这里是形容词,跑得快的。He runs fast. 这里是副词,跑得很快。",
+    "en": "Next, fast. In He is a fast runner, it is an adjective. In He runs fast, it is an adverb.",
+    "show": {
+     "k": "pair",
+     "word": "fast",
+     "a": {
+      "cls": "形容词",
+      "en": "He is a fast runner.",
+      "zh": "他是个跑得快的人。"
+     },
+     "b": {
+      "cls": "副词",
+      "en": "He runs fast.",
+      "zh": "他跑得很快。"
+     }
+    }
+   },
+   {
+    "zh": "再看 like。I like tea. 这里是动词,喜欢。He looks like his father. 这里是介词,像。",
+    "en": "Next, like. In I like tea, it is a verb. In He looks like his father, it is a preposition meaning \"similar to\".",
+    "show": {
+     "k": "pair",
+     "word": "like",
+     "a": {
+      "cls": "动词",
+      "en": "I like tea.",
+      "zh": "我喜欢茶。"
+     },
+     "b": {
+      "cls": "介词",
+      "en": "He looks like his father.",
+      "zh": "他长得像他父亲。"
+     }
+    }
+   },
+   {
+    "zh": "最后看 light。Turn on the light. 这里是名词,灯。This bag is light. 这里是形容词,轻的。",
+    "en": "Last, light. In Turn on the light, it is a noun. In This bag is light, it is an adjective meaning \"not heavy\".",
+    "show": {
+     "k": "pair",
+     "word": "light",
+     "a": {
+      "cls": "名词",
+      "en": "Turn on the light.",
+      "zh": "打开灯。"
+     },
+     "b": {
+      "cls": "形容词",
+      "en": "This bag is light.",
+      "zh": "这个包很轻。"
+     }
+    }
+   },
+   {
+    "zh": "再给你五个快速判断的小窍门。名词:前面可以加 a, an, the,多数可以变成复数,比如 a dog,dogs。动词:会随着时间变化,比如 play, plays, played, playing。",
+    "en": "Here are five quick tips. Nouns: you can put a, an or the before them, and most can become plural, like a dog, dogs. Verbs: they change with time, like play, plays, played, playing.",
+    "show": [
+     {
+      "k": "tip",
+      "text": "**名词**:前面可加 a / an / the,多数能变复数 (a dog → dogs)"
+     },
+     {
+      "k": "tip",
+      "text": "**动词**:会随时间变化 (play → plays → played → playing)"
+     }
+    ]
+   },
+   {
+    "zh": "形容词:可以放在 very 后面,也可以放在 be 动词后面,比如 very big;It is big。副词:常常回答:怎样?什么时候?在哪里?比如 fast, now, here。很多副词以 ly 结尾,比如 slowly。",
+    "en": "Adjectives: they can come after very, and after the verb be, like very big; It is big. Adverbs: they often answer how, when and where, like fast, now, here. Many adverbs end in ly, like slowly.",
+    "show": [
+     {
+      "k": "tip",
+      "text": "**形容词**:可放在 very 后面,也可放在 be 后面 (very big;It is big)"
+     },
+     {
+      "k": "tip",
+      "text": "**副词**:回答“怎样?什么时候?在哪里?”(fast, now, here),很多以 -ly 结尾 (slowly)"
+     }
+    ]
+   },
+   {
+    "zh": "介词:后面总是跟名词或代词,比如 in the box;with him。",
+    "en": "Prepositions: a noun or pronoun always follows them, like in the box; with him.",
+    "show": {
+     "k": "tip",
+     "text": "**介词**:后面总是跟名词或代词 (in the box;with him)"
+    }
+   },
+   {
+    "zh": "第四件事:词的家族。汉语的词不会变形,英语的词却常常通过词尾,改变词类。汉语用“的”和“地”来区分,比如美丽的、美丽地。英语则用词尾,比如 ful 和 ly。",
+    "en": "Fourth: word families. Chinese words do not change shape, but English words often change their ending to change the part of speech. Chinese uses 的 and 地, as in 美丽的 and 美丽地. English uses endings like ful and ly.",
+    "scene": {
+     "zh": "四、词的家族",
+     "en": "4. Word families"
+    },
+    "show": {
+     "k": "point",
+     "text": "汉语:美丽**的** / 美丽**地**  ↔  英语:beauti**ful** / beautiful**ly**"
+    }
+   },
+   {
+    "zh": "请看这个表。一个词根,可以有名词、动词、形容词、副词几种形式。",
+    "en": "Look at this table. One root word can have a noun form, a verb form, an adjective form and an adverb form.",
+    "show": {
+     "k": "table",
+     "head": [
+      "名词",
+      "动词",
+      "形容词",
+      "副词"
+     ],
+     "rows": [
+      [
+       "beauty 美丽",
+       "—",
+       "beautiful 美丽的",
+       "beautifully 美丽地"
+      ],
+      [
+       "happiness 幸福",
+       "—",
+       "happy 幸福的",
+       "happily 幸福地"
+      ],
+      [
+       "success 成功",
+       "succeed 成功",
+       "successful 成功的",
+       "successfully 成功地"
+      ],
+      [
+       "danger 危险",
+       "—",
+       "dangerous 危险的",
+       "dangerously 危险地"
+      ],
+      [
+       "care 小心",
+       "care 关心",
+       "careful 小心的",
+       "carefully 小心地"
+      ],
+      [
+       "difference 差别",
+       "differ 不同",
+       "different 不同的",
+       "differently 不同地"
+      ]
+     ]
+    }
+   },
+   {
+    "zh": "第一行:名词 beauty,美丽。形容词 beautiful,美丽的。副词 beautifully,美丽地。",
+    "en": "Row 1: the noun beauty; the adjective beautiful; the adverb beautifully.",
+    "show": {
+     "k": "hl",
+     "row": 0
+    }
+   },
+   {
+    "zh": "第二行:名词 happiness,幸福。形容词 happy,幸福的。副词 happily,幸福地。",
+    "en": "Row 2: the noun happiness; the adjective happy; the adverb happily.",
+    "show": {
+     "k": "hl",
+     "row": 1
+    }
+   },
+   {
+    "zh": "第三行:名词 success,成功。动词 succeed,成功。形容词 successful,成功的。副词 successfully,成功地。",
+    "en": "Row 3: the noun success; the verb succeed; the adjective successful; the adverb successfully.",
+    "show": {
+     "k": "hl",
+     "row": 2
+    }
+   },
+   {
+    "zh": "第四行:名词 danger,危险。形容词 dangerous,危险的。副词 dangerously,危险地。",
+    "en": "Row 4: the noun danger; the adjective dangerous; the adverb dangerously.",
+    "show": {
+     "k": "hl",
+     "row": 3
+    }
+   },
+   {
+    "zh": "第五行:care,既是名词,小心,也是动词,关心。形容词 careful,小心的。副词 carefully,小心地。",
+    "en": "Row 5: care is both a noun, meaning care, and a verb, meaning to care about. The adjective careful; the adverb carefully.",
+    "show": {
+     "k": "hl",
+     "row": 4
+    }
+   },
+   {
+    "zh": "第六行:名词 difference,差别。动词 differ,不同。形容词 different,不同的。副词 differently,不同地。",
+    "en": "Row 6: the noun difference; the verb differ; the adjective different; the adverb differently.",
+    "show": {
+     "k": "hl",
+     "row": 5
+    }
+   },
+   {
+    "zh": "再记住常见的词尾。名词的词尾:tion, ment, ness, ity。还有 er 或者 or,表示做事的人,比如 teacher, actor。动词的词尾:ize, ify, en。",
+    "en": "Now remember the common endings. Noun endings: tion, ment, ness, ity. Also er or or, for a person who does something, like teacher, actor. Verb endings: ize, ify, en.",
+    "show": [
+     {
+      "k": "tip",
+      "text": "**名词词尾**:-tion, -ment, -ness, -ity, -er / -or (做事的人:teacher, actor)"
+     },
+     {
+      "k": "tip",
+      "text": "**动词词尾**:-ize, -ify, -en"
+     }
+    ]
+   },
+   {
+    "zh": "形容词的词尾:ful, less, ous, al, y, ive, able。副词的词尾:ly。",
+    "en": "Adjective endings: ful, less, ous, al, y, ive, able. Adverb ending: ly.",
+    "show": [
+     {
+      "k": "tip",
+      "text": "**形容词词尾**:-ful, -less, -ous, -al, -y, -ive, -able"
+     },
+     {
+      "k": "tip",
+      "text": "**副词词尾**:-ly"
+     }
+    ]
+   },
+   {
+    "zh": "第五件事:中国学生常见的错误。我们来看五个。",
+    "en": "Fifth: common mistakes of Chinese students. Let us look at five of them.",
+    "scene": {
+     "zh": "五、中国学生常见错误",
+     "en": "5. Common mistakes"
+    },
+    "show": {
+     "k": "point",
+     "text": "五个常见错误 ✗ → ✓"
+    }
+   },
+   {
+    "zh": "第一个。错误:I very like it。正确:I like it very much。原因:very 是副词,只能修饰形容词或副词,不能直接修饰动词 like。",
+    "en": "First. Wrong: I very like it. Right: I like it very much. Reason: very is an adverb. It can only describe an adjective or an adverb, not the verb like directly.",
+    "show": {
+     "k": "fix",
+     "bad": "I very like it.",
+     "good": "I like it very much.",
+     "why": "very 是副词,只能修饰形容词或副词,不能直接修饰动词 like。"
+    }
+   },
+   {
+    "zh": "第二个。错误:She is very beauty。正确:She is very beautiful。原因:beauty 是名词,这里需要形容词 beautiful。",
+    "en": "Second. Wrong: She is very beauty. Right: She is very beautiful. Reason: beauty is a noun; here we need the adjective beautiful.",
+    "show": {
+     "k": "fix",
+     "bad": "She is very beauty.",
+     "good": "She is very beautiful.",
+     "why": "beauty 是名词,这里需要形容词 beautiful。"
+    }
+   },
+   {
+    "zh": "第三个。错误:He runs quick。正确:He runs quickly。原因:修饰动词要用副词 quickly。注意,fast 是例外,它的形容词和副词是同一个形式。",
+    "en": "Third. Wrong: He runs quick. Right: He runs quickly. Reason: to describe a verb we need the adverb quickly. Note: fast is an exception; its adjective and adverb have the same form.",
+    "show": {
+     "k": "fix",
+     "bad": "He runs quick.",
+     "good": "He runs quickly.",
+     "why": "修饰动词要用副词 quickly。(fast 是例外,形容词和副词同形。)"
+    }
+   },
+   {
+    "zh": "第四个。错误:I am success。正确:I am successful。原因:success 是名词。要表达“成功的”,要用形容词 successful。",
+    "en": "Fourth. Wrong: I am success. Right: I am successful. Reason: success is a noun. To say \"successful\" we need the adjective successful.",
+    "show": {
+     "k": "fix",
+     "bad": "I am success.",
+     "good": "I am successful.",
+     "why": "success 是名词,“成功的”要用形容词 successful。"
+    }
+   },
+   {
+    "zh": "第五个。错误:She sings beautiful。正确:She sings beautifully。原因:修饰动词 sings,要用副词 beautifully。",
+    "en": "Fifth. Wrong: She sings beautiful. Right: She sings beautifully. Reason: to describe the verb sings we need the adverb beautifully.",
+    "show": {
+     "k": "fix",
+     "bad": "She sings beautiful.",
+     "good": "She sings beautifully.",
+     "why": "修饰动词 sings 要用副词。"
+    }
+   },
+   {
+    "zh": "我们来回顾一下。八大词类是:名词、代词、形容词、动词、副词、介词、连词、感叹词。记住:判断词类,要看它在句子里的作用。",
+    "en": "Let us review. The eight parts of speech are: nouns, pronouns, adjectives, verbs, adverbs, prepositions, conjunctions and interjections. Remember: to tell the part of speech, look at what the word does in the sentence.",
+    "scene": {
+     "zh": "回顾",
+     "en": "Review"
+    },
+    "show": {
+     "k": "chips",
+     "items": [
+      {
+       "en": "noun",
+       "zh": "名词",
+       "c": "noun"
+      },
+      {
+       "en": "pronoun",
+       "zh": "代词",
+       "c": "pron"
+      },
+      {
+       "en": "adjective",
+       "zh": "形容词",
+       "c": "adj"
+      },
+      {
+       "en": "verb",
+       "zh": "动词",
+       "c": "verb"
+      },
+      {
+       "en": "adverb",
+       "zh": "副词",
+       "c": "adv"
+      },
+      {
+       "en": "preposition",
+       "zh": "介词",
+       "c": "prep"
+      },
+      {
+       "en": "conjunction",
+       "zh": "连词",
+       "c": "conj"
+      },
+      {
+       "en": "interjection",
+       "zh": "感叹词",
+       "c": "interj"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
