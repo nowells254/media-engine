@@ -179,6 +179,40 @@
     .dup { background:#fff3cd; border:1px solid #f1d27a; color:#7a5a00; padding:8px 10px; border-radius:8px; font-size:13px; margin:8px 0; font-weight:700; }
     .checkl { background:#eef6ff; border:1px solid #bcd8f5; color:#1d4f80; padding:10px 12px; border-radius:10px; font-size:14px; line-height:1.7; margin-bottom:10px; }
     .payl { text-decoration:none; } .bdg { display:none; background:#d64545; color:white; border-radius:999px; padding:1px 7px; font-size:12px; margin-left:4px; }
+    /* ---------- payment records ---------- */
+    .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-top:12px; }
+    .tile { background:#f5f7ff; border:1px solid var(--border); border-radius:12px; padding:12px 10px; text-align:center; }
+    .tile b { display:block; font-size:20px; color:var(--brand); } .tile span { font-size:12px; color:var(--muted); }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px; }
+    .chip { border:1px solid var(--border); background:white; color:var(--dark); border-radius:999px; padding:8px 14px; font-size:14px; cursor:pointer; font-family:inherit; }
+    .chip.on { background:var(--brand); color:white; border-color:var(--brand); } .chip b { margin-left:4px; }
+    .search { width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:12px; font-size:16px; margin:10px 0; font-family:inherit; }
+    .prow { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--border); border-radius:14px; margin:8px 0; text-decoration:none; color:inherit; background:#fbfcff; }
+    .prow:hover { border-color:var(--brand); } .prow.wait { border-left:4px solid #f0a500; }
+    .prow .pm { flex:1; min-width:0; } .prow .pm b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .prow .pm small { display:block; color:var(--muted); font-size:12.5px; line-height:1.5; overflow:hidden; text-overflow:ellipsis; }
+    .av { flex:none; width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--brand),var(--brand2)); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; }
+    .av.big { width:54px; height:54px; font-size:22px; } .phd { display:flex; gap:14px; align-items:center; }
+    .rchev { color:var(--muted); font-size:18px; flex:none; transition:transform .15s; }
+    .rpill { flex:none; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:#eef1ff; color:var(--brand); }
+    .rpill.approved { background:#e3f7ee; color:#0a7a55; } .rpill.pending { background:#fff3d6; color:#8a5a00; } .rpill.declined, .rpill.revoked { background:#fde8e8; color:#a12a2a; }
+    .rcard { border:1px solid var(--border); border-left:4px solid var(--border); border-radius:14px; margin:10px 0; background:#fbfcff; overflow:hidden; }
+    .rcard.approved { border-left-color:#1aa97a; } .rcard.pending { border-left-color:#f0a500; } .rcard.declined, .rcard.revoked { border-left-color:#d64545; }
+    .rhead { display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; background:none; border:none; text-align:left; cursor:pointer; font-family:inherit; color:inherit; }
+    .rhead .rmain { flex:1; min-width:0; } .rhead .rmain b { display:block; font-size:14.5px; line-height:1.4; } .rhead .rmain small { color:var(--muted); font-size:12.5px; }
+    .rhead .ramt { font-weight:800; color:var(--dark); white-space:nowrap; }
+    .rcard.open .rchev { transform:rotate(180deg); } .rbody { display:none; padding:4px 14px 14px; border-top:1px dashed var(--border); } .rcard.open .rbody { display:block; }
+    .rtitle { font-weight:800; color:var(--brand); margin:10px 0 4px; letter-spacing:.02em; }
+    .rrow { display:flex; gap:12px; padding:7px 0; border-bottom:1px solid #eef0f6; font-size:14px; line-height:1.55; }
+    .rrow .rk { flex:0 0 118px; color:var(--muted); } .rrow .rv { flex:1; min-width:0; word-break:break-word; }
+    .rmedia { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; } .rmedia figure { margin:0; } .rmedia figcaption { font-size:12px; color:var(--muted); margin-top:4px; }
+    .rmedia .proof { max-height:320px; max-width:100%; } .rmedia .proof.qrs { max-height:180px; }
+    details.fold summary { cursor:pointer; font-weight:800; color:var(--brand); padding:2px 0; }
+    @media print {
+      body.printing header, body.printing .crumbs, body.printing .card, body.printing .chips, body.printing .noprint, body.printing .rcard:not(.print-me), body.printing .owner { display:none !important; }
+      body.printing .rcard.print-me { border:1px solid #999; display:block; } body.printing .rhead .rchev { display:none; }
+    }
+    @media (max-width:700px) { .rrow { flex-direction:column; gap:1px; } .rrow .rk { flex:none; font-size:12px; } .rhead { padding:11px 10px; } .rhead .ramt { font-size:14px; } .tile b { font-size:17px; } }
     /* ---------- phones and small screens ---------- */
     html, body { overflow-x:hidden; -webkit-text-size-adjust:100%; }
     img, video { max-width:100%; }
@@ -234,6 +268,7 @@
   <header>
     <h1 id="hTitle">Courses</h1>
     <span id="langSlot"></span>
+    <a href="#/receipts" id="rcLink">My payments</a>
     <a href="/dashboard.html" id="backDash">Dashboard</a>
   </header>
   <main id="app"><div class="msg">Loading...</div></main>
@@ -346,6 +381,15 @@
     payPicked: { en: 'Screenshot ready.', zh: '截图已选好。' }, payChooseFirst: { en: 'Please choose your screenshot first.', zh: '请先选择截图。' },
     paySent: { en: 'Sent. Waiting for approval.', zh: '已提交,等待审核。' },
     payOwnerNote: { en: 'Owner preview of the payment page. Learners see this page after they pass the check of the previous chapter. Switch to Learner view to test paying.', zh: '管理员预览付款页面。学习者通过上一章小测后会看到此页面。切换到“Learner view”可测试付款。' },
+    myPay: { en: 'My payments', zh: '我的付款' }, rcTitle: { en: 'My payment records', zh: '我的付款记录' }, rcReceipt: { en: 'Payment receipt', zh: '付款收据' },
+    rcEmpty: { en: 'No payments yet. When you pay for a chapter, your receipt will appear here.', zh: '还没有付款记录。支付章节费用后,收据会显示在这里。' },
+    rcPaidTotal: { en: 'Total paid', zh: '累计已付' }, fAll: { en: 'All', zh: '全部' }, rcPrint: { en: '🖨 Print / save as PDF', zh: '🖨 打印 / 保存为PDF' },
+    rc_no: { en: 'Receipt no.', zh: '收据编号' }, rc_course: { en: 'Course', zh: '课程' }, rc_chapter: { en: 'Chapter unlocked', zh: '解锁章节' }, rc_amount: { en: 'Amount', zh: '金额' },
+    rc_method: { en: 'Payment method', zh: '付款方式' }, rc_alipay: { en: 'Alipay QR code', zh: '支付宝扫码' }, rc_to: { en: 'Paid to', zh: '收款人' }, rc_from: { en: 'Paid by', zh: '付款人' },
+    rc_txn: { en: 'Transaction no.', zh: '订单号/交易号' }, rc_sent: { en: 'Sent', zh: '提交时间' }, rc_decided: { en: 'Processed', zh: '处理时间' },
+    rc_note: { en: 'Note', zh: '备注' }, rc_reason: { en: 'Reason', zh: '原因' }, rc_shot: { en: 'Payment screenshot', zh: '付款截图' },
+    st_approved: { en: 'Approved', zh: '已通过' }, st_pending: { en: 'Under review', zh: '审核中' }, st_declined: { en: 'Not approved', zh: '未通过' }, st_revoked: { en: 'Cancelled', zh: '已撤销' },
+    payTxn: { en: 'Transaction number from the screenshot (optional)', zh: '截图中的订单号/交易号(选填)' },
     langNote: { en: 'The lesson text is written in Chinese on purpose. The toggle changes the titles, buttons and questions.', zh: '课文本身用中文讲解。切换语言会改变标题、按钮和题目的语言。' }
   };
   function lang() { return (window.ME_LANG && window.ME_LANG()) === 'en' ? 'en' : 'zh'; }
@@ -962,6 +1006,7 @@
           else if (o.state !== 'preview') {
             if (o.state === 'declined') h += '<div class="badbox"><b>' + esc(T('payDeclined')) + '</b>' + (o.payment && o.payment.reviewerNote ? '<br>' + esc(T('payReason')) + ': ' + esc(o.payment.reviewerNote) : '') + '<br>' + esc(T('payAgain')) + '</div>';
             h += '<div class="card upl"><label class="filebtn"><input type="file" id="shot" accept="image/*"><span>📷 ' + esc(T('chooseShot')) + '</span></label><img id="shotPrev" class="shotprev" alt="" style="display:none">' +
+              '<label class="fl">' + esc(T('payTxn')) + '<input type="text" id="shotTxn" maxlength="40" inputmode="text" autocomplete="off"></label>' +
               '<label class="fl">' + esc(T('payNote')) + '<input type="text" id="shotNote" maxlength="80"></label>' +
               '<button class="main" id="sendProof">' + esc(T('sendProof')) + '</button></div>';
           }
@@ -979,7 +1024,7 @@
       if (sp) sp.onclick = async function () {
         if (!data) { toast(T('payChooseFirst'), true); return; }
         sp.disabled = true; sp.textContent = T('sendingProof');
-        try { await api('/api/courses/' + enc(slug) + '/pay/' + id + '/proof', 'POST', { dataUrl: data, note: document.getElementById('shotNote').value }); toast(T('paySent')); showPay(slug, id); }
+        try { await api('/api/courses/' + enc(slug) + '/pay/' + id + '/proof', 'POST', { dataUrl: data, note: document.getElementById('shotNote').value, txnNo: document.getElementById('shotTxn').value }); toast(T('paySent')); showPay(slug, id); }
         catch (er) { toast(er.message, true); sp.disabled = false; sp.textContent = T('sendProof'); }
       };
       window.scrollTo(0, 0);
@@ -990,38 +1035,130 @@
     }
   }
 
+  /* ================= payment records: receipts ================= */
+  var RL = { no: 'Receipt no.', course: 'Course', chapter: 'Chapter unlocked', amount: 'Amount', method: 'Payment mode', to: 'Sent to', from: 'Sent from',
+    txn: 'Transaction no.', sent: 'Sent (day, date, time)', decided: 'Decided', note: 'Note from payer', reason: 'Reason given', shot: 'Payment screenshot', qr: 'QR code used' };
+  function fmtTime(t, zh) {
+    if (!t) return '';
+    try { return new Date(t).toLocaleString(zh ? 'zh-CN' : 'en-GB', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); }
+    catch (e) { return String(t); }
+  }
+  // One receipt. owner = true: English, with the QR used and the Approve / Decline / Take back buttons.
+  function receiptHtml(p, owner, open) {
+    var zh = !owner && lang() === 'zh';
+    var lab = function (k) { return owner ? RL[k] : T('rc_' + k); };
+    var ttl = function (o) { return owner ? ((o && (o.en || o.zh)) || '') : L(o); };
+    var stl = owner ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : T('st_' + p.status);
+    var row = function (k, v) { return v ? '<div class="rrow"><span class="rk">' + esc(lab(k)) + '</span><span class="rv">' + v + '</span></div>' : ''; };
+    var money = p.amount + (zh ? ' 元' : ' CNY');
+    var h = '<div class="rcard ' + p.status + (open ? ' open' : '') + '" data-rid="' + p.id + '">' +
+      '<button class="rhead" type="button"><span class="rmain"><b>' + esc(ttl(p.chapter)) + '</b><small>' + esc(fmtTime(p.createdAt, zh)) + '</small></span>' +
+      '<span class="ramt">' + esc(money) + '</span><span class="rpill ' + p.status + '">' + esc(stl) + '</span><span class="rchev">▾</span></button><div class="rbody">';
+    h += '<div class="rtitle">' + esc(owner ? 'Payment receipt' : T('rcReceipt')) + '</div>';
+    h += row('no', esc(p.receiptNo)) + row('course', esc(ttl(p.course))) + row('chapter', esc(ttl(p.chapter))) + row('amount', '<b>' + esc(money) + '</b>') +
+      row('method', esc(owner ? 'Alipay QR code' : T('rc_alipay'))) + row('to', esc(p.payTo)) + row('from', esc(p.from)) + row('txn', esc(p.txnNo)) +
+      row('sent', esc(fmtTime(p.createdAt, zh))) + (p.status !== 'pending' ? row('decided', esc(fmtTime(p.decidedAt, zh))) : '') +
+      row('note', esc(p.payerNote)) + row('reason', esc(p.reviewerNote));
+    if (p.duplicate) h += '<div class="dup">⚠ This exact screenshot was sent more than once. Check carefully.</div>';
+    h += '<div class="rmedia">';
+    if (p.proofUrl) h += '<figure><a href="' + esc(p.proofUrl) + '" target="_blank" rel="noopener"><img class="proof" src="' + esc(p.proofUrl) + '" alt="" loading="lazy"></a><figcaption>' + esc(lab('shot')) + '</figcaption></figure>';
+    if (owner) {
+      if (p.qrUrl) h += '<figure><a href="' + esc(p.qrUrl) + '" target="_blank" rel="noopener"><img class="proof qrs" src="' + esc(p.qrUrl) + '" alt="" loading="lazy"></a><figcaption>' + esc(lab('qr')) + '</figcaption></figure>';
+      else h += '<figure><div class="sub2">QR code used: not recorded (payment made before records were added).</div></figure>';
+    }
+    h += '</div><div class="btnrow noprint">';
+    if (owner && p.status === 'pending') h += '<button class="main" data-pay="approve" data-id="' + p.id + '">✓ Approve and unlock</button><button class="light" data-pay="decline" data-id="' + p.id + '">✗ Decline</button>';
+    if (owner && p.status === 'approved') h += '<button class="light" data-pay="revoke" data-id="' + p.id + '">↩ Take back this approval</button>';
+    if (!owner) h += '<button class="light" data-print="' + p.id + '">' + esc(T('rcPrint')) + '</button>';
+    return h + '</div></div></div>';
+  }
+  function wireReceipts() {
+    app.querySelectorAll('.rhead').forEach(function (b) { b.onclick = function () { b.parentNode.classList.toggle('open'); }; });
+    app.querySelectorAll('[data-print]').forEach(function (b) {
+      b.onclick = function () {
+        var card = b.closest('.rcard');
+        app.querySelectorAll('.rcard').forEach(function (c) { c.classList.remove('print-me'); });
+        card.classList.add('print-me', 'open'); document.body.classList.add('printing');
+        setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('printing'); card.classList.remove('print-me'); }, 300); }, 80);
+      };
+    });
+    app.querySelectorAll('[data-f]').forEach(function (b) {
+      b.onclick = function () {
+        var f = b.dataset.f;
+        app.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        app.querySelectorAll('.rcard').forEach(function (c) { c.style.display = (f === 'all' || c.classList.contains(f)) ? '' : 'none'; });
+      };
+    });
+  }
+  function filterChips(list, owner) {
+    var n = function (st) { return list.filter(function (x) { return x.status === st; }).length; };
+    var defs = [['all', owner ? 'All' : T('fAll'), list.length], ['approved', owner ? 'Approved' : T('st_approved'), n('approved')], ['pending', owner ? 'Pending' : T('st_pending'), n('pending')], ['revoked', owner ? 'Revoked' : T('st_revoked'), n('revoked')], ['declined', owner ? 'Declined' : T('st_declined'), n('declined')]];
+    return '<div class="chips">' + defs.filter(function (d) { return d[0] === 'all' || d[2]; }).map(function (d, i) { return '<button class="chip' + (i === 0 ? ' on' : '') + '" data-f="' + d[0] + '">' + esc(d[1]) + ' <b>' + d[2] + '</b></button>'; }).join('') + '</div>';
+  }
+  function tile(v, l) { return '<div class="tile"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; }
+  function initials(n) { n = String(n || '?').trim(); return esc(n.charAt(0).toUpperCase()); }
+
+  // Learner: "My payments", every receipt kept in one page
+  async function showReceipts() {
+    document.getElementById('hTitle').textContent = T('rcTitle');
+    app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    try {
+      var r = await api('/api/pay/my');
+      var zh = lang() === 'zh';
+      var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › ' + esc(T('rcTitle')) + '</div>';
+      h += '<div class="card"><h2>🧾 ' + esc(T('rcTitle')) + '</h2><div class="tiles">' + tile(r.totals.approved, T('st_approved')) + tile(r.totals.approvedTotal + (zh ? ' 元' : ' CNY'), T('rcPaidTotal')) + tile(r.totals.pending, T('st_pending')) + '</div></div>';
+      if (!r.payments.length) h += '<div class="note">' + esc(T('rcEmpty')) + '</div>';
+      else { h += filterChips(r.payments, false) + '<div class="rlist">' + r.payments.map(function (p, i) { return receiptHtml(p, false, false); }).join('') + '</div>'; }
+      app.innerHTML = h; wireReceipts(); window.scrollTo(0, 0);
+    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
+  }
+
   async function refreshBadge() {
     var b = document.getElementById('payBadge'); if (!b || !state.admin) return;
     try { var r = await api('/api/admin/pay/count'); b.textContent = r.pending ? String(r.pending) : ''; b.style.display = r.pending ? 'inline-block' : 'none'; } catch (e) {}
   }
 
-  // Owner: the Payments screen (QR code, price, and the screenshots waiting for approval)
+  // Owner: Payments home = money summary, waiting list, and everyone who has paid
   async function showPayAdmin() {
     document.getElementById('hTitle').textContent = 'Payments';
     app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
     try {
       var r = await api('/api/admin/pay');
       state.admin = true;
-      var s = r.settings;
-      var when = function (t) { return t ? new Date(t).toLocaleString() : ''; };
+      var s = r.settings, t = r.totals;
       var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › Payments</div>';
-      h += '<div class="card"><div class="sec">Your Alipay QR code</div><p class="sub2">Learners see this QR code on the payment page. Upload the QR picture from your Alipay app (Receive money, then save the QR picture).</p>' +
+      h += '<div class="card"><h2>💳 Payments</h2><div class="tiles">' + tile(t.people, 'People') + tile(t.approvedCount, 'Approved payments') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + '</div></div>';
+
+      h += '<div class="card"><div class="sec">Waiting for your approval (' + r.pending.length + ')</div>';
+      if (!r.pending.length) h += '<div class="sub2">Nothing is waiting.</div>';
+      r.pending.forEach(function (p) {
+        h += '<a class="prow wait" href="#/payments/u/' + p.userId + '"><span class="av">' + initials(p.who) + '</span><span class="pm"><b>' + esc(p.who) + '</b><small>' + esc((p.chapter && (p.chapter.en || p.chapter.zh)) || '') + ' · ' + esc(fmtTime(p.createdAt, false)) + '</small></span><span class="rpill pending">' + p.amount + ' CNY</span><span class="rchev">›</span></a>';
+      });
+      h += '</div>';
+
+      h += '<div class="card"><div class="sec">People who paid (' + r.people.length + ')</div>' +
+        '<input type="search" id="pplQ" class="search" placeholder="Search by name, email or phone">' +
+        '<div id="pplList">' + (r.people.length ? r.people.map(function (p) {
+          return '<a class="prow person" href="#/payments/u/' + p.userId + '" data-s="' + esc((p.name + ' ' + p.email + ' ' + p.phone).toLowerCase()) + '"><span class="av">' + initials(p.name || p.email) + '</span><span class="pm"><b>' + esc(p.name || p.email || '(unknown)') + '</b><small>' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</small><small>✓ ' + p.approved + ' approved · ' + p.approvedTotal + ' CNY' + (p.revoked ? ' · ↩ ' + p.revoked + ' revoked' : '') + ' · last ' + esc(fmtTime(p.last, false)) + '</small></span>' + (p.pending ? '<span class="rpill pending">' + p.pending + ' waiting</span>' : '') + '<span class="rchev">›</span></a>';
+        }).join('') : '<div class="sub2">No payments yet.</div>') + '</div></div>';
+
+      h += '<details class="card fold"><summary>⚙ QR code, price and rules</summary>' +
+        '<div class="sec">Your Alipay QR code</div><p class="sub2">Learners see this QR code on the payment page. Upload the QR picture from your Alipay app (Receive money, then save the QR picture). Old QR pictures are kept, so old receipts still show the one that was used.</p>' +
         '<div class="qrbox">' + (s.qrUrl ? '<img src="' + s.qrUrl + '" alt="QR">' : '<div class="sub2">No QR code yet. Learners cannot pay until you upload one.</div>') + '</div>' +
-        '<div class="btnrow"><label class="filebtn"><input type="file" id="qrFile" accept="image/*"><span>' + (s.qrUrl ? '🔄 Change QR code' : '⬆ Upload QR code') + '</span></label>' + (s.qrUrl ? '<button class="ebtn del" id="qrDel">🗑 Delete QR code</button>' : '') + '</div></div>';
-      h += '<div class="card"><div class="sec">Price and rules</div>' +
+        '<div class="btnrow"><label class="filebtn"><input type="file" id="qrFile" accept="image/*"><span>' + (s.qrUrl ? '🔄 Change QR code' : '⬆ Upload QR code') + '</span></label>' + (s.qrUrl ? '<button class="ebtn del" id="qrDel">🗑 Delete QR code</button>' : '') + '</div>' +
+        '<div class="sec" style="margin-top:18px">Price and rules</div>' +
         '<label class="fl">Price per chapter (yuan)<input type="number" id="pPrice" min="1" step="1" value="' + s.priceCny + '"></label>' +
         '<label class="fl">Free chapters at the start of the course<input type="number" id="pFree" min="0" step="1" value="' + s.freeChapters + '"></label>' +
         '<label class="fl">Name shown to payers (the name on your Alipay account)<input type="text" id="pName" maxlength="80" value="' + esc(s.alipayName) + '"></label>' +
         '<label class="fl">Extra message under the QR code (optional)<input type="text" id="pNote" maxlength="300" value="' + esc(s.note) + '"></label>' +
-        '<button class="main" id="pSave">Save</button></div>';
-      h += '<div class="card"><div class="sec">Waiting for your approval (' + r.pending.length + ')</div><div class="checkl">For each one, check: <b>1)</b> the amount is ' + s.priceCny + ' yuan, <b>2)</b> a transaction number is visible, <b>3)</b> the date and time are today or very recent, <b>4)</b> the money really arrived in your Alipay. Then press Approve.</div>';
-      if (!r.pending.length) h += '<div class="sub2">Nothing is waiting.</div>';
-      r.pending.forEach(function (p) { h += payCard(p, true, when); });
-      h += '</div>';
-      if (r.decided.length) { h += '<div class="card"><div class="sec">Recently decided</div>'; r.decided.forEach(function (p) { h += payCard(p, false, when); }); h += '</div>'; }
+        '<button class="main" id="pSave">Save</button></details>';
       app.innerHTML = h;
       refreshBadge();
 
+      document.getElementById('pplQ').oninput = function () {
+        var q = this.value.trim().toLowerCase();
+        app.querySelectorAll('#pplList .person').forEach(function (a) { a.style.display = !q || a.dataset.s.indexOf(q) > -1 ? '' : 'none'; });
+      };
       var qf = document.getElementById('qrFile');
       qf.onchange = async function () {
         var f = qf.files && qf.files[0]; if (!f) return;
@@ -1036,6 +1173,27 @@
           toast('Saved.');
         } catch (er) { toast(er.message, true); }
       };
+      window.scrollTo(0, 0);
+    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(e.message && e.message.length < 160 ? e.message : T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
+  }
+
+  // Owner: one person's dashboard with every receipt
+  async function showPayPerson(userId) {
+    document.getElementById('hTitle').textContent = 'Payments';
+    app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    try {
+      var r = await api('/api/admin/pay/user/' + userId);
+      state.admin = true;
+      var p = r.person, t = r.totals;
+      var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/payments">Payments</a> › ' + esc(p.name || p.email) + '</div>';
+      h += '<div class="card"><div class="phd"><span class="av big">' + initials(p.name || p.email) + '</span><div><h2 style="margin:0">' + esc(p.name || '(no name)') + '</h2><div class="sub2">' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</div></div></div>' +
+        '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
+      if (!r.payments.length) h += '<div class="note">No payments from this person.</div>';
+      else {
+        h += '<div class="checkl">Before pressing Approve, check: <b>1)</b> the amount, <b>2)</b> a transaction number is visible, <b>3)</b> the date and time are recent, <b>4)</b> the money really arrived in your Alipay.</div>';
+        h += filterChips(r.payments, true) + '<div class="rlist">' + r.payments.map(function (x) { return receiptHtml(x, true, x.status === 'pending'); }).join('') + '</div>';
+      }
+      app.innerHTML = h; wireReceipts(); refreshBadge();
       app.querySelectorAll('[data-pay]').forEach(function (b) {
         b.onclick = async function () {
           var id = b.dataset.id, kind = b.dataset.pay, ok = kind === 'approve', reason = '';
@@ -1043,25 +1201,12 @@
           else if (kind === 'revoke') { reason = prompt('Take back this approval? The chapter locks again and the learner must pay again. Write the reason (the learner will read it). Example: The payment did not arrive in my account.'); if (!reason) return; }
           else { reason = prompt('Why is it declined? The learner will read this. Example: The amount is not 125 yuan.'); if (!reason) return; }
           b.disabled = true;
-          try { await api('/api/admin/pay/' + id + '/' + kind, 'POST', { reason: reason }); toast(ok ? 'Approved. The chapter is open for the learner.' : kind === 'revoke' ? 'Approval taken back. The chapter is locked again.' : 'Declined.'); showPayAdmin(); }
+          try { await api('/api/admin/pay/' + id + '/' + kind, 'POST', { reason: reason }); toast(ok ? 'Approved. The chapter is open for the learner.' : kind === 'revoke' ? 'Approval taken back. The chapter is locked again.' : 'Declined.'); showPayPerson(userId); }
           catch (er) { toast(er.message, true); b.disabled = false; }
         };
       });
       window.scrollTo(0, 0);
-    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(e.message && e.message.length < 160 ? e.message : T('err')) + ' <br><a href="#/">' + esc(T('all')) + '</a></div>'; }
-  }
-  function payCard(p, open, when) {
-    var u = p.user || {};
-    return '<div class="pcard ' + p.status + '"><div class="phead"><b>' + esc(u.name || u.email || '') + '</b><span class="tag ' + (p.status === 'approved' ? 'pub' : (p.status === 'declined' || p.status === 'revoked') ? 'draft' : '') + '">' + esc(p.status) + '</span></div>' +
-      '<div class="pline">' + esc(u.email || '') + (u.phone ? ' · ' + esc(u.phone) : '') + '</div>' +
-      '<div class="pline"><b>' + esc(p.course) + '</b> · ' + esc(p.chapter) + ' · <b>' + p.amount + ' yuan</b></div>' +
-      '<div class="pline">Sent: ' + esc(when(p.createdAt)) + (p.decidedAt ? ' · Decided: ' + esc(when(p.decidedAt)) : '') + '</div>' +
-      (p.payerNote ? '<div class="pline">Note from learner: ' + esc(p.payerNote) + '</div>' : '') +
-      (p.reviewerNote ? '<div class="pline">Your note: ' + esc(p.reviewerNote) + '</div>' : '') +
-      (p.duplicate ? '<div class="dup">⚠ This exact screenshot was sent more than once. Check carefully.</div>' : '') +
-      (p.proofUrl ? '<a href="' + esc(p.proofUrl) + '" target="_blank" rel="noopener"><img class="proof" src="' + esc(p.proofUrl) + '" alt="screenshot" loading="lazy"></a>' : '<div class="sub2">Screenshot not available.</div>') +
-      (open ? '<div class="btnrow"><button class="main" data-pay="approve" data-id="' + p.id + '">✓ Approve and unlock</button><button class="light" data-pay="decline" data-id="' + p.id + '">✗ Decline</button></div>' : '') +
-      (p.status === 'approved' ? '<div class="btnrow"><button class="light" data-pay="revoke" data-id="' + p.id + '">↩ Take back this approval</button></div>' : '') + '</div>';
+    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(e.message && e.message.length < 160 ? e.message : T('err')) + ' <br><a href="#/payments">Payments</a></div>'; }
   }
 
   app.addEventListener('click', function (e) {
@@ -1312,14 +1457,17 @@
     var m;
     if ((m = h.match(/^#\/c\/([^\/]+)\/ch\/([0-9a-fA-F-]{36})$/))) return showChapter(decodeURIComponent(m[1]), m[2]);
     if (h === '#/payments') return showPayAdmin();
+    if (h === '#/receipts') return showReceipts();
+    if ((m = h.match(/^#\/payments\/u\/([0-9a-zA-Z-]{8,60})$/))) return showPayPerson(m[1]);
     if ((m = h.match(/^#\/c\/([^\/]+)\/pay\/([0-9a-fA-F-]{36})$/))) return showPay(decodeURIComponent(m[1]), m[2]);
     if ((m = h.match(/^#\/c\/([^\/]+)\/test\/([0-9a-fA-F-]{36})$/))) return showTest(decodeURIComponent(m[1]), m[2]);
     if ((m = h.match(/^#\/c\/([^\/]+)$/))) return showCourse(decodeURIComponent(m[1]));
     return showList();
   }
   window.addEventListener('hashchange', route);
-  window.addEventListener('melangchange', function () { document.getElementById('backDash').textContent = T('dashboard'); route(); });
+  window.addEventListener('melangchange', function () { document.getElementById('backDash').textContent = T('dashboard'); document.getElementById('rcLink').textContent = '🧾 ' + T('myPay'); route(); });
   document.getElementById('backDash').textContent = T('dashboard');
+  document.getElementById('rcLink').textContent = '🧾 ' + T('myPay');
   route();
 })();
 </script>

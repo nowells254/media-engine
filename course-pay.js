@@ -132,10 +132,18 @@ module.exports = function (app, d) {
       const up = await supabase.storage.from(BUCKET).upload(path, img.buf, { contentType: img.type });
       if (up.error) throw new Error(up.error.message);
       const hash = crypto.createHash('sha256').update(img.buf).digest('hex');
-      const ins = await supabase.from('course_payments').insert({
+      const meta = req.user.user_metadata || {};
+      const txn = String((req.body || {}).txnNo || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 40);
+      const base = {
         enrolment_id: String(o.enrol.id), user_id: req.user.id, course_id: c.id, chapter_id: o.chapter.id,
         amount_cny: o.price, proof_path: path, proof_hash: hash, payer_note: note, status: 'pending'
-      });
+      };
+      const s0 = await getSettings();
+      let ins = await supabase.from('course_payments').insert(Object.assign({}, base, {
+        method: 'alipay_qr', pay_to: s0.alipayName || '', qr_path: s0.qrPath || null, txn_no: txn,
+        payer_name: String(meta.full_name || '').slice(0, 120), payer_email: String(req.user.email || '').slice(0, 160), payer_phone: String(meta.phone || '').slice(0, 40)
+      }));
+      if (ins.error && /column/i.test(ins.error.message || '')) ins = await supabase.from('course_payments').insert(base); // run course-pay-tables2.sql to keep the full record
       if (ins.error) {
         await supabase.storage.from(BUCKET).remove([path]);
         if (ins.error.code === '23505') throw bad('Your screenshot is already waiting for approval.');
@@ -145,47 +153,108 @@ module.exports = function (app, d) {
     } catch (e) { fail(res, e); }
   });
 
+  /* ---------- receipts: one shape for the owner screens and the learner screen ---------- */
+  const nameCache = new Map();
+  async function whoIs(id) {
+    const hit = nameCache.get(id);
+    if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.v;
+    let v = { email: '', name: '', phone: '' };
+    try {
+      const r = await supabase.auth.admin.getUserById(id);
+      const u = r.data && r.data.user, m = (u && u.user_metadata) || {};
+      v = { email: u ? u.email : '', name: m.full_name || '', phone: m.phone || '' };
+    } catch (e) { /* keep empty */ }
+    nameCache.set(id, { at: Date.now(), v });
+    return v;
+  }
+  const receiptNo = id => 'MEP-' + String(id).replace(/-/g, '').slice(0, 8).toUpperCase();
+
+  async function shapeRows(rows, opts) {
+    opts = opts || {};
+    const cids = [...new Set(rows.map(r => r.course_id))], chids = [...new Set(rows.map(r => r.chapter_id))];
+    const courses = {}, chapters = {};
+    if (cids.length) (await ok(supabase.from('courses').select('id,title').in('id', cids)) || []).forEach(x => { courses[x.id] = x.title; });
+    if (chids.length) (await ok(supabase.from('chapters').select('id,title').in('id', chids)) || []).forEach(x => { chapters[x.id] = x.title; });
+    const hashes = [...new Set(rows.map(r => r.proof_hash).filter(Boolean))];
+    const seen = {};
+    if (hashes.length && opts.owner) (await ok(supabase.from('course_payments').select('id,proof_hash').in('proof_hash', hashes)) || []).forEach(x => { (seen[x.proof_hash] = seen[x.proof_hash] || []).push(x.id); });
+    const out = [];
+    for (const r of rows) {
+      let proofUrl = null, qrUrlSigned = null;
+      if (opts.links !== false) {
+        const sg = await supabase.storage.from(BUCKET).createSignedUrl(r.proof_path, 3600);
+        proofUrl = sg.data ? sg.data.signedUrl : null;
+        if (opts.owner && r.qr_path) { const q = await supabase.storage.from(BUCKET).createSignedUrl(r.qr_path, 3600); qrUrlSigned = q.data ? q.data.signedUrl : null; }
+      }
+      out.push({
+        id: r.id, receiptNo: receiptNo(r.id), status: r.status, amount: r.amount_cny, currency: 'CNY',
+        method: r.method || 'alipay_qr', payTo: r.pay_to || '', from: r.payer_name || '', payerNote: r.payer_note || '', txnNo: r.txn_no || '',
+        createdAt: r.created_at, decidedAt: r.decided_at, reviewerNote: r.reviewer_note || '',
+        course: courses[r.course_id] || '', chapter: chapters[r.chapter_id] || '', userId: r.user_id,
+        proofUrl, qrUrl: qrUrlSigned, qrKnown: !!r.qr_path,
+        duplicate: !!(opts.owner && r.proof_hash && (seen[r.proof_hash] || []).length > 1)
+      });
+    }
+    return out;
+  }
+
   /* ---------- owner: Payments screen ---------- */
   app.get('/api/admin/pay', requireAuth, needAdmin, async (req, res) => {
     try {
       const s = await getSettings();
-      const pend = await ok(supabase.from('course_payments').select('*').eq('status', 'pending').order('created_at', { ascending: true }).limit(200));
-      const done = await ok(supabase.from('course_payments').select('*').neq('status', 'pending').order('decided_at', { ascending: false }).limit(30));
-      const rows = (pend || []).concat(done || []);
-
-      const users = {};
-      for (const id of [...new Set(rows.map(r => r.user_id))]) {
-        const r = await supabase.auth.admin.getUserById(id);
-        const u = r.data && r.data.user;
-        const m = (u && u.user_metadata) || {};
-        users[id] = { email: u ? u.email : '(unknown)', name: m.full_name || '', phone: m.phone || '' };
+      const all = await ok(supabase.from('course_payments').select('*').order('created_at', { ascending: false }).limit(5000)) || [];
+      const people = new Map();
+      for (const r of all) {
+        let p = people.get(r.user_id);
+        if (!p) { p = { userId: r.user_id, name: '', email: '', phone: '', approved: 0, approvedTotal: 0, revoked: 0, declined: 0, pending: 0, last: r.created_at, _row: r }; people.set(r.user_id, p); }
+        if (!p.name && r.payer_name) p.name = r.payer_name;
+        if (!p.email && r.payer_email) p.email = r.payer_email;
+        if (!p.phone && r.payer_phone) p.phone = r.payer_phone;
+        if (r.status === 'approved') { p.approved++; p.approvedTotal += r.amount_cny || 0; }
+        else if (r.status === 'revoked') p.revoked++;
+        else if (r.status === 'declined') p.declined++;
+        else if (r.status === 'pending') p.pending++;
+        if (r.created_at > p.last) p.last = r.created_at;
       }
-      const cids = [...new Set(rows.map(r => r.course_id))], chids = [...new Set(rows.map(r => r.chapter_id))];
-      const courses = {}, chapters = {};
-      if (cids.length) (await ok(supabase.from('courses').select('id,title').in('id', cids)) || []).forEach(x => { courses[x.id] = x.title; });
-      if (chids.length) (await ok(supabase.from('chapters').select('id,title').in('id', chids)) || []).forEach(x => { chapters[x.id] = x.title; });
-      const lab = t => (t && (t.en || t.zh)) || (typeof t === 'string' ? t : '');
-
-      const hashes = [...new Set(rows.map(r => r.proof_hash).filter(Boolean))];
-      const seen = {};
-      if (hashes.length) (await ok(supabase.from('course_payments').select('id,proof_hash').in('proof_hash', hashes)) || []).forEach(x => { (seen[x.proof_hash] = seen[x.proof_hash] || []).push(x.id); });
-
-      const out = [];
-      for (const r of rows) {
-        const sg = await supabase.storage.from(BUCKET).createSignedUrl(r.proof_path, 3600);
-        out.push({
-          id: r.id, status: r.status, amount: r.amount_cny, createdAt: r.created_at, decidedAt: r.decided_at,
-          payerNote: r.payer_note || '', reviewerNote: r.reviewer_note || '',
-          user: users[r.user_id], course: lab(courses[r.course_id]), chapter: lab(chapters[r.chapter_id]),
-          proofUrl: sg.data ? sg.data.signedUrl : null,
-          duplicate: r.proof_hash && (seen[r.proof_hash] || []).length > 1
-        });
+      for (const p of people.values()) {
+        if (!p.name || !p.email) { const w = await whoIs(p.userId); p.name = p.name || w.name; p.email = p.email || w.email; p.phone = p.phone || w.phone; }
+        delete p._row;
       }
+      const list = [...people.values()].sort((a, b) => (b.pending - a.pending) || (a.last < b.last ? 1 : -1));
+      const nameOf = id => (people.get(id) || {}).name || (people.get(id) || {}).email || '';
+      const pendRows = all.filter(r => r.status === 'pending').reverse();
+      const pend = (await shapeRows(pendRows, { owner: true, links: false })).map(x => Object.assign(x, { who: nameOf(x.userId) }));
       res.json({
         success: true,
         settings: { priceCny: s.price, freeChapters: s.free, alipayName: s.alipayName, note: s.note, qrUrl: qrUrl(s) },
-        pending: out.filter(x => x.status === 'pending'), decided: out.filter(x => x.status !== 'pending')
+        totals: { people: list.length, approvedCount: list.reduce((a, p) => a + p.approved, 0), approvedTotal: list.reduce((a, p) => a + p.approvedTotal, 0), pending: pend.length },
+        pending: pend, people: list
       });
+    } catch (e) { fail(res, e); }
+  });
+
+  app.get('/api/admin/pay/user/:userId', requireAuth, needAdmin, async (req, res) => {
+    try {
+      const rows = await ok(supabase.from('course_payments').select('*').eq('user_id', String(req.params.userId)).order('created_at', { ascending: false }).limit(500)) || [];
+      const w = await whoIs(String(req.params.userId));
+      const pay = await shapeRows(rows, { owner: true });
+      const first = rows.find(r => r.payer_name) || {};
+      const person = { userId: req.params.userId, name: first.payer_name || w.name, email: first.payer_email || w.email, phone: first.payer_phone || w.phone };
+      const sum = st => pay.filter(x => x.status === st);
+      res.json({
+        success: true, person, payments: pay,
+        totals: { approved: sum('approved').length, approvedTotal: sum('approved').reduce((a, x) => a + x.amount, 0), revoked: sum('revoked').length, declined: sum('declined').length, pending: sum('pending').length }
+      });
+    } catch (e) { fail(res, e); }
+  });
+
+  /* ---------- learner: my own receipts ---------- */
+  app.get('/api/pay/my', requireAuth, async (req, res) => {
+    try {
+      const rows = await ok(supabase.from('course_payments').select('*').eq('user_id', req.user.id).order('created_at', { ascending: false }).limit(500)) || [];
+      const pay = await shapeRows(rows, { owner: false });
+      const ap = pay.filter(x => x.status === 'approved');
+      res.json({ success: true, payments: pay, totals: { approved: ap.length, approvedTotal: ap.reduce((a, x) => a + x.amount, 0), pending: pay.filter(x => x.status === 'pending').length } });
     } catch (e) { fail(res, e); }
   });
 
@@ -224,8 +293,7 @@ module.exports = function (app, d) {
       const path = 'qr/alipay-' + Date.now() + '.' + img.ext;
       const up = await supabase.storage.from(BUCKET).upload(path, img.buf, { contentType: img.type });
       if (up.error) throw new Error(up.error.message);
-      await saveSettings({ qr_path: path, qr_version: Date.now() });
-      if (s.qrPath) await supabase.storage.from(BUCKET).remove([s.qrPath]);
+      await saveSettings({ qr_path: path, qr_version: Date.now() }); // the old picture stays in storage: old receipts still show it
       res.json({ success: true });
     } catch (e) { fail(res, e); }
   });
@@ -234,7 +302,6 @@ module.exports = function (app, d) {
     try {
       const s = await getSettings();
       await saveSettings({ qr_path: null, qr_version: Date.now() });
-      if (s.qrPath) await supabase.storage.from(BUCKET).remove([s.qrPath]);
       res.json({ success: true });
     } catch (e) { fail(res, e); }
   });
