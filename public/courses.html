@@ -34,7 +34,7 @@
     .chap .n { width:30px; height:30px; border-radius:50%; background:#eef1ff; color:var(--brand); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex:none; }
     .rec { padding:12px 18px; border-top:1px dashed #d8b4f0; background:#fbf5ff; font-size:14px; color:#5b1a8a; }
     .lesson { font-size:16px; line-height:1.85; }
-    .lesson p { margin:10px 0; }
+    .lesson p { margin:10px 0; color:var(--dark); }
     .lesson table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; display:block; overflow-x:auto; }
     .lesson th, .lesson td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
     .lesson th { background:#f0f2ff; white-space:nowrap; }
@@ -156,6 +156,53 @@
     .qsum { margin-top:14px; }
     .qerr { color:var(--bad); font-size:14px; margin-top:8px; }
     .chap .n { transition:none; }
+    /* ---------- phones and small screens ---------- */
+    html, body { overflow-x:hidden; -webkit-text-size-adjust:100%; }
+    img, video { max-width:100%; }
+    .lesson, .qs, .opt, .ty { overflow-wrap:break-word; word-break:normal; }
+    .lesson table.slim { display:table; width:100%; }
+    .lesson table.slim td, .lesson table.slim th { word-break:normal; }
+    @media (max-width:700px) {
+      header { padding:12px 14px; gap:8px; }
+      header h1 { font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+      header a, header button { padding:8px 11px; font-size:13px; }
+      main { padding:12px 10px 60px; }
+      .card { padding:14px; border-radius:14px; }
+      .card h2 { font-size:18px; }
+      .hero { padding:18px 16px; border-radius:16px; }
+      .hero h2 { font-size:20px; }
+      .owner { padding:10px 12px; }
+      .seg { width:100%; } .segb { flex:1; padding:9px 4px; }
+      .lesson { font-size:16px; line-height:1.8; }
+      .lesson p { margin:12px 0; }
+      .sec { font-size:16px; }
+      .pbtn { width:30px; height:30px; font-size:11px; }
+      .spk { width:26px; height:26px; font-size:12px; }
+      /* long rows become cards: one small label above each value, nothing squeezed */
+      .lesson table.wide, .lesson table.wide tbody, .lesson table.wide tr, .lesson table.wide td { display:block; width:auto; }
+      .lesson table.wide { overflow:visible; }
+      .lesson table.wide thead { display:none; }
+      .lesson table.wide tr { position:relative; border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:12px; margin:12px 0; padding:10px 46px 10px 12px; background:#fbfcff; }
+      .lesson table.wide td { border:none; padding:5px 0; text-align:left; font-size:15px; line-height:1.7; }
+      .lesson table.wide td::before { content:attr(data-label); display:block; font-size:11px; font-weight:800; color:var(--brand); letter-spacing:.03em; margin-bottom:1px; }
+      .lesson table.wide td:first-child { font-size:18px; font-weight:800; }
+      .lesson table.wide td:first-child::before { display:none; }
+      .lesson table.wide td:empty { display:none; }
+      .lesson table.wide td.ptd { position:absolute; top:8px; right:8px; padding:0; }
+      .lesson table.wide td.ptd::before { display:none; }
+      .lesson table.slim th, .lesson table.slim td { padding:8px 8px; font-size:15px; }
+      .qq { padding:12px; gap:10px; }
+      .qs { font-size:16px; }
+      .opt { padding:11px 10px; }
+      .nav2 { flex-direction:column-reverse; }
+      .nav2 > div { width:100%; } .nav2 button { width:100%; padding:13px; }
+      .chap { padding:13px 14px; }
+      .mod .mh { padding:12px 14px; }
+      .prow .main { padding:10px 12px; font-size:14px; }
+      .prow .ebtn { padding:9px 11px; font-size:15px; }
+      .player { top:0; margin-left:-2px; margin-right:-2px; }
+      .modal { padding:14px 8px; } .modal .box { padding:16px; }
+    }
     .msg { text-align:center; color:var(--muted); padding:40px 10px; font-size:15px; }
     @media (max-width:560px) { .lesson { font-size:15px; } }
   </style>
@@ -221,10 +268,10 @@
     right: { en: 'Right answer', zh: '正确答案' }, accepts: { en: 'Accepted answers', zh: '可接受的答案' },
     listen: { en: 'Listen', zh: '听' }, sentence: { en: 'The audio says', zh: '音频内容' },
     translations: { en: 'Translations of the practice sentences', zh: '练习句子的翻译' },
-    listenChapter: { en: 'Listen to this chapter', zh: '听本章' }, pause: { en: 'Pause', zh: '暂停' }, resume: { en: 'Resume', zh: '继续播放' },
+    listenChapter: { en: 'Listen to chapter', zh: '听本章' }, pause: { en: 'Pause', zh: '暂停' }, resume: { en: 'Resume', zh: '继续播放' },
     prevPart: { en: 'Previous part', zh: '上一段' }, nextPart: { en: 'Next part', zh: '下一段' }, replay: { en: 'Replay this part', zh: '重播这一段' },
     speed: { en: 'Speed', zh: '速度' }, vslow: { en: 'Very slow', zh: '很慢' }, slow: { en: 'Slow', zh: '慢' }, normal: { en: 'Normal', zh: '正常' },
-    chinese: { en: 'Chinese', zh: '中文' }, voices: { en: 'Voice settings', zh: '声音设置' }, enVoice: { en: 'English voice', zh: '英语声音' }, zhVoice: { en: 'Chinese voice', zh: '中文声音' },
+    chinese: { en: 'Chinese', zh: '中文' }, voices: { en: 'Audio settings', zh: '音频设置' }, enVoice: { en: 'English voice', zh: '英语声音' }, zhVoice: { en: 'Chinese voice', zh: '中文声音' },
     testVoice: { en: 'Test', zh: '试听' }, partOf: { en: 'Part {a} of {b}', zh: '第 {a} 段,共 {b} 段' },
     noVoice: { en: 'This device has no {l} voice. Please install one in your system settings, or use Chrome or Edge on a computer.', zh: '本设备没有{l}语音。请在系统设置中安装,或在电脑上使用 Chrome 或 Edge 浏览器。' },
     tapHint: { en: 'Tip: tap any English word to hear it, tap 🔊 to hear the whole sentence, tap ▶ to hear one part. Everything is read slowly.', zh: '小提示:点击任何英语单词可听发音,点击 🔊 听整个句子,点击 ▶ 听这一段。所有内容都以慢速朗读。' },
@@ -393,6 +440,7 @@
       collect: function (root) {
         items = [];
         Array.prototype.forEach.call(root.querySelectorAll('[data-read]'), function (el) {
+          if (el.offsetParent === null) return;
           var segs = segments(textOf(el)); if (segs.length) items.push({ el: el, segs: segs });
         });
         return items.length;
@@ -453,8 +501,10 @@
 
   /* ---------- lesson blocks (Chinese, with the English side when there is one) ---------- */
   function tableHtml(head, rows) {
-    return '<table><thead><tr data-read>' + (head || []).map(function (h) { return '<th>' + richA(h) + '</th>'; }).join('') + '<th class="ptd">' + PB + '</th></tr></thead><tbody>' +
-      (rows || []).map(function (r) { return '<tr data-read>' + r.map(function (c) { return '<td>' + richA(c) + '</td>'; }).join('') + '<td class="ptd">' + PB + '</td></tr>'; }).join('') + '</tbody></table>';
+    head = head || [];
+    var lab = function (k) { return esc(String(head[k] || '').replace(/\*\*/g, '')); };
+    return '<table class="' + (head.length >= 3 ? 'wide' : 'slim') + '"><thead><tr data-read>' + head.map(function (h) { return '<th>' + richA(h) + '</th>'; }).join('') + '<th class="ptd">' + PB + '</th></tr></thead><tbody>' +
+      (rows || []).map(function (r) { return '<tr data-read>' + r.map(function (c, k) { return '<td data-label="' + lab(k) + '">' + richA(c) + '</td>'; }).join('') + '<td class="ptd">' + PB + '</td></tr>'; }).join('') + '</tbody></table>';
   }
   function blocks(list) {
     return (list || []).map(function (b) {
@@ -477,15 +527,16 @@
     var sp = Voice.speeds, cur = Voice.cfg.speed;
     return '<div class="player" id="player"><div class="prow">' +
       '<button class="main" id="pPlay">▶ ' + esc(T('listenChapter')) + '</button>' +
-      '<button class="ebtn" id="pPrev" title="' + esc(T('prevPart')) + '">⏮</button><button class="ebtn" id="pNext" title="' + esc(T('nextPart')) + '">⏭</button>' +
-      '<button class="ebtn" id="pRep">🔁 ' + esc(T('replay')) + '</button><button class="ebtn" id="pStop">⏹</button>' +
-      '<select id="pSpeed" title="' + esc(T('speed')) + '">' + Object.keys(sp).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T('speed')) + ': ' + esc(T(k)) + '</option>'; }).join('') + '</select>' +
-      '<label class="ck"><input type="checkbox" id="pZh"' + (Voice.cfg.readZh ? ' checked' : '') + '> ' + esc(T('chinese')) + '</label>' +
-      '<label class="ck"><input type="checkbox" id="pEn"' + (Voice.cfg.readEn ? ' checked' : '') + '> English</label>' +
+      '<button class="ebtn" id="pPrev" title="' + esc(T('prevPart')) + '" aria-label="' + esc(T('prevPart')) + '">⏮</button><button class="ebtn" id="pNext" title="' + esc(T('nextPart')) + '" aria-label="' + esc(T('nextPart')) + '">⏭</button>' +
+      '<button class="ebtn" id="pRep" title="' + esc(T('replay')) + '" aria-label="' + esc(T('replay')) + '">🔁</button><button class="ebtn" id="pStop" title="Stop" aria-label="Stop">⏹</button>' +
       '<span class="pinfo" id="pInfo"></span></div>' +
-      '<details class="pvoices"><summary>' + esc(T('voices')) + '</summary><div class="vrow"><label>' + esc(T('enVoice')) + '<select id="pVoiceEn"></select></label> <button class="ebtn" data-testv="en">' + esc(T('testVoice')) + '</button>' +
-      '<label>' + esc(T('zhVoice')) + '<select id="pVoiceZh"></select></label> <button class="ebtn" data-testv="zh">' + esc(T('testVoice')) + '</button></div><div class="vwarn" id="vWarn"></div></details>' +
-      '<div class="ptip">' + esc(T('tapHint')) + '</div></div>';
+      '<details class="pvoices"><summary>⚙ ' + esc(T('voices')) + '</summary>' +
+      '<div class="vrow"><label>' + esc(T('speed')) + '<select id="pSpeed">' + Object.keys(sp).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(T(k)) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="ck"><input type="checkbox" id="pZh"' + (Voice.cfg.readZh ? ' checked' : '') + '> ' + esc(T('chinese')) + '</label>' +
+      '<label class="ck"><input type="checkbox" id="pEn"' + (Voice.cfg.readEn ? ' checked' : '') + '> English</label></div>' +
+      '<div class="vrow"><label>' + esc(T('enVoice')) + '<select id="pVoiceEn"></select></label> <button class="ebtn" data-testv="en">' + esc(T('testVoice')) + '</button></div>' +
+      '<div class="vrow"><label>' + esc(T('zhVoice')) + '<select id="pVoiceZh"></select></label> <button class="ebtn" data-testv="zh">' + esc(T('testVoice')) + '</button></div>' +
+      '<div class="vwarn" id="vWarn"></div><div class="ptip">' + esc(T('tapHint')) + '</div></details></div>';
   }
   function wirePlayer() {
     var $ = function (i) { return document.getElementById(i); };
