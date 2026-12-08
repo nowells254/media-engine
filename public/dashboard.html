@@ -273,8 +273,9 @@
     <section id="plansTab" class="tab-content">
       <div class="card">
         <div id="currentPass" style="font-size:14px; margin-bottom:6px;"></div>
-        <label class="lbl" style="margin-top:0;">Pay in</label>
-        <select id="currencySelect" onchange="onCurrencyChange()"></select>
+        <div class="lbl" style="margin-top:0;" translate="no">How do you want to pay? &middot; 请选择付款方式</div>
+        <div id="payMethods" translate="no"></div>
+        <select id="currencySelect" onchange="onCurrencyChange()" style="display:none;"></select>
         <p class="hint" id="paygNote"></p>
       </div>
       <div class="plans-grid" id="plansGrid"></div>
@@ -611,10 +612,27 @@
     let pick = CURRENCIES.includes(saved) ? saved : (curLang() === 'zh' && CURRENCIES.includes('CNY') ? 'CNY' : CURRENCIES[0]);
     $('currencySelect').value = pick;
     $('prefCurrency').value = pick;
+    renderMethods();
     renderPlans();
   }
-  function onCurrencyChange() { localStorage.setItem('meCurrency', currentCurrency()); $('prefCurrency').value = currentCurrency(); renderPlans(); renderStudioIfFinish(); }
-  function savePrefCurrency(v) { localStorage.setItem('meCurrency', v); $('currencySelect').value = v; renderPlans(); renderStudioIfFinish(); }
+  const METHODS = {
+    CNY: { icon: '&#128178;', en: 'Alipay (Chinese Yuan)', zh: '支付宝 (人民币 ¥)', how: 'Scan a QR code, send a screenshot &middot; 扫码付款并发送截图' },
+    KES: { icon: '&#128241;', en: 'M-PESA or bank card (KES)', zh: 'M-PESA / 银行卡 (肯尼亚先令)', how: 'Kenya mobile money or card &middot; 肯尼亚手机支付或银行卡' },
+    USD: { icon: '&#128179;', en: 'Bank card (US Dollar)', zh: '银行卡 (美元 $)', how: 'Visa / Mastercard &middot; 国际银行卡' }
+  };
+  function payMethodsHtml() {
+    const cur = currentCurrency();
+    return (CURRENCIES || []).filter(c => METHODS[c]).sort((a, b) => (a === 'CNY' ? -1 : 0) - (b === 'CNY' ? -1 : 0)).map(c => {
+      const m = METHODS[c], on = c === cur;
+      return '<div role="radio" tabindex="0" aria-checked="' + on + '" onclick="pickMethod(\'' + c + '\')" onkeydown="if(event.key===\'Enter\')pickMethod(\'' + c + '\')" style="display:flex;gap:12px;align-items:center;padding:12px 14px;margin:8px 0;border-radius:12px;cursor:pointer;border:2px solid ' + (on ? '#4361ee' : '#d9dcec') + ';background:' + (on ? '#eef0ff' : '#fff') + ';">' +
+        '<span style="font-size:26px;">' + m.icon + '</span><span style="flex:1;"><b>' + m.en + '</b><br><b>' + m.zh + '</b><br><span class="hint" style="margin:0;">' + m.how + '</span></span>' +
+        '<span style="width:22px;height:22px;border-radius:50%;border:2px solid #4361ee;display:flex;align-items:center;justify-content:center;flex:none;">' + (on ? '<span style="width:12px;height:12px;border-radius:50%;background:#4361ee;"></span>' : '') + '</span></div>';
+    }).join('');
+  }
+  function pickMethod(c) { $('currencySelect').value = c; onCurrencyChange(); }
+  function renderMethods() { const b = $('payMethods'); if (b) b.innerHTML = payMethodsHtml(); }
+  function onCurrencyChange() { localStorage.setItem('meCurrency', currentCurrency()); $('prefCurrency').value = currentCurrency(); renderMethods(); renderPlans(); renderStudioIfFinish(); }
+  function savePrefCurrency(v) { localStorage.setItem('meCurrency', v); $('currencySelect').value = v; renderMethods(); renderPlans(); renderStudioIfFinish(); }
   function renderStudioIfFinish() { if (design && step === 4) renderStudio(); }
 
   function renderPlans() {
@@ -945,6 +963,7 @@
       '<input type="file" accept=".csv" onchange="loadCsv(this)">' +
       '<div class="hint" id="csvInfo">' + esc(csvMsg) + '</div>';
 
+    if (!(canPass && payMode === 'pass')) h += '<div class="lbl" translate="no">How do you want to pay? &middot; 请选择付款方式</div><div translate="no">' + payMethodsHtml() + '</div>';
     h += '<div class="sumbox"><div><b>' + N + '</b> <span>&times;</span> <span>' + p.label + '</span> <span>&middot;</span> <span>' + p.size + '</span></div>';
     if (canPass) {
       h += '<label class="radio"><input type="radio" name="pm" ' + (payMode === 'pass' ? 'checked' : '') + ' onchange="setMode(\'pass\')">Use my pass (' + passRemaining + ' left)</label>' +

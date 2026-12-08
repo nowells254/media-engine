@@ -1,0 +1,56 @@
+STEP 11 - Everything in Media Engine must be paid (Alipay QR + screenshot + your approval)
+
+WHAT YOU GET
+- Customers pay with ONE Alipay QR (the same one you uploaded for courses). They must attach a payment screenshot before "I have paid" works.
+- You cannot approve a payment that has no screenshot. The same screenshot cannot pay twice (warning shown).
+- "Open Alipay on this phone" button, for customers who cannot scan (phone users). Real automatic payment requests need a business Alipay account; this is the nearest thing a personal account allows.
+- In Admin: "Request payment" button next to every user (you set amount + reason; they see it as a waiting payment) and "Take back approval" for mistakes.
+- Preview in Studio is watermarked. Payment page is in Chinese when the site is in Chinese.
+
+PART 1 - Supabase (2 minutes)
+1. Open Supabase, your project, left menu "SQL Editor", "New query".
+2. Open me-pay-tables.sql from this zip in Notepad, copy ALL, paste, click Run.
+   Expect: "Success. No rows returned".
+   (If you did not run course-pay-tables2.sql earlier, run it first the same way.)
+
+PART 2 - Copy files (keep the folder structure)
+Copy into your project, replacing when asked:
+  me-pay.js            -> project root (new file)
+  course-pay.js        -> project root (replace)
+  public/dashboard.html, public/courses.html -> replace
+  public/pay-zh.js, public/jsqr.js -> new files in public
+
+PART 3 - index.js (two small edits)
+Edit A: find these 3 lines:
+  function alipayReady() {
+    return fs.existsSync(path.join(__dirname, 'public', 'assets', 'alipay-qr.png'));
+  }
+Replace the middle line so it reads:
+  function alipayReady() {
+    if (typeof global.ME_ALIPAY === 'boolean') return global.ME_ALIPAY;
+    return fs.existsSync(path.join(__dirname, 'public', 'assets', 'alipay-qr.png'));
+  }
+Edit B: find the line starting:  app.post('/manual/pass', requireAuth
+Directly ABOVE it add (with a blank line after):
+  require('./me-pay')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
+It MUST be above the /manual/pass line, or the old routes win.
+
+PART 4 - Publish
+In the terminal:
+  git add -A
+  git commit -m "Step 11: paid everything, screenshots, open alipay"
+  git push
+Wait until Render says "Live".
+
+PART 5 - Check it works
+1. Log in as owner, open Courses > Payments > "QR code, price and rules". Re-upload your QR picture once.
+   Expect the message "QR code saved. Open-Alipay button is on."
+   (If it says it could not read the link, the buttons for opening Alipay stay off; scanning still works.)
+2. Log in as a test customer, Plans, buy a Daily Pass with Alipay.
+   Expect: QR, a blue "Open Alipay" button, and "I have paid" asking for a screenshot. Pressing it without a screenshot says "Please add the screenshot of your payment first."
+3. Back as owner: Admin shows the payment with the screenshot picture and Approve only after the screenshot exists.
+4. Admin users table: "Request payment" button asks amount, then reason.
+
+NOTE: the Paystack (KES card) path is unchanged: it was already locked until Paystack confirms the money.
+
+UPDATE (payment method chooser): public/dashboard.html in this zip now also has big "How do you want to pay? / 请选择付款方式" cards on Plans & Billing and in Studio step 4. Copy it over your dashboard.html as in Part 2.
