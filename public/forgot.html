@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <script src="/auth-keep.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reset password - Media Engine</title>
@@ -30,44 +31,49 @@
       <h1>Media Engine</h1>
       <p>Reset your password</p>
     </div>
-    <div class="card">
-      <label>Your account email</label>
-      <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-      <button id="sendBtn" onclick="send()">Send reset link</button>
+    <div class="card" id="fcard">
+      <label style="margin-top:0">Your account email</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="username">
+      <label>Recovery code</label>
+      <input id="code" placeholder="e.g. ABCD-EFGH-JKMN" autocomplete="off" style="text-transform:uppercase">
+      <label>New password</label>
+      <input id="pw" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+      <button id="sendBtn" onclick="send()">Set new password</button>
       <div id="msg"></div>
+      <p style="margin:16px 0 0;font-size:13px;color:#666;line-height:1.5;border-top:1px solid #eee;padding-top:12px;"><b>I do not have my recovery code</b><br>Send a message to the course owner (WeChat) with your email. The owner will give you a new password.</p>
     </div>
     <div class="foot"><a href="/login.html">&larr; Back to log in</a></div>
   </div>
 
   <script>
+    (function () {
+      var em = new URLSearchParams(location.search).get('email') || '';
+      if (em) document.getElementById('email').value = em;
+      var c = em && MeAuth.savedCode(em);
+      if (c) { document.getElementById('code').value = c; var n = document.createElement('div'); n.style.cssText = 'background:#e3f7ec;color:#0a7a45;border-radius:10px;padding:10px;font-size:13px;margin-bottom:6px;font-weight:600'; n.textContent = 'We found your recovery code on this device. Just type a new password.'; document.getElementById('fcard').insertBefore(n, document.getElementById('fcard').firstChild); }
+      document.getElementById('email').addEventListener('change', function () { var s = MeAuth.savedCode(this.value.trim()); if (s && !document.getElementById('code').value) document.getElementById('code').value = s; });
+    })();
     async function send() {
-      const msg = document.getElementById('msg');
-      const btn = document.getElementById('sendBtn');
-      const email = document.getElementById('email').value.trim();
+      const msg = document.getElementById('msg'), btn = document.getElementById('sendBtn');
+      const email = document.getElementById('email').value.trim(), code = document.getElementById('code').value.trim(), pw = document.getElementById('pw').value;
       msg.className = '';
-      if (!/^\S+@\S+\.\S+$/.test(email)) { msg.innerText = 'Please enter a valid email address.'; return; }
-      btn.disabled = true;
-      btn.innerText = 'Sending...';
+      if (!/^\S+@\S+\.\S+$/.test(email) || !code) { msg.innerText = 'Please enter your email and your recovery code.'; return; }
+      if (pw.length < 8) { msg.innerText = 'Password must be at least 8 characters.'; return; }
+      btn.disabled = true; btn.innerText = 'Setting...';
       try {
-        const res = await fetch('/forgot', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email })
-        });
+        const res = await fetch('/api/auth/recover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, code, newPassword: pw }) });
         const data = await res.json();
         if (data.success) {
-          msg.className = 'ok';
-          msg.innerText = 'If an account exists for that email, we have sent a reset link. Check your inbox (and spam folder).';
-        } else {
-          msg.innerText = data.error || 'Something went wrong. Please try again.';
+          document.getElementById('fcard').innerHTML = '<div style="text-align:center"><div style="font-size:46px">&#9989;</div><p style="line-height:1.6;color:#555">Password changed. Your recovery code is below. Keep it.</p><div id="rc" style="font-size:26px;font-weight:800;letter-spacing:2px;font-family:monospace;background:#fff8e1;border:2px dashed #f0a500;border-radius:12px;padding:12px"></div><a href="/login.html" style="display:inline-block;margin-top:16px;padding:12px 28px;border-radius:10px;background:linear-gradient(90deg,#4361ee,#7209b7);color:white;font-weight:700;text-decoration:none;">Log in now</a></div>';
+          document.getElementById('rc').textContent = data.recoveryCode; MeAuth.rememberCode(email, data.recoveryCode);
+          return;
         }
-      } catch (e) {
-        msg.innerText = 'Could not reach the server. Please try again.';
-      }
-      btn.disabled = false;
-      btn.innerText = 'Send reset link';
+        msg.innerText = data.error || 'Something went wrong. Please try again.';
+      } catch (e) { msg.innerText = 'Could not reach the server. Please try again.'; }
+      btn.disabled = false; btn.innerText = 'Set new password';
     }
   </script>
   <script src="/i18n.js"></script>
+  <script src="/auth-zh.js"></script>
 </body>
 </html>

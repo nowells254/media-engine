@@ -1,0 +1,14 @@
+STEP 9 (updated) - Accounts with no email check, no OTP, and a recovery code nobody can lose
+
+1. Copy auth-simple.js into the media-engine folder (next to index.js).
+2. Copy everything in the public folder of this zip into media-engine/public (replace when asked).
+3. Open index.js. Under the last line that starts with  require('./course-  add ONE new line:
+
+   require('./auth-simple')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
+
+4. Save. In the terminal inside media-engine type, one by one:
+   git add .
+   git commit -m "Accounts without email verification"
+   git push
+5. Wait until Render says Live.
+No SQL. No Supabase setting changes. No new packages.

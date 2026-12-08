@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <script src="/auth-keep.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create your account - Media Engine</title>
@@ -63,7 +64,8 @@
 
       <h2>Account details</h2>
       <label>Email address</label>
-      <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="username">
+      <div class="hint">Your email does not need to be confirmed. Type it correctly, because you use it to log in.</div>
 
       <label>Password</label>
       <input id="password" type="password" placeholder="Create a password" autocomplete="new-password">
@@ -109,7 +111,7 @@
       btn.innerText = 'Creating account...';
 
       try {
-        const res = await fetch('/signup', {
+        const res = await fetch('/api/auth/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password, fullName, phone, country, acceptedTerms: true })
@@ -117,14 +119,25 @@
         const data = await res.json();
 
         if (data.success) {
+          if (data.session) { MeAuth.saveSession({ session: data.session, name: fullName, email: email }); MeAuth.rememberCode(email, data.recoveryCode); }
+          var next = new URLSearchParams(location.search).get('next');
+          var dest = data.session ? ((next && /^\/[^\/]/.test(next)) ? next : '/dashboard.html') : '/login.html';
           document.getElementById('formCard').innerHTML =
-            '<div style="text-align:center;padding:10px 0;">' +
-            '<div style="font-size:52px;">&#9989;</div>' +
-            '<h2 style="font-size:22px;text-transform:none;letter-spacing:0;color:#2b2d42;margin:10px 0;">Account created</h2>' +
-            '<p style="color:#555;line-height:1.6;">We sent a confirmation link to <b id="sentTo"></b>.<br>Click it, then log in.</p>' +
-            '<a href="/login.html" style="display:inline-block;margin-top:14px;padding:12px 28px;border-radius:10px;background:linear-gradient(90deg,#4361ee,#7209b7);color:white;font-weight:700;text-decoration:none;">Go to log in</a>' +
-            '</div>';
-          document.getElementById('sentTo').textContent = email;
+            '<div style="text-align:center;padding:6px 0;">' +
+            '<div style="font-size:48px;">&#9989;</div>' +
+            '<h2 style="font-size:22px;text-transform:none;letter-spacing:0;color:#2b2d42;margin:8px 0;">Account created</h2>' +
+            '<p style="color:#555;line-height:1.6;margin:0 0 10px;">Your account is ready. You are logged in.</p>' +
+            '<div style="background:#fff8e1;border:2px dashed #f0a500;border-radius:12px;padding:14px;">' +
+            '<div style="font-weight:700;margin-bottom:6px;">Save your recovery code</div>' +
+            '<div id="rc" style="font-size:26px;font-weight:800;letter-spacing:2px;font-family:monospace;"></div>' +
+            '<p style="font-size:13px;color:#555;line-height:1.5;margin:8px 0 0;">This is your RECOVERY CODE. If you forget your password, you need it. Take a screenshot or write it down now. It is shown only once.</p>' +
+            '<button type="button" id="cpBtn" style="margin-top:10px;padding:10px;font-size:14px;background:#2b2d42;">Copy code</button></div>' +
+            '<label style="display:flex;gap:8px;align-items:flex-start;text-align:left;margin-top:14px;font-weight:600;"><input type="checkbox" id="saved" style="width:auto;margin-top:3px;"><span>I have saved my recovery code</span></label>' +
+            '<button type="button" id="goBtn" disabled>Continue</button></div>';
+          document.getElementById('rc').textContent = data.recoveryCode;
+          document.getElementById('cpBtn').onclick = function () { try { navigator.clipboard.writeText(data.recoveryCode); } catch (e) {} this.textContent = window.ME_T ? ME_T('Copied!') : 'Copied!'; };
+          document.getElementById('saved').onchange = function () { document.getElementById('goBtn').disabled = !this.checked; };
+          document.getElementById('goBtn').onclick = function () { window.location.href = dest; };
         } else {
           msg.innerText = data.error || 'Something went wrong. Please try again.';
           btn.disabled = false;
@@ -138,6 +151,7 @@
     }
   </script>
  <script src="/i18n.js"></script>
+<script src="/auth-zh.js"></script>
 <script src="/pwa.js"></script>
 </body>
 </html>

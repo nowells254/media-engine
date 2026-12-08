@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<script src="/auth-keep.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Courses - Media Engine</title>
@@ -302,7 +303,7 @@
   <header>
     <h1 id="hTitle">Courses</h1>
     <span id="langSlot"></span>
-    <a href="#/receipts" id="rcLink">My payments</a>
+    <a href="#/receipts" id="rcLink">My payments</a> <a href="javascript:void(0)" onclick="MeAuth.showCode()" id="rcCode" style="margin-left:10px">🔑 <span id="rcCodeT">My recovery code</span></a>
     <a href="/dashboard.html" id="backDash">Dashboard</a>
   </header>
   <main id="app"><div class="msg">Loading...</div></main>
@@ -448,7 +449,7 @@
       headers: Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, mode === 'learner' ? { 'X-View': 'learner' } : {}),
       body: body ? JSON.stringify(body) : undefined
     });
-    if (r.status === 401) { try { localStorage.removeItem('mediaEngineToken'); } catch (e) {} window.location.href = '/login.html'; throw new Error('login'); }
+    if (r.status === 401) { try { localStorage.removeItem('mediaEngineToken'); } catch (e) {} window.location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.hash); throw new Error('login'); }
     var j = await r.json().catch(function () { return { success: false }; });
     if (!j.success) { var er = new Error(j.error || 'error'); er.needsEnrol = j.needsEnrol; er.expired = j.expired; er.locked = j.locked; er.needsPayment = j.needsPayment; er.needsVideo = j.needsVideo; throw er; }
     return j;
@@ -1263,13 +1264,18 @@
       var p = r.person, t = r.totals;
       var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/payments">Payments</a> › ' + esc(p.name || p.email) + '</div>';
       h += '<div class="card"><div class="phd"><span class="av big">' + initials(p.name || p.email) + '</span><div><h2 style="margin:0">' + esc(p.name || '(no name)') + '</h2><div class="sub2">' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</div></div></div>' +
-        '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
+        '<div style="margin-top:10px"><button class="ebtn" id="resetPw">🔑 Reset password</button></div><div id="resetOut"></div>' + '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
       if (!r.payments.length) h += '<div class="note">No payments from this person.</div>';
       else {
         h += '<div class="checkl">Before pressing Approve, check: <b>1)</b> the amount, <b>2)</b> a transaction number is visible, <b>3)</b> the date and time are recent, <b>4)</b> the money really arrived in your Alipay.</div>';
         h += filterChips(r.payments, true) + '<div class="rlist">' + r.payments.map(function (x) { return receiptHtml(x, true, x.status === 'pending'); }).join('') + '</div>';
       }
       app.innerHTML = h; wireReceipts(); refreshBadge();
+      document.getElementById('resetPw').onclick = async function () {
+        if (!confirm('Make a NEW password for ' + (p.name || p.email) + '? Their old password stops working. You will see the new password once. Send it to them on WeChat.')) return;
+        try { var rp = await api('/api/admin/users/' + userId + '/reset-password', 'POST', {}); var o = document.getElementById('resetOut'); o.innerHTML = '<div class="note"><b>New password for ' + esc(rp.email) + ':</b> <span style="font-family:monospace;font-size:20px;font-weight:800" id="npw"></span><br>Send it to the person on WeChat. Tell them to log in with it. This is shown only now.</div>'; document.getElementById('npw').textContent = rp.password; }
+        catch (er) { toast(er.message, true); }
+      };
       app.querySelectorAll('[data-pay]').forEach(function (b) {
         b.onclick = async function () {
           var id = b.dataset.id, kind = b.dataset.pay, ok = kind === 'approve', reason = '';
@@ -1544,9 +1550,9 @@
     return showList();
   }
   window.addEventListener('hashchange', route);
-  window.addEventListener('melangchange', function () { document.getElementById('backDash').textContent = T('dashboard'); document.getElementById('rcLink').textContent = '🧾 ' + T('myPay'); route(); });
+  window.addEventListener('melangchange', function () { document.getElementById('backDash').textContent = T('dashboard'); document.getElementById('rcLink').textContent = '🧾 ' + T('myPay'); document.getElementById('rcCodeT').textContent = lang() === 'zh' ? '我的找回码' : 'My recovery code'; route(); });
   document.getElementById('backDash').textContent = T('dashboard');
-  document.getElementById('rcLink').textContent = '🧾 ' + T('myPay');
+  document.getElementById('rcLink').textContent = '🧾 ' + T('myPay'); document.getElementById('rcCodeT').textContent = lang() === 'zh' ? '我的找回码' : 'My recovery code';
   route();
 })();
 </script>

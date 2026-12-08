@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<script src="/auth-keep.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Media Engine - Dashboard</title>
@@ -196,6 +197,7 @@
     <div class="navgroup">Help</div>
     <a class="nav-item" href="/support.html" target="_blank">Support</a>
 
+    <a class="nav-item" onclick="MeAuth.showCode()" style="cursor:pointer">🔑 My recovery code</a>
     <button class="logout" onclick="logout()">Log Out</button>
   </aside>
   <div class="overlay" id="overlay" onclick="toggleSide()"></div>
