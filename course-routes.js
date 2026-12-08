@@ -212,7 +212,8 @@ module.exports = function (app, d) {
       const meta = Object.assign({}, req.user.user_metadata || {});
       const locked = !!meta.name_locked_at;
       const legalName = locked ? clean(meta.full_name, 80) : clean(b.legalName, 80);
-      const country = clean(b.country, 60), phone = clean(b.phone, 30), dob = clean(b.dob, 10);
+      // once the account exists its details are locked: they are taken from the account, not from the form
+      const country = (locked && meta.country) ? clean(meta.country, 60) : clean(b.country, 60), phone = (locked && meta.phone) ? clean(meta.phone, 30) : clean(b.phone, 30), dob = (locked && meta.dob) ? clean(meta.dob, 10) : clean(b.dob, 10);
       if (legalName.length < 2) return res.status(400).json({ success: false, error: 'Please enter your full legal name.' });
       if (!COUNTRIES.includes(country)) return res.status(400).json({ success: false, error: 'Please choose your country.' });
       if (phone.length < 5) return res.status(400).json({ success: false, error: 'Please enter your phone number.' });

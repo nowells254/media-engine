@@ -351,7 +351,7 @@
     start: { en: 'Start this course', zh: '开始学习本课程' },
     startHelp: { en: 'To start, confirm your official details. They will appear on your certificate.', zh: '开始前请确认您的官方信息,这些信息将印在您的证书上。' },
     legalName: { en: 'Full legal name (as on your ID or passport)', zh: '法定全名(与身份证或护照一致)' },
-    nameLockedHint: { en: 'Your name is locked. To correct it, contact support.', zh: '您的姓名已锁定。如需更正,请联系客服。' },
+    nameLockedHint: { en: 'These details come from your account and are locked, so they cannot be edited here. To correct a mistake, contact the course owner.', zh: '这些资料来自您的账号并已锁定,无法在此修改。如需更正,请联系课程老师。' },
     country: { en: 'Country', zh: '国家/地区' }, chooseCountry: { en: 'Choose your country', zh: '请选择国家/地区' },
     phone: { en: 'Phone number', zh: '手机号码' },
     dob: { en: 'Date of birth (optional)', zh: '出生日期(选填)' }, dobHint: { en: 'Format: 2000-01-31', zh: '格式:2000-01-31' },
@@ -1264,13 +1264,23 @@
       var p = r.person, t = r.totals;
       var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/payments">Payments</a> › ' + esc(p.name || p.email) + '</div>';
       h += '<div class="card"><div class="phd"><span class="av big">' + initials(p.name || p.email) + '</span><div><h2 style="margin:0">' + esc(p.name || '(no name)') + '</h2><div class="sub2">' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</div></div></div>' +
-        '<div style="margin-top:10px"><button class="ebtn" id="resetPw">🔑 Reset password</button></div><div id="resetOut"></div>' + '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
+        '<div style="margin-top:10px"><button class="ebtn" id="resetPw">🔑 Reset password</button> <button class="ebtn" id="fixDet">✎ Correct details</button></div><div id="resetOut"></div>' + '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
       if (!r.payments.length) h += '<div class="note">No payments from this person.</div>';
       else {
         h += '<div class="checkl">Before pressing Approve, check: <b>1)</b> the amount, <b>2)</b> a transaction number is visible, <b>3)</b> the date and time are recent, <b>4)</b> the money really arrived in your Alipay.</div>';
         h += filterChips(r.payments, true) + '<div class="rlist">' + r.payments.map(function (x) { return receiptHtml(x, true, x.status === 'pending'); }).join('') + '</div>';
       }
       app.innerHTML = h; wireReceipts(); refreshBadge();
+      document.getElementById('fixDet').onclick = async function () {
+        try {
+          // (nothing to load: the person's current country is not shown, so please type it)
+        } catch (e) {}
+        var nm = prompt('Full legal name (as on ID or passport):', p.name || ''); if (!nm) return;
+        var ph = prompt('Phone:', p.phone || ''); if (ph === null) return;
+        var co = prompt('Country (English name, for example China):', ''); if (co === null) return;
+        var db = prompt('Date of birth (2000-01-31), or leave empty:', ''); if (db === null) return;
+        try { await api('/api/admin/users/' + userId + '/details', 'POST', { fullName: nm, phone: ph, country: co, dob: db }); toast('Details saved.'); showPayPerson(userId); } catch (er) { toast(er.message, true); }
+      };
       document.getElementById('resetPw').onclick = async function () {
         if (!confirm('Make a NEW password for ' + (p.name || p.email) + '? Their old password stops working. You will see the new password once. Send it to them on WeChat.')) return;
         try { var rp = await api('/api/admin/users/' + userId + '/reset-password', 'POST', {}); var o = document.getElementById('resetOut'); o.innerHTML = '<div class="note"><b>New password for ' + esc(rp.email) + ':</b> <span style="font-family:monospace;font-size:20px;font-weight:800" id="npw"></span><br>Send it to the person on WeChat. Tell them to log in with it. This is shown only now.</div>'; document.getElementById('npw').textContent = rp.password; }
@@ -1330,10 +1340,10 @@
     return '<div class="card form" id="enrolCard"><h2>' + esc(T('start')) + '</h2><p>' + esc(T('startHelp')) + '</p>' +
       '<label>' + esc(T('legalName')) + '<input id="eName" value="' + esc(d.fullName) + '"' + (d.nameLocked ? ' disabled' : '') + ' autocomplete="name"></label>' +
       (d.nameLocked ? '<div class="hint">' + esc(T('nameLockedHint')) + '</div>' : '') +
-      '<label>' + esc(T('country')) + '<select id="eCountry"><option value="">' + esc(T('chooseCountry')) + '</option>' +
+      '<label>' + esc(T('country')) + '<select id="eCountry"' + (d.nameLocked && d.country ? ' disabled' : '') + '><option value="">' + esc(T('chooseCountry')) + '</option>' +
       (r.countries || []).map(function (c) { return '<option value="' + esc(c) + '"' + (c === d.country ? ' selected' : '') + '>' + esc(lang() === 'zh' ? (CZ[c] || c) : c) + '</option>'; }).join('') + '</select></label>' +
-      '<label>' + esc(T('phone')) + '<input id="ePhone" value="' + esc(d.phone) + '" autocomplete="tel"></label>' +
-      '<label>' + esc(T('dob')) + '<input id="eDob" value="' + esc(d.dob) + '" placeholder="2000-01-31"></label><div class="hint">' + esc(T('dobHint')) + '</div>' +
+      '<label>' + esc(T('phone')) + '<input id="ePhone" value="' + esc(d.phone) + '"' + (d.nameLocked && d.phone ? ' disabled' : '') + ' autocomplete="tel"></label>' +
+      '<label>' + esc(T('dob')) + '<input id="eDob" value="' + esc(d.dob) + '"' + (d.nameLocked && d.dob ? ' disabled' : '') + ' placeholder="2000-01-31"></label><div class="hint">' + esc(T('dobHint')) + '</div>' +
       '<label class="chk"><input type="checkbox" id="eOk"><span>' + esc(T('confirmBox')) + '</span></label>' +
       '<div class="err" id="eErr"></div>' +
       '<p><button class="main" id="eBtn">' + esc(T('confirmBtn')) + '</button></p></div>';

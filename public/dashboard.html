@@ -1150,6 +1150,11 @@
     $('infoName').value = d.name || '';
     $('infoPhone').value = d.phone || '';
     $('infoCountry').value = d.country || '';
+    fetch('/api/auth/details', { headers: { Authorization: 'Bearer ' + localStorage.getItem('mediaEngineToken') } }).then(r => r.json()).then(det => {
+      if (!det.locked) return;
+      ['infoName', 'infoPhone', 'infoCountry'].forEach(id => { $(id).disabled = true; });
+      if (!$('lockNote')) { const n = document.createElement('div'); n.id = 'lockNote'; n.style.cssText = 'font-size:13px;color:#7a5a00;background:#fff8e1;border-radius:8px;padding:8px 10px;margin:8px 0;'; n.textContent = 'Your name, phone and country are locked and are filled in automatically when you join a course. To correct a mistake, contact support.'; $('infoName').parentNode.parentNode.insertBefore(n, $('infoName').parentNode); }
+    }).catch(() => {});
   }
   async function uploadAvatar(input) {
     const file = input.files[0];

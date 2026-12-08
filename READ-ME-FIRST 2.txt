@@ -1,0 +1,19 @@
+STEP 10 - One account for Media Engine AND courses, with locked details
+
+Do this AFTER step 9 is pushed (you already pushed it).
+
+1. Copy auth-simple.js and course-routes.js into the media-engine folder (replace).
+2. Copy the 4 files in the public folder into media-engine/public (replace).
+3. Open index.js. Find the line that starts with:
+       full_name: (req.user.user_metadata || {}).name_locked_at ?
+   (it is inside app.post('/profile-info', ...), about line 424).
+   Delete that whole line and put this ONE line in its place:
+
+    full_name: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).full_name || fullName) : fullName, phone: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).phone || clean(req.body.phone)) : clean(req.body.phone), country: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).country || clean(req.body.country)) : clean(req.body.country), avatar_url: avatar
+
+4. Save, then in the terminal:
+   git add .
+   git commit -m "Locked account details"
+   git push
+5. Wait for Render: Live.
+No SQL, no Supabase changes.

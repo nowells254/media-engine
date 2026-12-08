@@ -48,7 +48,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin }) {
       if (!b.acceptedTerms) return bad(res, 'You must accept the Terms of Service.');
       const made = await supabase.auth.admin.createUser({
         email, password, email_confirm: true,
-        user_metadata: { full_name: fullName, phone: String(b.phone || ''), country: String(b.country || ''), accepted_terms_at: new Date().toISOString() }
+        user_metadata: { full_name: fullName, phone: String(b.phone || ''), country: String(b.country || ''), accepted_terms_at: new Date().toISOString(), name_locked_at: new Date().toISOString() }
       });
       if (made.error) {
         const m = String(made.error.message || '');
@@ -122,6 +122,30 @@ module.exports = function (app, { supabase, requireAuth, isAdmin }) {
       const chk = await authClient().auth.signInWithPassword({ email: req.user.email, password: pw });
       if (chk.error) return bad(res, 'The password is not correct.');
       res.json({ success: true, recoveryCode: await setCode(req.user) });
+    } catch (e) { bad(res, 'Something went wrong. Please try again.', 500); }
+  });
+
+  // 5c. The person's official details (the name, country and phone are locked once the account exists).
+  app.get('/api/auth/details', requireAuth, (req, res) => {
+    const m = req.user.user_metadata || {};
+    res.json({ success: true, email: req.user.email, name: m.full_name || '', phone: m.phone || '', country: m.country || '', dob: m.dob || '', locked: !!m.name_locked_at });
+  });
+
+  // 5d. Owner: correct a person's locked details (for example a spelling mistake in the name).
+  app.post('/api/admin/users/:id/details', requireAuth, async (req, res) => {
+    try {
+      if (!isAdmin(req.user)) return bad(res, 'Not allowed.', 403);
+      const id = String(req.params.id || ''); if (!/^[0-9a-f-]{30,40}$/i.test(id)) return bad(res, 'Unknown person.', 404);
+      const got = await supabase.auth.admin.getUserById(id); if (got.error || !got.data || !got.data.user) return bad(res, 'Unknown person.', 404);
+      const b = req.body || {}, cl = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+      const name = cl(b.fullName, 80); if (name.length < 2) return bad(res, 'Please enter the full name.');
+      const dob = cl(b.dob, 10); if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return bad(res, 'Date of birth must look like 2000-01-31.');
+      const old = got.data.user.user_metadata || {};
+      const meta = Object.assign({}, old, { full_name: name, phone: cl(b.phone, 30) || old.phone || '', country: cl(b.country, 60) || old.country || '', dob: dob || old.dob || '' });
+      if (!meta.name_locked_at) meta.name_locked_at = new Date().toISOString();
+      const up = await supabase.auth.admin.updateUserById(id, { user_metadata: meta });
+      if (up.error) return bad(res, up.error.message);
+      res.json({ success: true });
     } catch (e) { bad(res, 'Something went wrong. Please try again.', 500); }
   });
 

@@ -421,7 +421,7 @@ app.post('/profile-info', requireAuth, async (req, res) => {
   const avatar = isAllowedImage(req.body.avatarUrl) ? req.body.avatarUrl : '';
   const meta = {
     ...(req.user.user_metadata || {}),
-    full_name: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).full_name || fullName) : fullName, phone: clean(req.body.phone), country: clean(req.body.country), avatar_url: avatar
+    full_name: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).full_name || fullName) : fullName, phone: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).phone || clean(req.body.phone)) : clean(req.body.phone), country: (req.user.user_metadata || {}).name_locked_at ? ((req.user.user_metadata || {}).country || clean(req.body.country)) : clean(req.body.country), avatar_url: avatar
   };
   const { error } = await supabase.auth.admin.updateUserById(req.user.id, { user_metadata: meta });
   if (error) return res.status(500).json({ success: false, error: error.message });
