@@ -253,7 +253,7 @@
 
   var lang = '';
   try { lang = localStorage.getItem('meLang') || ''; } catch (e) {}
-  if (lang !== 'zh' && lang !== 'en') lang = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  if (lang !== 'zh' && lang !== 'en') lang = 'zh'; // Chinese is the default for everyone who has not chosen a language yet
 
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
