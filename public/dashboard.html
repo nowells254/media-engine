@@ -193,6 +193,7 @@
     <a class="nav-item" data-tab="brand" onclick="go('brand')">Brand</a>
     <a class="nav-item" data-tab="settings" onclick="go('settings')">Settings</a>
     <a class="nav-item" data-tab="admin" id="navAdmin" style="display:none;" onclick="go('admin')">Admin</a>
+    <a class="nav-item" data-tab="prices" id="navPrices" style="display:none;" onclick="go('prices')">Prices</a>
 
     <div class="navgroup">Help</div>
     <a class="nav-item" href="/support.html" target="_blank">Support</a>
@@ -412,6 +413,9 @@
     </section>
 
     <!-- ADMIN -->
+    <section id="pricesTab" class="tab-content" translate="no">
+      <div id="pricesBody"><p class="hint">Loading...</p></div>
+    </section>
     <section id="adminTab" class="tab-content" translate="no">
       <div id="adminBody"><p class="hint">Loading...</p></div>
     </section>
@@ -436,7 +440,7 @@
 <script>
   const API_BASE = window.location.origin;
   const DS = window.Designs;
-  const TITLES = { overview:'Overview', studio:'Studio', history:'History', plans:'Plans & Billing', profile:'Profile', brand:'Brand', settings:'Settings', admin:'Admin' };
+  const TITLES = { overview:'Overview', studio:'Studio', history:'History', plans:'Plans & Billing', profile:'Profile', brand:'Brand', settings:'Settings', admin:'Admin', prices:'Prices' };
   const LABEL_KEY = { certificate:'recipient', business_card:'name', id_card:'name', poster:'headline', banner:'headline' };
   const PERSONAL = {
     certificate: ['recipient', 'body'],
@@ -448,7 +452,8 @@
 
   let token = localStorage.getItem('mediaEngineToken') || '';
   let hasSub = false, isAdmin = false, activeEnds = null, passRemaining = 0;
-  let PLANS = [], CREDIT = null, CURRENCIES = ['KES'], PER_IMAGE = { KES: 20 }, MAX_ORDER = 200;
+  let PLANS = [], CREDIT = null, CURRENCIES = ['KES'], PER_IMAGE = { KES: 20 }, PRODUCT_PRICE = {}, MAX_ORDER = 200;
+  function unitPrice(prod, c) { return (PRODUCT_PRICE[prod] && PRODUCT_PRICE[prod][c] > 0) ? PRODUCT_PRICE[prod][c] : PER_IMAGE[c]; }
   let brand = {}, detectedColor = '', avatarUrl = '', lastOverview = null;
 
   let design = null, entries = [], cur = 0, step = 1, csvMsg = '', userMode = null, payMode = 'payg';
@@ -491,7 +496,7 @@
     $('pageTitle').innerText = TITLES[name];
     $('side').classList.remove('open');
     history.replaceState(null, '', '#' + name);
-    const loaders = { overview: loadOverview, studio: renderStudio, history: loadHistory, plans: onPlans, profile: renderProfile, brand: renderBrand, settings: renderSettings, admin: loadAdmin };
+    const loaders = { overview: loadOverview, studio: renderStudio, history: loadHistory, plans: onPlans, profile: renderProfile, brand: renderBrand, settings: renderSettings, admin: loadAdmin, prices: loadPrices };
     loaders[name]();
     window.scrollTo(0, 0);
   }
@@ -536,6 +541,7 @@
     setAvatar($('sideAvatar'), avatarUrl, name);
     $('settingsCurrentEmail').innerText = d.email || '';
     $('navAdmin').style.display = d.isAdmin ? 'block' : 'none';
+    $('navPrices').style.display = d.isAdmin ? 'block' : 'none';
     isAdmin = !!d.isAdmin;
 
     const hero = $('heroBox');
@@ -602,19 +608,33 @@
   function currentCurrency() { return $('currencySelect').value || 'KES'; }
   const CUR_LABELS = { KES: 'Kenyan Shilling (KES) - M-PESA or card', USD: 'US Dollar (USD) - card', CNY: 'Chinese Yuan (CNY) - Alipay QR code' };
 
-  async function loadPlans() {
-    const d = await (await fetch(API_BASE + '/plans')).json();
-    PLANS = d.plans; CREDIT = d.creditPack; CURRENCIES = d.currencies; PER_IMAGE = d.perImage; MAX_ORDER = d.maxOrder;
+  function applyPlans(d, first) {
+    PLANS = d.plans; CREDIT = d.creditPack; CURRENCIES = d.currencies; PER_IMAGE = d.perImage; PRODUCT_PRICE = d.productPrices || {}; MAX_ORDER = d.maxOrder;
     const opts = CURRENCIES.map(c => '<option value="' + c + '">' + CUR_LABELS[c] + '</option>').join('');
+    const keep = $('currencySelect').value;
     $('currencySelect').innerHTML = opts;
     $('prefCurrency').innerHTML = opts;
     const saved = localStorage.getItem('meCurrency');
-    let pick = CURRENCIES.includes(saved) ? saved : (curLang() === 'zh' && CURRENCIES.includes('CNY') ? 'CNY' : CURRENCIES[0]);
+    let pick = first ? (CURRENCIES.includes(saved) ? saved : (curLang() === 'zh' && CURRENCIES.includes('CNY') ? 'CNY' : CURRENCIES[0])) : (CURRENCIES.includes(keep) ? keep : CURRENCIES[0]);
     $('currencySelect').value = pick;
     $('prefCurrency').value = pick;
     renderMethods();
     renderPlans();
+    if (!first) renderStudioIfFinish();
   }
+  async function loadPlans() { applyPlans(await (await fetch(API_BASE + '/plans?_=' + Date.now())).json(), true); }
+  // Prices can change at any moment. This re-reads them and says whether they changed.
+  async function freshPrices() {
+    try {
+      const d = await (await fetch(API_BASE + '/plans?_=' + Date.now())).json();
+      const changed = JSON.stringify([d.plans, d.creditPack, d.perImage, d.productPrices || {}]) !== JSON.stringify([PLANS, CREDIT, PER_IMAGE, PRODUCT_PRICE]);
+      if (changed) applyPlans(d, false);
+      return changed;
+    } catch (e) { return false; }
+  }
+  const PRICE_MSG = 'The prices were just updated. Please check the new price, then press the button again.';
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) freshPrices(); });
+  setInterval(() => { if (!document.hidden) freshPrices(); }, 60000);
   const METHODS = {
     CNY: { icon: '&#128178;', en: 'Alipay (Chinese Yuan)', zh: '支付宝 (人民币 ¥)', how: 'Scan a QR code, send a screenshot &middot; 扫码付款并发送截图' },
     KES: { icon: '&#128241;', en: 'M-PESA or bank card (KES)', zh: 'M-PESA / 银行卡 (肯尼亚先令)', how: 'Kenya mobile money or card &middot; 肯尼亚手机支付或银行卡' },
@@ -669,6 +689,7 @@
   async function subscribe(planId) {
     const st = $('subscribeStatus');
     const c = currentCurrency();
+    if (await freshPrices()) { st.innerText = PRICE_MSG; return; }
     st.innerText = 'Opening the secure payment page...';
     if (c === 'CNY') {
       const r = await api('/manual/pass', 'POST', { plan: planId });
@@ -681,6 +702,7 @@
   async function buyCredits() {
     const st = $('creditsStatus');
     const c = currentCurrency();
+    if (await freshPrices()) { st.innerText = PRICE_MSG; return; }
     st.innerText = 'Opening the secure payment page...';
     if (c === 'CNY') {
       const r = await api('/manual/credits', 'POST', {});
@@ -948,7 +970,7 @@
     const p = DS.PRODUCTS[design.product];
     const N = entries.length;
     const c = currentCurrency();
-    const cost = money2(c, N * PER_IMAGE[c]);
+    const cost = money2(c, N * unitPrice(design.product, c));
     const canPass = hasSub && N <= passRemaining;
     payMode = canPass ? (userMode || 'pass') : 'payg';
 
@@ -969,7 +991,7 @@
       h += '<label class="radio"><input type="radio" name="pm" ' + (payMode === 'pass' ? 'checked' : '') + ' onchange="setMode(\'pass\')">Use my pass (' + passRemaining + ' left)</label>' +
            '<label class="radio"><input type="radio" name="pm" ' + (payMode === 'payg' ? 'checked' : '') + ' onchange="setMode(\'payg\')">Pay per image: ' + cost + '</label>';
     } else {
-      h += '<div>Pay per image: ' + N + ' &times; ' + money(c, PER_IMAGE[c]) + ' = <b>' + cost + '</b></div>';
+      h += '<div>Pay per image: ' + N + ' &times; ' + money(c, unitPrice(design.product, c)) + ' = <b>' + cost + '</b></div>';
       h += hasSub ? '<div class="hint">Your pass has ' + passRemaining + ' left, which is not enough for ' + N + '.</div>'
                   : '<div class="hint"><span>Prefer a pass?</span> <a href="#" onclick="goPlans();return false;">See passes</a></div>';
     }
@@ -1094,6 +1116,7 @@
   /* orders */
   async function submitOrder() {
     const btn = $('orderBtn'), st = $('orderStatus');
+    if (payMode !== 'pass' && await freshPrices()) { st.innerText = PRICE_MSG; return; }
     btn.disabled = true; st.innerText = 'Working...';
     const payload = {
       design: Object.assign({}, design, { fields: entries[0] }),
@@ -1357,6 +1380,87 @@
       (p.reason ? '<div style="margin-top:4px;">Reason: <b>' + esc(p.reason) + '</b></div>' : '') +
       (p.proofUrl ? '<a href="' + esc(p.proofUrl) + '" target="_blank"><img src="' + esc(p.proofUrl) + '" style="margin-top:8px;max-width:100%;max-height:260px;border-radius:8px;border:1px solid #ddd;"></a><div class="hint">Check: amount, date and the transaction number, and that the money is really in your Alipay.</div>' : '') + actions + '</div>';
   }
+  /* ---------- owner: Prices tab (type KES once; USD and CNY follow the exchange rate) ---------- */
+  let priceData = null;
+  const r2 = n => Math.max(0.01, Math.round(n * 100) / 100);
+  function convP(kes, cur, kind) {
+    const fx = priceFx(); const rate = cur === 'USD' ? fx.kesPerUsd : fx.kesPerCny;
+    const v = kes / rate * (1 + (fx.margin || 0) / 100);
+    return kind === 'unit' ? r2(v) : Math.max(1, Math.ceil(v - 1e-9));
+  }
+  function priceFx() {
+    const g = id => Number(($(id) && $(id).value) || 0);
+    const manual = $('fxManual') && $('fxManual').checked;
+    return { kesPerUsd: manual ? g('fxUsd') : priceData.fx.kesPerUsd, kesPerCny: manual ? g('fxCny') : priceData.fx.kesPerCny, margin: g('fxMargin') };
+  }
+  function kin(id, v, ph) { return '<input type="number" step="any" min="0" inputmode="decimal" id="' + id + '" value="' + (v == null ? '' : v) + '" ' + (ph ? 'placeholder="' + ph + '"' : '') + ' oninput="previewPrices()" style="width:100%;margin:0;">'; }
+  function prow(label, id, v, kind, blankOk, extraCell) {
+    return '<tr><td style="min-width:140px;"><b>' + esc(label) + '</b></td><td style="min-width:110px;">' + kin(id, v, blankOk ? 'default' : '') + '</td><td class="hint" id="' + id + '_p" data-kind="' + kind + '" style="white-space:nowrap;"></td>' + (extraCell || '') + '</tr>';
+  }
+  function previewPrices() {
+    if (!priceData) return;
+    document.querySelectorAll('#pricesBody [id$="_p"]').forEach(el => {
+      const src = $(el.id.slice(0, -2)); const v = Number(src.value);
+      if (src.value === '' && src.placeholder === 'default') { el.innerHTML = '<span>uses the default price</span>'; return; }
+      el.innerHTML = v > 0 ? '= <b>&yen;' + convP(v, 'CNY', el.dataset.kind) + '</b> &middot; <b>$' + convP(v, 'USD', el.dataset.kind) + '</b>' : '';
+    });
+  }
+  function fxToggle() { const m = $('fxManual').checked; $('fxUsd').readOnly = !m; $('fxCny').readOnly = !m; previewPrices(); }
+  function fxLine(fx) {
+    return fx.fetchedAt ? 'Rates last updated ' + new Date(fx.fetchedAt).toLocaleString() + '.' : 'The rates have not been updated from the internet yet.';
+  }
+  async function loadPrices() {
+    const body = $('pricesBody');
+    const r = await api('/api/admin/prices');
+    if (!r.success) { body.innerHTML = '<p class="hint">' + esc(r.error || 'Not allowed.') + '</p>'; return; }
+    priceData = r.prices; const P = r.prices, fx = P.fx, th = '<tr><th></th><th>Price in KES</th><th>Worked out for customers (¥ yuan &middot; $ dollars)</th></tr>';
+    body.innerHTML =
+      '<div class="card"><h2>Prices</h2><p class="hint">Type every price <b>once, in Kenya shillings (KES)</b>. The Chinese yuan (¥) and US dollar ($) prices are worked out for you from the exchange rate and shown on the right. Press <b>Save all prices</b>: it takes effect at once, and customers who have Media Engine open will see the new price before they pay. Payments already started keep the price they started at. A price must be more than 0.</p></div>' +
+      '<div class="card"><h2>Exchange rate</h2>' +
+        '<label class="radio"><input type="radio" name="fxm" id="fxAuto" ' + (fx.mode === 'auto' ? 'checked' : '') + ' onchange="fxToggle()">Automatic: the system looks up today&rsquo;s rate itself every few hours (recommended)</label>' +
+        '<label class="radio"><input type="radio" name="fxm" id="fxManual" ' + (fx.mode === 'manual' ? 'checked' : '') + ' onchange="fxToggle()">I type the rates myself</label>' +
+        '<div class="table-wrap"><table class="tbl"><tr><td>1 US dollar ($1) =</td><td><input type="number" step="any" id="fxUsd" value="' + fx.kesPerUsd + '" ' + (fx.mode === 'auto' ? 'readonly' : '') + ' oninput="previewPrices()" style="width:120px;margin:0;"> KES</td></tr>' +
+        '<tr><td>1 Chinese yuan (¥1) =</td><td><input type="number" step="any" id="fxCny" value="' + fx.kesPerCny + '" ' + (fx.mode === 'auto' ? 'readonly' : '') + ' oninput="previewPrices()" style="width:120px;margin:0;"> KES</td></tr>' +
+        '<tr><td>Add an extra % on yuan and dollar prices</td><td><input type="number" step="any" min="0" max="30" id="fxMargin" value="' + (fx.margin || 0) + '" oninput="previewPrices()" style="width:120px;margin:0;"> % <span class="hint">(0 = none. Use a few % to cover Alipay and exchange losses.)</span></td></tr></table></div>' +
+        '<p class="hint" id="fxInfo">' + esc(fxLine(fx)) + '</p><button class="light" onclick="refreshRates()">Look up today&rsquo;s rate now</button></div>' +
+      '<div class="card"><h2>Price per image (pay as you go)</h2><p class="hint">The default price for one image when a customer pays without a pass.</p><div class="table-wrap"><table class="tbl">' + th + prow('Every image', 'k_pi', P.kes.perImage, 'unit') + '</table></div></div>' +
+      '<div class="card"><h2>Price for each product</h2><p class="hint">Leave a box empty to use the default above. Fill it to charge something different for that product (for example, a certificate costs more than a business card).</p><div class="table-wrap"><table class="tbl">' + th +
+        Object.keys(P.labels.products).map(k => prow(P.labels.products[k], 'k_pr_' + k, P.kes.products[k], 'unit', true)).join('') + '</table></div></div>' +
+      '<div class="card"><h2>Passes</h2><p class="hint">Price of each pass, and how many images it includes. A pass covers every product.</p><div class="table-wrap"><table class="tbl"><tr><th></th><th>Price in KES</th><th>Worked out</th><th>Images included</th></tr>' +
+        Object.keys(P.labels.plans).map(k => prow(P.labels.plans[k].label + ' (' + P.labels.plans[k].days + ' day' + (P.labels.plans[k].days > 1 ? 's' : '') + ')', 'k_pl_' + k, P.kes.plans[k].KES, 'pack', false, '<td style="min-width:90px;">' + '<input type="number" min="1" id="k_pg_' + k + '" value="' + P.kes.plans[k].generations + '" style="width:100%;margin:0;"></td>')).join('') + '</table></div></div>' +
+      '<div class="card"><h2>Extra generations (100 more images)</h2><div class="table-wrap"><table class="tbl">' + th + prow('100 extra images', 'k_cr', P.kes.credits, 'pack') + '</table></div></div>' +
+      '<div class="card"><h2>Courses</h2><p class="hint">Price of ONE chapter, typed in KES. Course students pay in yuan (Alipay), so the yuan price is worked out and rounded up to a whole yuan.' + (P.kes.course.notSaved ? ' <b>This is today&rsquo;s course price shown in KES. It is not changed until you press Save.</b>' : '') + '</p><div class="table-wrap"><table class="tbl">' + th + prow('Price per chapter', 'k_co', P.kes.course.KES, 'pack') + '</table></div>' +
+        '<label class="lbl">Free chapters at the start of each course</label><input type="number" min="0" id="k_cofree" value="' + P.kes.course.freeChapters + '"></div>' +
+      '<div class="card"><button id="prSave" onclick="savePrices()">Save all prices</button> <button class="light" onclick="resetPrices()">Go back to the original prices</button><p class="hint" id="prStatus"></p></div>';
+    previewPrices();
+  }
+  function readPriceForm() {
+    const v = id => $(id).value.trim(), manual = $('fxManual').checked;
+    const o = { kes: { perImage: v('k_pi'), credits: v('k_cr'), plans: {}, products: {}, course: { KES: v('k_co'), freeChapters: v('k_cofree') } }, fx: { mode: manual ? 'manual' : 'auto', margin: v('fxMargin'), kesPerUsd: v('fxUsd'), kesPerCny: v('fxCny') } };
+    Object.keys(priceData.labels.plans).forEach(k => { o.kes.plans[k] = { KES: v('k_pl_' + k), generations: v('k_pg_' + k) }; });
+    Object.keys(priceData.labels.products).forEach(k => { o.kes.products[k] = v('k_pr_' + k); });
+    return o;
+  }
+  async function savePrices() {
+    const st = $('prStatus'); $('prSave').disabled = true; st.innerText = 'Saving...';
+    try {
+      const r = await api('/api/admin/prices', 'PUT', readPriceForm());
+      if (!r.success) { st.innerText = 'Not saved: ' + r.error; $('prSave').disabled = false; return; }
+      await freshPrices(); await loadPrices(); $('prStatus').innerText = 'Saved. Customers now see the new prices.';
+    } catch (e) { st.innerText = 'Error: ' + e.message; $('prSave').disabled = false; }
+  }
+  async function refreshRates() {
+    $('fxInfo').innerText = 'Looking up...';
+    const r = await api('/api/admin/prices/refresh-rates', 'POST', {});
+    if (!r.success) { $('fxInfo').innerText = r.error || 'Failed'; return; }
+    await freshPrices(); const keep = $('prStatus'); await loadPrices(); $('fxInfo').innerText = 'Updated. ' + fxLine(r.prices.fx);
+  }
+  async function resetPrices() {
+    if (!confirm('Put ALL prices (except the course price) back to the original built-in amounts?')) return;
+    const r = await api('/api/admin/prices/reset', 'POST', {}); if (!r.success) { alert(r.error || 'Failed'); return; }
+    await freshPrices(); await loadPrices(); $('prStatus').innerText = 'Original prices restored.';
+  }
+
   async function adminRevoke(id, code) {
     const reason = prompt('Take back this approval (code ' + code + ')? The pass or credits are removed again. Write the reason. The customer will read it.');
     if (!reason) return;
@@ -1426,7 +1530,7 @@
     loadSaved();
     renderStudio();
     const h = location.hash.slice(1);
-    go(TITLES[h] && (h !== 'admin' || isAdmin) ? h : 'overview');
+    go(TITLES[h] && ((h !== 'admin' && h !== 'prices') || isAdmin) ? h : 'overview');
     const qs = new URLSearchParams(location.search);
     if (qs.get('pay')) { checkManual().then(() => { if (payState) openPay(payState); }); }
     if (qs.get('paid')) { await handlePaidReturn(qs.get('reference') || qs.get('trxref')); }

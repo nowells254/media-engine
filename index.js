@@ -30,6 +30,8 @@ const CREDIT_PACKS = { 100: { KES: 2000, USD: 15, CNY: 105 } };
 const PER_IMAGE = { KES: 20, USD: 0.15, CNY: 1.1 };
 const MAX_TEMPLATES = 30;
 const MAX_ORDER = 200;
+const PRODUCT_PRICE = {};
+function unitPrice(product, cur) { return (PRODUCT_PRICE[product] && PRODUCT_PRICE[product][cur] > 0) ? PRODUCT_PRICE[product][cur] : PER_IMAGE[cur]; }
 
 const ADMIN_IDS = (process.env.ADMIN_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
 function alipayReady() {
@@ -296,6 +298,7 @@ app.get('/plans', (req, res) => {
     plans: Object.entries(PLANS).map(([id, p]) => ({ id, label: p.label, days: p.days, generations: p.generations, prices: p.prices })),
     creditPack: { credits: 100, prices: CREDIT_PACKS[100] },
     perImage: PER_IMAGE,
+        productPrices: PRODUCT_PRICE,
     maxOrder: MAX_ORDER
   });
 });
@@ -602,6 +605,7 @@ async function fulfilManual(p) {
   }
 }
 
+require('./me-prices')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id), PLANS, CREDIT_PACKS, PER_IMAGE, PRODUCT_PRICE });
 require('./me-pay')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 app.post('/manual/pass', requireAuth, uploadLimiter, async (req, res) => {
   try {
@@ -874,7 +878,7 @@ app.post('/orders', requireAuth, async (req, res) => {
 
     if (currency === 'CNY') {
       if (!alipayReady()) throw new UserError('Alipay payments are not available yet.');
-      const amount = Math.round(quantity * PER_IMAGE.CNY * 100);
+      const amount = Math.round(quantity * unitPrice(design.product, 'CNY') * 100);
       const { data, error } = await supabase.from('orders')
         .insert([{ user_id: req.user.id, label: prod.label, design, rows, quantity, payment: 'manual', currency: 'CNY', amount_subunits: amount, status: 'pending' }]).select();
       if (error) throw error;
@@ -883,7 +887,7 @@ app.post('/orders', requireAuth, async (req, res) => {
     }
 
     if (!CURRENCIES.includes(currency)) throw new UserError('That currency is not available yet.');
-    const amount = Math.round(quantity * PER_IMAGE[currency] * 100);
+    const amount = Math.round(quantity * unitPrice(design.product, currency) * 100);
 
     const { data, error } = await supabase.from('orders')
       .insert([{ user_id: req.user.id, label: prod.label, design, rows, quantity, payment: 'paystack', currency, amount_subunits: amount, status: 'pending' }]).select();

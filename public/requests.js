@@ -205,7 +205,7 @@ function go(name) {
   $('pageTitle').innerText = TITLES[name];
   $('side').classList.remove('open');
   history.replaceState(null, '', '#' + name);
-  const loaders = { overview: loadOverview, studio: renderStudio, requests: loadRequests, history: loadHistory, plans: onPlans, profile: renderProfile, brand: renderBrand, settings: renderSettings, admin: loadAdmin };
+  const loaders = { overview: loadOverview, studio: renderStudio, requests: loadRequests, history: loadHistory, plans: onPlans, profile: renderProfile, brand: renderBrand, settings: renderSettings, admin: loadAdmin, prices: loadPrices };
   loaders[name]();
   window.scrollTo(0, 0);
 }
@@ -213,6 +213,7 @@ function go(name) {
 /* ---- ordering: remembers which replies each image came from ---- */
 async function submitOrder() {
   const btn = $('orderBtn'), st = $('orderStatus');
+  if (payMode !== 'pass' && await freshPrices()) { st.innerText = PRICE_MSG; return; }
   btn.disabled = true; st.innerText = 'Working...';
   const payload = {
     design: Object.assign({}, design, { fields: entries[0] }),
