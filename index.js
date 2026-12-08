@@ -33,6 +33,7 @@ const MAX_ORDER = 200;
 
 const ADMIN_IDS = (process.env.ADMIN_USER_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
 function alipayReady() {
+  if (typeof global.ME_ALIPAY === 'boolean') return global.ME_ALIPAY;
   return fs.existsSync(path.join(__dirname, 'public', 'assets', 'alipay-qr.png'));
 }
 
@@ -601,6 +602,7 @@ async function fulfilManual(p) {
   }
 }
 
+require('./me-pay')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 app.post('/manual/pass', requireAuth, uploadLimiter, async (req, res) => {
   try {
     if (!alipayReady()) throw new UserError('Alipay payments are not available yet.');

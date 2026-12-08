@@ -36,7 +36,7 @@ module.exports = function (app, d) {
     const s = (r.data && r.data[0]) || {};
     return {
       price: s.price_cny == null ? 125 : s.price_cny, free: s.free_chapters == null ? 1 : s.free_chapters,
-      alipayName: s.alipay_name || '', note: s.note || '', qrPath: s.qr_path || null, qrVersion: Number(s.qr_version || 0)
+      alipayName: s.alipay_name || '', note: s.note || '', qrPath: s.qr_path || null, qrVersion: Number(s.qr_version || 0), qrLink: s.qr_link || ''
     };
   }
   const qrUrl = s => s.qrPath ? '/api/pay/qr?v=' + s.qrVersion : null;
@@ -84,7 +84,7 @@ module.exports = function (app, d) {
     const tc = await core.moduleTestCounts(supabase, course.id);
     const steps = core.buildSteps(mods || [], chs || [], tc);
     const step = steps.find(x => x.type === 'chapter' && x.id === chapterId);
-    const base = { owner, chapter: { id: ch.id, title: ch.title, n: step.n }, price: s.price, free: s.free, qrUrl: qrUrl(s), alipayName: s.alipayName, note: s.note };
+    const base = { owner, chapter: { id: ch.id, title: ch.title, n: step.n }, price: s.price, free: s.free, qrUrl: qrUrl(s), qrLink: s.qrLink, alipayName: s.alipayName, note: s.note };
     if (owner) return Object.assign(base, { state: 'preview' });
     const e = (await ok(supabase.from('enrolments').select('*').eq('user_id', req.user.id).eq('course_id', course.id).limit(1)) || [])[0];
     if (!e) throw bad('Please start the course first.', 403, { needsEnrol: true });
@@ -226,7 +226,7 @@ module.exports = function (app, d) {
       const pend = (await shapeRows(pendRows, { owner: true, links: false })).map(x => Object.assign(x, { who: nameOf(x.userId) }));
       res.json({
         success: true,
-        settings: { priceCny: s.price, freeChapters: s.free, alipayName: s.alipayName, note: s.note, qrUrl: qrUrl(s) },
+        settings: { priceCny: s.price, freeChapters: s.free, alipayName: s.alipayName, note: s.note, qrUrl: qrUrl(s), qrLink: s.qrLink },
         totals: { people: list.length, approvedCount: list.reduce((a, p) => a + p.approved, 0), approvedTotal: list.reduce((a, p) => a + p.approvedTotal, 0), pending: pend.length },
         pending: pend, people: list
       });
@@ -293,7 +293,7 @@ module.exports = function (app, d) {
       const path = 'qr/alipay-' + Date.now() + '.' + img.ext;
       const up = await supabase.storage.from(BUCKET).upload(path, img.buf, { contentType: img.type });
       if (up.error) throw new Error(up.error.message);
-      await saveSettings({ qr_path: path, qr_version: Date.now() }); // the old picture stays in storage: old receipts still show it
+      await saveSettings({ qr_path: path, qr_version: Date.now(), qr_link: '' }); // the old picture stays in storage: old receipts still show it
       res.json({ success: true });
     } catch (e) { fail(res, e); }
   });
@@ -301,7 +301,7 @@ module.exports = function (app, d) {
   app.delete('/api/admin/pay/qr', requireAuth, needAdmin, async (req, res) => {
     try {
       const s = await getSettings();
-      await saveSettings({ qr_path: null, qr_version: Date.now() });
+      await saveSettings({ qr_path: null, qr_version: Date.now(), qr_link: '' });
       res.json({ success: true });
     } catch (e) { fail(res, e); }
   });

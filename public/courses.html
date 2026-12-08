@@ -415,6 +415,9 @@
     payAgain: { en: 'Please pay again if needed and upload a correct screenshot.', zh: '如有需要请重新支付,并上传正确的截图。' },
     payApproved: { en: 'Payment approved. This chapter is open.', zh: '付款已通过,本章已解锁。' }, openChapter: { en: 'Open the chapter', zh: '打开本章' },
     payNotYet: { en: 'First pass the check of the previous chapter. Then you can pay for this chapter.', zh: '请先通过上一章的小测,然后再支付本章。' },
+    openAlipay: { en: 'Open Alipay on this phone', zh: '在此手机打开支付宝' },
+    openAlipayAlt: { en: 'If it does not open, tap here', zh: '如果无法打开,请点这里' },
+    saveQr: { en: 'Save the QR code to my phone', zh: '把二维码保存到手机' },
     payNoQr: { en: 'Payment is not open yet. Please contact support.', zh: '暂未开放支付,请联系客服。' },
     payFree: { en: 'This chapter is free.', zh: '本章免费。' },
     payToUnlock: { en: 'Pay {p} yuan to unlock the next chapter', zh: '支付 {p} 元解锁下一章' },
@@ -1046,6 +1049,19 @@
 
   /* ================= pay per chapter ================= */
   // Makes a phone screenshot small enough to send: longest side limited, then saved as a picture file.
+  function decodeQr(dataUrl) {
+    return new Promise(function (resolve) {
+      var sc = document.createElement('script'); sc.src = '/jsqr.js';
+      function go() {
+        var im = new Image(); im.onload = function () {
+          try { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+            var r = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+            resolve(r && /^https:\/\/([a-z0-9-]+\.)*alipay\.com\//i.test(r.data) ? r.data : null); } catch (e) { resolve(null); }
+        }; im.onerror = function () { resolve(null); }; im.src = dataUrl;
+      }
+      if (window.jsQR) return go(); sc.onload = go; sc.onerror = function () { resolve(null); }; document.head.appendChild(sc);
+    });
+  }
   function shrinkImage(file, max, type, q) {
     return new Promise(function (resolve, reject) {
       var img = new Image(), url = URL.createObjectURL(file);
@@ -1077,7 +1093,9 @@
         if (!o.qrUrl) h += '<div class="note">' + esc(T('payNoQr')) + '</div>';
         else {
           h += '<div class="card"><ol class="paysteps"><li>' + esc(T('payS1')) + '</li><li>' + esc(T('payS2', { p: o.price })) + '</li><li>' + esc(T('payS3')) + '</li><li>' + esc(T('payS4')) + '</li><li>' + esc(T('payS5')) + '</li></ol>' +
-            '<div class="qrbox"><img src="' + o.qrUrl + '" alt="Alipay QR code">' + (o.alipayName ? '<div class="payto">' + esc(T('payTo', { n: o.alipayName })) + '</div>' : '') + '<div class="amt">' + esc(T('payYuan', { p: o.price })) + '</div></div>' +
+            '<div class="qrbox"><img src="' + o.qrUrl + '" alt="Alipay QR code">' + (o.alipayName ? '<div class="payto">' + esc(T('payTo', { n: o.alipayName })) + '</div>' : '') + '<div class="amt">' + esc(T('payYuan', { p: o.price })) + '</div>' +
+            (o.qrLink ? '<a class="main" style="display:inline-block;margin-top:10px;text-decoration:none;background:#1677ff;" href="alipays://platformapi/startapp?appId=20000067&url=' + encodeURIComponent(o.qrLink) + '">' + esc(T('openAlipay')) + '</a><div class="sub2"><a href="' + esc(o.qrLink) + '">' + esc(T('openAlipayAlt')) + '</a></div>' : '') +
+            '<div class="sub2"><a href="' + o.qrUrl + '" download="alipay-qr.png">' + esc(T('saveQr')) + '</a></div></div>' +
             (o.note ? '<p class="sub2">' + esc(o.note) + '</p>' : '') + '</div>';
           if (o.state === 'pending') h += '<div class="okbox">⏳ ' + esc(T('payPending')) + '</div>';
           else if (o.state !== 'preview') {
@@ -1239,7 +1257,13 @@
       var qf = document.getElementById('qrFile');
       qf.onchange = async function () {
         var f = qf.files && qf.files[0]; if (!f) return;
-        try { var d = await shrinkImage(f, 1400, 'image/png'); await api('/api/admin/pay/qr', 'POST', { dataUrl: d }); toast('QR code saved.'); showPayAdmin(); }
+        try {
+          var d = await shrinkImage(f, 1400, 'image/png'); await api('/api/admin/pay/qr', 'POST', { dataUrl: d });
+          var link = await decodeQr(d), msg = 'QR code saved.';
+          if (link) { try { await api('/api/admin/pay/qr-link', 'POST', { link: link }); msg += ' Open-Alipay button is on.'; } catch (e2) { msg += ' (Open-Alipay button could not be set.)'; } }
+          else msg += ' Could not read the link inside the QR, so the Open-Alipay button is off. Customers can still scan it.';
+          toast(msg); showPayAdmin();
+        }
         catch (er) { toast(er.message, true); }
       };
       var qd = document.getElementById('qrDel');

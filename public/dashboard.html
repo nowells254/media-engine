@@ -431,6 +431,7 @@
 
 <script src="/designs.js"></script>
 <script src="/i18n.js"></script>
+<script src="/pay-zh.js"></script>
 <script>
   const API_BASE = window.location.origin;
   const DS = window.Designs;
@@ -691,9 +692,28 @@
   }
 
   /* ---------- Alipay QR payment ---------- */
-  function openPay(m) { payState = m; $('payModal').style.display = 'block'; renderPay(); startPayPoll(); }
+  let payInfo = { qr: '', link: '' }, payShot = null;
+  async function openPay(m) {
+    payState = m; payShot = null;
+    try { const q = await api('/api/mepay/qr-info'); if (q.success) payInfo = q; } catch (e) {}
+    $('payModal').style.display = 'block'; renderPay(); startPayPoll();
+  }
   function closePay() { $('payModal').style.display = 'none'; clearInterval(payTimer); checkManual(); }
   function reopenPay() { if (payState) openPay(payState); }
+  function shrinkImage(file, max, type, q) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL(type, q));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not a picture.')); };
+      img.src = url;
+    });
+  }
+  function alipayOpenLink(link) { return 'alipays://platformapi/startapp?appId=20000067&url=' + encodeURIComponent(link); }
 
   function renderPay() {
     const m = payState;
@@ -701,17 +721,26 @@
     if (m.status === 'approved') {
       h += '<p>Payment confirmed. Thank you!</p><button onclick="closePay()">Close</button>';
     } else if (m.status === 'rejected') {
-      h += '<p>We could not confirm this payment. If you paid, please contact support and quote your code.</p><p class="hint"><span>Code:</span> <b translate="no">' + esc(m.code) + '</b></p><button class="light" onclick="closePay()">Close</button>';
+      h += '<p>We could not confirm this payment. If you paid, please contact support and quote your code.</p>' + (m.reason ? '<p class="hint"><span>Reason:</span> <b>' + esc(m.reason) + '</b></p>' : '') + '<p class="hint"><span>Code:</span> <b translate="no">' + esc(m.code) + '</b></p><button class="light" onclick="closePay()">Close</button>';
     } else {
       h += '<div class="hint">Amount to pay</div><div class="bigamt">' + money('CNY', m.amount) + '</div>';
+      if (m.note) h += '<div class="notice" style="display:block;text-align:left;"><b>Payment requested:</b> ' + esc(m.note) + '</div>';
       if (m.status === 'awaiting') {
-        h += '<img class="qr" src="' + esc(m.qr) + '">' +
-          '<div class="steps"><div>1. Open Alipay and scan this QR code.</div>' +
+        if (!payInfo.qr) h += '<p class="hint">Alipay payments are not available yet.</p>';
+        else {
+          h += '<img class="qr" src="' + esc(payInfo.qr) + '">';
+          if (payInfo.link) h += '<a class="sm" style="display:block;margin:10px auto;padding:12px;background:#1677ff;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;" href="' + esc(alipayOpenLink(payInfo.link)) + '">Open Alipay on this phone</a><div class="hint">If it does not open, <a href="' + esc(payInfo.link) + '">tap here</a>.</div>';
+          h += '<a class="hint" style="display:block;margin:6px 0;" href="' + esc(payInfo.qr) + '" download="alipay-qr.png">Save the QR code to my phone</a>';
+        }
+        h += '<div class="steps"><div>1. Open Alipay and scan this QR code. On a phone: tap "Open Alipay", or save the QR code, then in Alipay tap Scan and choose it from your photos.</div>' +
           '<div>2. Pay exactly ' + money('CNY', m.amount) + '.</div>' +
           '<div>3. In the remark / note box, write this code: <b translate="no">' + esc(m.code) + '</b></div>' +
-          '<div>4. Tap "I have paid" below.</div></div>' +
-          '<input type="text" id="payNote" maxlength="60" placeholder="Your Alipay name or last 4 digits of the order number (optional)">' +
-          '<button onclick="submitPaid()">I have paid</button><p class="hint" id="payStatus"></p>' +
+          '<div>4. Take a screenshot of the payment result. It must show the amount, the date and the transaction number.</div>' +
+          '<div>5. Add the screenshot below, then tap "I have paid".</div></div>' +
+          '<label class="sm" style="display:block;margin:8px 0;padding:12px;border:2px dashed #b9c0e8;border-radius:10px;cursor:pointer;"><input type="file" id="payShot" accept="image/*" style="display:none" onchange="pickShot(this)"><span id="payShotLbl">Add payment screenshot</span></label><img id="payShotPrev" style="display:none;max-width:100%;max-height:220px;border-radius:8px;margin:4px auto;">' +
+          '<input type="text" id="payTxn" maxlength="40" placeholder="Transaction number (from the screenshot)">' +
+          '<input type="text" id="payNote" maxlength="60" placeholder="Your Alipay name (optional)">' +
+          '<button id="payGo" onclick="submitPaid()">I have paid</button><p class="hint" id="payStatus"></p>' +
           '<button class="light" onclick="closePay()">Close</button>';
       } else {
         h += '<p>Thank you. We are checking your payment. This page updates by itself, and it usually takes a few hours.</p>' +
@@ -720,10 +749,17 @@
     }
     $('payBox').innerHTML = h;
   }
+  async function pickShot(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try { payShot = await shrinkImage(f, 2400, 'image/jpeg', 0.85); const pv = $('payShotPrev'); pv.src = payShot; pv.style.display = 'block'; $('payShotLbl').innerText = 'Screenshot added. Tap to change.'; }
+    catch (e) { $('payStatus').innerText = e.message; }
+  }
 
   async function submitPaid() {
-    const r = await api('/manual/' + payState.id + '/submit', 'POST', { payerNote: $('payNote').value });
-    if (r.success) { payState = r.manual; renderPay(); } else $('payStatus').innerText = 'Error: ' + r.error;
+    if (!payShot) { $('payStatus').innerText = 'Please add the screenshot of your payment first.'; return; }
+    $('payGo').disabled = true;
+    const r = await api('/manual/' + payState.id + '/submit', 'POST', { dataUrl: payShot, txnNo: $('payTxn').value, payerNote: $('payNote').value });
+    if (r.success) { payState = r.manual; renderPay(); } else { $('payStatus').innerText = 'Error: ' + r.error; $('payGo').disabled = false; }
   }
 
   function startPayPoll() {
@@ -957,7 +993,11 @@
     iframe.style.transformOrigin = 'top left';
     iframe.srcdoc = DS.build(effectiveDesign(), { origin: window.location.origin });
     box.innerHTML = '';
+    box.style.position = 'relative';
     box.appendChild(iframe);
+    const wm = document.createElement('div');
+    wm.style.cssText = 'position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140"><text x="120" y="75" text-anchor="middle" transform="rotate(-25 120 70)" font-size="22" font-weight="700" font-family="Arial,sans-serif" fill="rgba(67,97,238,0.28)">PREVIEW 预览</text></svg>') + '");';
+    box.appendChild(wm);
     note.innerHTML = '<span>' + p.label + '</span> &middot; <span>' + p.size + '</span>';
     pn.innerHTML = entries.length > 1
       ? '<button class="light sm" onclick="gotoEntry(' + (cur - 1) + ')"' + (cur === 0 ? ' disabled' : '') + '>&lsaquo; Prev</button><span>Item ' + (cur + 1) + ' of ' + entries.length + '</span><button class="light sm" onclick="gotoEntry(' + (cur + 1) + ')"' + (cur === entries.length - 1 ? ' disabled' : '') + '>Next &rsaquo;</button>'
@@ -1282,18 +1322,40 @@
 
   /* ---------- admin ---------- */
   function adminCard(p) {
-    const actions = (p.status === 'submitted' || p.status === 'awaiting')
-      ? '<button class="sm" style="background:#0a9e6e" onclick="adminDecide(' + p.id + ',\'approve\',' + p.amount + ',\'' + p.code + '\')">Approve</button>' +
-        '<button class="sm" style="background:#ef233c" onclick="adminDecide(' + p.id + ',\'reject\',' + p.amount + ',\'' + p.code + '\')">Reject</button>' : '';
+    const open = (p.status === 'submitted' || p.status === 'awaiting');
+    const actions = open
+      ? ((p.proofUrl ? '<button class="sm" style="background:#0a9e6e" onclick="adminDecide(' + p.id + ',\'approve\',' + p.amount + ',\'' + p.code + '\')">Approve</button>' : '<div class="hint" style="margin-top:6px;">Waiting for the customer\'s screenshot.</div>') +
+        '<button class="sm" style="background:#ef233c" onclick="adminDecide(' + p.id + ',\'reject\',' + p.amount + ',\'' + p.code + '\')">Reject</button>')
+      : (p.status === 'approved' ? '<button class="sm" style="background:#6c757d" onclick="adminRevoke(' + p.id + ',\'' + p.code + '\')">Take back approval</button>' : '');
     return '<div class="saved-item" style="display:block;"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
       '<div><b style="font-size:20px;">&yen;' + p.amount + '</b> <b style="font-family:monospace;background:#eef0ff;padding:2px 8px;border-radius:6px;">' + esc(p.code) + '</b></div>' +
       '<div style="text-align:right;"><b>' + esc(p.what) + '</b><div class="hint">' + new Date(p.created_at).toLocaleString() + ' &middot; ' + esc(p.status) + '</div></div></div>' +
       '<div class="hint" style="margin-top:6px;">' + esc(p.user.name) + ' &middot; ' + esc(p.user.email) + ' &middot; ' + esc(p.user.phone) + '</div>' +
-      (p.payer_note ? '<div style="margin-top:4px;">Payer note: <b>' + esc(p.payer_note) + '</b></div>' : '') + actions + '</div>';
+      (p.requested ? '<div class="hint">You asked this person to pay.</div>' : '') +
+      (p.duplicate ? '<div style="margin-top:6px;background:#fdeaea;color:#b3261e;border-radius:8px;padding:6px 8px;font-weight:700;">Warning: this same screenshot was sent for another payment.</div>' : '') +
+      (p.txnNo ? '<div style="margin-top:4px;">Transaction no.: <b translate="no">' + esc(p.txnNo) + '</b></div>' : '') +
+      (p.payer_note ? '<div style="margin-top:4px;">Payer note: <b>' + esc(p.payer_note) + '</b></div>' : '') +
+      (p.reason ? '<div style="margin-top:4px;">Reason: <b>' + esc(p.reason) + '</b></div>' : '') +
+      (p.proofUrl ? '<a href="' + esc(p.proofUrl) + '" target="_blank"><img src="' + esc(p.proofUrl) + '" style="margin-top:8px;max-width:100%;max-height:260px;border-radius:8px;border:1px solid #ddd;"></a><div class="hint">Check: amount, date and the transaction number, and that the money is really in your Alipay.</div>' : '') + actions + '</div>';
+  }
+  async function adminRevoke(id, code) {
+    const reason = prompt('Take back this approval (code ' + code + ')? The pass or credits are removed again. Write the reason. The customer will read it.');
+    if (!reason) return;
+    const r = await api('/api/admin/mepay/' + id + '/revoke', 'POST', { reason });
+    if (!r.success) alert(r.error || 'Failed');
+    loadAdmin();
+  }
+  async function adminRequest(userId, name) {
+    const amount = prompt('Ask ' + name + ' to pay how many yuan?'); if (!amount) return;
+    const note = prompt('What is the payment for? (the customer will read this)'); if (!note) return;
+    const r = await api('/api/admin/mepay/request', 'POST', { userId, amount, note });
+    if (!r.success) { alert(r.error || 'Failed'); return; }
+    alert('Done. ' + name + ' will see a "payment waiting" message when they open Media Engine. You can also send them this link on WeChat:\n\n' + location.origin + '/dashboard.html?pay=1');
+    loadAdmin();
   }
   async function loadAdmin() {
     const body = $('adminBody');
-    const [o, p] = await Promise.all([api('/admin/overview'), api('/admin/payments')]);
+    const [o, p] = await Promise.all([api('/admin/overview'), api('/api/admin/mepay')]);
     if (!o.success) { body.innerHTML = '<p class="hint">' + esc(o.error || 'Not allowed.') + '</p>'; return; }
     const s = o.stats;
     const cards = [
@@ -1304,7 +1366,7 @@
     ];
     const pays = (p.payments || []);
     const sub = pays.filter(x => x.status === 'submitted'), aw = pays.filter(x => x.status === 'awaiting');
-    const done = pays.filter(x => x.status === 'approved' || x.status === 'rejected').slice(0, 15);
+    const done = pays.filter(x => x.status === 'approved' || x.status === 'rejected').slice(0, 25);
     const planOpts = PLANS.map(x => '<option value="' + x.id + '">' + esc(x.label) + '</option>').join('');
     body.innerHTML =
       '<div class="stats">' + cards.map(x => '<div class="stat ' + x.cls + '"><div class="v">' + x.value + '</div><div class="l">' + x.label + '</div></div>').join('') + '</div>' +
@@ -1313,7 +1375,7 @@
       '<h2 style="margin-top:18px;">Recently decided</h2>' + (done.map(adminCard).join('') || '<p class="hint">None yet.</p>') + '</div>' +
       '<div class="card"><h2>Users (' + o.users.length + ')</h2><div class="table-wrap"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Phone</th><th>Country</th><th>Joined</th><th>Pass</th><th>Give a pass</th></tr>' +
       o.users.map(u => '<tr><td>' + esc(u.name) + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.phone) + '</td><td>' + esc(u.country) + '</td><td>' + new Date(u.joined).toLocaleDateString() + '</td><td>' +
-        (u.pass ? esc(u.pass) + (u.passUntil ? ' (until ' + new Date(u.passUntil).toLocaleDateString() + ')' : '') : '-') + '</td><td style="white-space:nowrap;"><select style="display:inline-block;width:auto;margin:0;padding:6px;">' + planOpts + '</select> <button class="sm" onclick="adminGrant(\'' + u.id + '\', this)">Give pass</button></td></tr>').join('') +
+        (u.pass ? esc(u.pass) + (u.passUntil ? ' (until ' + new Date(u.passUntil).toLocaleDateString() + ')' : '') : '-') + '</td><td style="white-space:nowrap;"><select style="display:inline-block;width:auto;margin:0;padding:6px;">' + planOpts + '</select> <button class="sm" onclick="adminGrant(\'' + u.id + '\', this)">Give pass</button> <button class="sm" style="background:#1677ff" onclick="adminRequest(\'' + u.id + '\', \'' + esc(u.name || u.email || '').replace(/['"\\]/g, '') + '\')">Request payment</button></td></tr>').join('') +
       '</table></div></div>';
   }
   async function adminDecide(id, what, amount, code) {
@@ -1347,6 +1409,7 @@
     const h = location.hash.slice(1);
     go(TITLES[h] && (h !== 'admin' || isAdmin) ? h : 'overview');
     const qs = new URLSearchParams(location.search);
+    if (qs.get('pay')) { checkManual().then(() => { if (payState) openPay(payState); }); }
     if (qs.get('paid')) { await handlePaidReturn(qs.get('reference') || qs.get('trxref')); }
     else { const o = await api('/orders/open'); if (o.success && o.order) trackOrder(o.order.id); }
     checkManual();
