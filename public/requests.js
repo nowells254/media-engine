@@ -227,5 +227,6 @@ async function submitOrder() {
   if (r.manual) { st.innerText = ''; openPay(r.manual); return; }
   if (r.authorization_url) { st.innerText = 'Opening the secure payment page...'; window.location.href = r.authorization_url; return; }
   st.innerText = '';
+  if (r.free) freeInfo = { product: null, left: 0 };
   trackOrder(r.orderId);
 }

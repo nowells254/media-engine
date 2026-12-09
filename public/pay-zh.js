@@ -20,3 +20,12 @@
   D['If it does not open,'] = '如果无法打开,'; D['tap here'] = D['tap here'] || '请点这里';
   if (window.ME_REAPPLY) try { window.ME_REAPPLY(); } catch (e) {}
 })();
+(function () {
+  var D = window.ME_DICT; if (!D) return;
+  var add = {
+    'Free images left for this product:': '该产品剩余免费图片:', 'This order is free.': '本次订单免费。',
+    'You have free images left:': '您还有免费图片:', 'They can be used when an order has no more images than this.': '当订单图片数量不超过该数字时,可免费使用。'
+  };
+  for (var k in add) if (!D[k]) D[k] = add[k];
+  if (window.ME_REAPPLY) try { window.ME_REAPPLY(); } catch (e) {}
+})();

@@ -15,6 +15,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
     },
     fx: { mode: 'auto', margin: 0, kesPerUsd: Math.round(PLANS.daily.prices.KES / PLANS.daily.prices.USD * 100) / 100, kesPerCny: Math.round(PLANS.daily.prices.KES / PLANS.daily.prices.CNY * 100) / 100, fetchedAt: null }
   };
+  DEF.free = { products: {}, dailyCap: 50 }; // free images per new person, per product (0 = none); and the most free images given out per day in total
   let state = JSON.parse(JSON.stringify(DEF));
 
   // ---- the money maths (the Prices tab in the browser uses the same formulas) ----
@@ -68,6 +69,9 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
       const fr = Math.floor(Number(k.course.freeChapters)); if (!(fr >= 0 && fr <= 50)) throw new Bad('Free chapters must be between 0 and 50.');
       out.kes.course = { KES: price(k.course.KES, 'Course price per chapter'), freeChapters: fr };
     }
+    const fr = b.free || {}; out.free = { products: {}, dailyCap: 0 };
+    Object.keys(PRODUCT_NAMES).forEach(id => { const n = Math.floor(Number((fr.products || {})[id] || 0)); if (!(n >= 0 && n <= 100)) throw new Bad(PRODUCT_NAMES[id] + ': free images must be between 0 and 100.'); if (n > 0) out.free.products[id] = n; });
+    const cap = Math.floor(Number(fr.dailyCap || 0)); if (!(cap >= 0 && cap <= 100000)) throw new Bad('The daily limit for free images must be between 0 and 100000.'); out.free.dailyCap = cap;
     const mode = f.mode === 'manual' ? 'manual' : 'auto'; out.fx.mode = mode;
     const m = Number(f.margin || 0); if (!(m >= 0 && m <= 30)) throw new Bad('The extra percentage must be between 0 and 30.'); out.fx.margin = m;
     if (mode === 'manual') {
@@ -82,7 +86,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
   async function load() {
     const r = await supabase.from('price_settings').select('*').eq('id', 'main').limit(1);
     if (r.error || !r.data || !r.data[0]) return null;
-    const d = r.data[0].data; return d && d.kes && d.fx ? d : null;
+    const d = r.data[0].data; if (!(d && d.kes && d.fx)) return null; if (!d.free) d.free = { products: {}, dailyCap: 50 }; return d;
   }
   async function save(s, by) {
     const r = await supabase.from('price_settings').upsert({ id: 'main', data: s, updated_at: new Date().toISOString(), updated_by: by || null });
@@ -111,6 +115,53 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
   const iv1 = setInterval(refresh, 30000); const iv2 = setInterval(() => updateRates(false).catch(e => console.error('[me-prices] rates:', e.message)), 6 * 3600 * 1000);
   if (iv1.unref) iv1.unref(); if (iv2.unref) iv2.unref();
 
+  // ---- free images for new people ----
+  // The allowance belongs to the PHONE NUMBER (locked at sign-up), so a second account with the same phone does not get a second allowance.
+  let tail = Promise.resolve();
+  const locked = fn => { const p = tail.then(fn, fn); tail = p.catch(() => {}); return p; };
+  const day = () => 'day:' + new Date().toISOString().slice(0, 10);
+  async function freeKey(user) {
+    try {
+      const r = await supabase.auth.admin.getUserById(user.id);
+      const ph = String((r.data && r.data.user && r.data.user.user_metadata && r.data.user.user_metadata.phone) || '').replace(/\D/g, '');
+      if (ph.length >= 7) return 'p:' + ph.slice(-9); // the same number written +254 700 ... or 0700 ... counts as one
+    } catch (e) {}
+    return 'u:' + user.id;
+  }
+  async function usedOf(key, product) {
+    const r = await supabase.from('free_usage').select('used').eq('key', key).eq('product', product).limit(1);
+    if (r.error) throw new Error('free_usage table missing (run me-prices-tables.sql): ' + r.error.message);
+    return r.data && r.data[0] ? Number(r.data[0].used) : 0;
+  }
+  async function freeLeft(user, product) {
+    const allow = (state.free.products || {})[product] || 0;
+    if (allow <= 0) return { allowance: 0, left: 0 };
+    const key = await freeKey(user);
+    const mine = Math.max(0, allow - await usedOf(key, product));
+    const cap = state.free.dailyCap || 0, today = cap > 0 ? Math.max(0, cap - await usedOf(day(), '*')) : 0;
+    return { allowance: allow, left: Math.min(mine, today), dailyLeftZero: today <= 0 && mine > 0 };
+  }
+  // asks for qty free images; if the whole order fits inside what is left, uses them up and answers ok:true
+  function takeFree(user, product, qty) {
+    return locked(async () => {
+      const allow = (state.free.products || {})[product] || 0;
+      if (allow <= 0 || qty < 1) return { ok: false };
+      const key = await freeKey(user), used = await usedOf(key, product);
+      const cap = state.free.dailyCap || 0, dUsed = await usedOf(day(), '*');
+      if (used + qty > allow || dUsed + qty > cap) return { ok: false, left: Math.max(0, Math.min(allow - used, cap - dUsed)) };
+      const a = await supabase.from('free_usage').upsert({ key, product, used: used + qty }, { onConflict: 'key,product' });
+      if (a.error) throw new Error(a.error.message);
+      const b = await supabase.from('free_usage').upsert({ key: day(), product: '*', used: dUsed + qty }, { onConflict: 'key,product' });
+      if (b.error) throw new Error(b.error.message);
+      return { ok: true, left: allow - used - qty };
+    });
+  }
+  global.MEFree = { take: takeFree, left: freeLeft };
+  app.get('/api/free-left', requireAuth, async (req, res) => {
+    try { const p = String(req.query.product || ''); res.json(Object.assign({ success: true }, PRODUCT_NAMES[p] ? await freeLeft(req.user, p) : { allowance: 0, left: 0 })); }
+    catch (e) { res.json({ success: true, allowance: 0, left: 0 }); }
+  });
+
   async function view() {
     let k = JSON.parse(JSON.stringify(state.kes)), d = derive(state);
     if (!k.course) { // first time: show today's course price in KES
@@ -119,7 +170,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
       k.course = { KES: Math.round(cny * state.fx.kesPerCny / 10) * 10, freeChapters: cs.free_chapters == null ? 1 : Number(cs.free_chapters), notSaved: true };
     }
     return {
-      kes: k, fx: state.fx, derived: d, labels: { plans: Object.fromEntries(Object.entries(PLANS).map(([id, p]) => [id, { label: p.label, days: p.days }])), products: PRODUCT_NAMES }
+      kes: k, fx: state.fx, derived: d, free: state.free || DEF.free, labels: { plans: Object.fromEntries(Object.entries(PLANS).map(([id, p]) => [id, { label: p.label, days: p.days }])), products: PRODUCT_NAMES }
     };
   }
 
@@ -142,7 +193,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
   });
   app.post('/api/admin/prices/reset', requireAuth, adminOnly, async (req, res) => {
     try {
-      const keepCourse = state.kes.course, s = JSON.parse(JSON.stringify(DEF)); s.kes.course = keepCourse;
+      const keepCourse = state.kes.course, keepFree = state.free, s = JSON.parse(JSON.stringify(DEF)); s.kes.course = keepCourse; s.free = keepFree || s.free;
       await save(s, req.user.id); state = s; apply(state); res.json({ success: true, prices: await view() });
     } catch (e) { res.status(500).json({ success: false, error: e.message }); }
   });

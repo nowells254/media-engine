@@ -966,13 +966,23 @@
     return h + navButtons(2, 4);
   }
 
+  let freeInfo = { product: null, left: 0 };
+  async function loadFree() {
+    if (!design || freeInfo.product === design.product) return;
+    const prod = design.product;
+    try { const r = await api('/api/free-left?product=' + encodeURIComponent(prod)); freeInfo = { product: prod, left: r && r.success ? Number(r.left || 0) : 0 }; } catch (e) { freeInfo = { product: prod, left: 0 }; }
+    if (design && step === 4 && design.product === prod) renderStudio();
+  }
   function stepFinish() {
     const p = DS.PRODUCTS[design.product];
     const N = entries.length;
     const c = currentCurrency();
+    const freeLeft = freeInfo.product === design.product ? freeInfo.left : 0;
+    const freeOk = freeLeft >= N && N >= 1;
     const cost = money2(c, N * unitPrice(design.product, c));
     const canPass = hasSub && N <= passRemaining;
     payMode = canPass ? (userMode || 'pass') : 'payg';
+    if (freeOk) payMode = 'payg'; // free images are used first
 
     const textKeys = p.fields.filter(x => x.type !== 'image').map(x => x.key);
     const sample = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + textKeys.join(',') + '\n' +
@@ -985,17 +995,20 @@
       '<input type="file" accept=".csv" onchange="loadCsv(this)">' +
       '<div class="hint" id="csvInfo">' + esc(csvMsg) + '</div>';
 
-    if (!(canPass && payMode === 'pass')) h += '<div class="lbl" translate="no">How do you want to pay? &middot; 请选择付款方式</div><div translate="no">' + payMethodsHtml() + '</div>';
+    if (!freeOk && !(canPass && payMode === 'pass')) h += '<div class="lbl" translate="no">How do you want to pay? &middot; 请选择付款方式</div><div translate="no">' + payMethodsHtml() + '</div>';
     h += '<div class="sumbox"><div><b>' + N + '</b> <span>&times;</span> <span>' + p.label + '</span> <span>&middot;</span> <span>' + p.size + '</span></div>';
-    if (canPass) {
+    if (freeOk) {
+      h += '<div class="notice" style="display:block;text-align:left;margin:8px 0;">&#127873; <span>Free images left for this product:</span> <b>' + freeLeft + '</b></div><div><span>This order is free.</span></div>';
+    } else if (canPass) {
       h += '<label class="radio"><input type="radio" name="pm" ' + (payMode === 'pass' ? 'checked' : '') + ' onchange="setMode(\'pass\')">Use my pass (' + passRemaining + ' left)</label>' +
            '<label class="radio"><input type="radio" name="pm" ' + (payMode === 'payg' ? 'checked' : '') + ' onchange="setMode(\'payg\')">Pay per image: ' + cost + '</label>';
     } else {
       h += '<div>Pay per image: ' + N + ' &times; ' + money(c, unitPrice(design.product, c)) + ' = <b>' + cost + '</b></div>';
+      if (freeLeft > 0) h += '<div class="hint">&#127873; <span>You have free images left:</span> <b>' + freeLeft + '</b>. <span>They can be used when an order has no more images than this.</span></div>';
       h += hasSub ? '<div class="hint">Your pass has ' + passRemaining + ' left, which is not enough for ' + N + '.</div>'
                   : '<div class="hint"><span>Prefer a pass?</span> <a href="#" onclick="goPlans();return false;">See passes</a></div>';
     }
-    h += '</div><button id="orderBtn" onclick="submitOrder()">' + (payMode === 'pass' ? 'Generate ' + N + ' image' + (N > 1 ? 's' : '') : 'Pay ' + cost + ' and generate') + '</button><p class="hint" id="orderStatus"></p>';
+    h += '</div><button id="orderBtn" onclick="submitOrder()">' + (payMode === 'pass' || freeOk ? 'Generate ' + N + ' image' + (N > 1 ? 's' : '') + (freeOk ? ' free' : '') : 'Pay ' + cost + ' and generate') + '</button><p class="hint" id="orderStatus"></p>';
 
     h += '<label class="lbl">Save this design for later</label><input type="text" id="saveName" placeholder="Design name">' +
       '<button class="light" onclick="saveDesign()">Save design</button><p class="hint" id="saveStatus"></p>' + navButtons(3, null);
@@ -1008,6 +1021,7 @@
     if (!design) step = 1;
     $('studioForm').innerHTML = step === 1 ? stepProduct() : step === 2 ? stepStyle() : step === 3 ? stepDetails() : stepFinish();
     renderPreview();
+    if (step === 4) loadFree();
   }
 
   function effectiveDesign() { return Object.assign({}, design, { fields: E() }); }
@@ -1429,6 +1443,9 @@
       '<div class="card"><h2>Passes</h2><p class="hint">Price of each pass, and how many images it includes. A pass covers every product.</p><div class="table-wrap"><table class="tbl"><tr><th></th><th>Price in KES</th><th>Worked out</th><th>Images included</th></tr>' +
         Object.keys(P.labels.plans).map(k => prow(P.labels.plans[k].label + ' (' + P.labels.plans[k].days + ' day' + (P.labels.plans[k].days > 1 ? 's' : '') + ')', 'k_pl_' + k, P.kes.plans[k].KES, 'pack', false, '<td style="min-width:90px;">' + '<input type="number" min="1" id="k_pg_' + k + '" value="' + P.kes.plans[k].generations + '" style="width:100%;margin:0;"></td>')).join('') + '</table></div></div>' +
       '<div class="card"><h2>Extra generations (100 more images)</h2><div class="table-wrap"><table class="tbl">' + th + prow('100 extra images', 'k_cr', P.kes.credits, 'pack') + '</table></div></div>' +
+      '<div class="card"><h2>Free images for new people</h2><p class="hint">How many images each person may make <b>for free</b>, once, for each product. Type 0 for none. The free images belong to the person&rsquo;s phone number, so a second account with the same phone does not get more. A free order must fit inside what is left: for example, with 2 free images left, an order of 2 or fewer is free and an order of 5 is charged.</p><div class="table-wrap"><table class="tbl"><tr><th></th><th>Free images per person</th></tr>' +
+        Object.keys(P.labels.products).map(k => '<tr><td style="min-width:140px;"><b>' + esc(P.labels.products[k]) + '</b></td><td>' + '<input type="number" min="0" max="100" id="fr_' + k + '" value="' + ((P.free.products || {})[k] || 0) + '" style="width:100%;margin:0;">' + '</td></tr>').join('') + '</table></div>' +
+        '<label class="lbl">Most free images given out per day, all people together</label><input type="number" min="0" id="fr_cap" value="' + (P.free.dailyCap == null ? 50 : P.free.dailyCap) + '"><p class="hint">When this number is reached, free images stop for the rest of the day and normal prices apply. It stops anyone from using the free offer to run up your costs.</p></div>' +
       '<div class="card"><h2>Courses</h2><p class="hint">Price of ONE chapter, typed in KES. Course students pay in yuan (Alipay), so the yuan price is worked out and rounded up to a whole yuan.' + (P.kes.course.notSaved ? ' <b>This is today&rsquo;s course price shown in KES. It is not changed until you press Save.</b>' : '') + '</p><div class="table-wrap"><table class="tbl">' + th + prow('Price per chapter', 'k_co', P.kes.course.KES, 'pack') + '</table></div>' +
         '<label class="lbl">Free chapters at the start of each course</label><input type="number" min="0" id="k_cofree" value="' + P.kes.course.freeChapters + '"></div>' +
       '<div class="card"><button id="prSave" onclick="savePrices()">Save all prices</button> <button class="light" onclick="resetPrices()">Go back to the original prices</button><p class="hint" id="prStatus"></p></div>';
@@ -1437,6 +1454,8 @@
   function readPriceForm() {
     const v = id => $(id).value.trim(), manual = $('fxManual').checked;
     const o = { kes: { perImage: v('k_pi'), credits: v('k_cr'), plans: {}, products: {}, course: { KES: v('k_co'), freeChapters: v('k_cofree') } }, fx: { mode: manual ? 'manual' : 'auto', margin: v('fxMargin'), kesPerUsd: v('fxUsd'), kesPerCny: v('fxCny') } };
+    o.free = { products: {}, dailyCap: v('fr_cap') };
+    Object.keys(priceData.labels.products).forEach(k => { o.free.products[k] = v('fr_' + k); });
     Object.keys(priceData.labels.plans).forEach(k => { o.kes.plans[k] = { KES: v('k_pl_' + k), generations: v('k_pg_' + k) }; });
     Object.keys(priceData.labels.products).forEach(k => { o.kes.products[k] = v('k_pr_' + k); });
     return o;

@@ -549,8 +549,8 @@ app.get('/billing', requireAuth, async (req, res) => {
     items.push({
       date: o.created_at,
       item: 'Order: ' + o.quantity + ' x ' + o.label,
-      amount: (o.currency || '') + ' ' + (Number(o.amount_subunits || 0) / 100),
-      method: o.payment === 'manual' ? 'Alipay' : 'Card / M-PESA',
+      amount: o.payment === 'free' ? 'Free' : (o.currency || '') + ' ' + (Number(o.amount_subunits || 0) / 100),
+      method: o.payment === 'free' ? 'Free' : o.payment === 'manual' ? 'Alipay' : 'Card / M-PESA',
       status: o.status === 'done' ? 'Completed' : o.status === 'failed' ? 'Failed' : o.status === 'pending' ? 'Pending' : 'In progress'
     });
   });
@@ -874,6 +874,17 @@ app.post('/orders', requireAuth, async (req, res) => {
       return res.json({ success: true, orderId: data[0].id, status: 'paid' });
     }
 
+        // free images for new people (the owner sets how many in the Prices tab); the whole order must fit inside what is left
+    if (global.MEFree) {
+      const f = await global.MEFree.take(req.user, design.product, quantity);
+      if (f.ok) {
+        const { data, error } = await supabase.from('orders')
+          .insert([{ user_id: req.user.id, label: prod.label, design, rows, quantity, payment: 'free', currency: 'KES', amount_subunits: 0, status: 'paid' }]).select();
+        if (error) throw error;
+        processOrder(data[0].id);
+        return res.json({ success: true, orderId: data[0].id, status: 'paid', free: true });
+      }
+    }
     const currency = req.body.currency || 'KES';
 
     if (currency === 'CNY') {
