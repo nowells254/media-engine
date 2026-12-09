@@ -124,12 +124,101 @@ module.exports = function (app, d) {
     } catch (e) { fail(res, e); }
   });
 
+  /* ---- the final exam: 40 questions out of the bank, 60 minutes, limited tries ---- */
+  const FINAL_N = 40, FINAL_MIN = 60, WAIT_AFTER = 2, WAIT_HOURS = 24, GRACE_MS = 90 * 1000;
+  const deadlineOf = at => new Date(at.created_at).getTime() + FINAL_MIN * 60000;
+  // takes a share from every module so the exam covers the whole course
+  function pickFinal(bank, n) {
+    const by = {}; bank.forEach(q => { (by[q.module_id || 'x'] = by[q.module_id || 'x'] || []).push(q); });
+    const keys = Object.keys(by), total = bank.length, chosen = [];
+    const quota = keys.map(k => ({ k, n: Math.floor(by[k].length * n / total), frac: (by[k].length * n / total) % 1 }));
+    let left = Math.min(n, total) - quota.reduce((a, x) => a + x.n, 0);
+    quota.slice().sort((a, b) => b.frac - a.frac).forEach(x => { if (left > 0) { x.n++; left--; } });
+    quota.forEach(x => { shuffle(by[x.k]).slice(0, x.n).forEach(q => chosen.push(q)); });
+    return shuffle(chosen);
+  }
+  function renderQuestions(chosen, items) {
+    return chosen.map((q, i) => {
+      const body = q.body || {}, perm = items[i].perm;
+      return { kind: q.kind, stem: body.stem || null, options: body.options ? perm.map(k => body.options[k]) : null, audioText: isListen(q) ? body.audio_text : null };
+    });
+  }
+  async function finalState(cx, course) {
+    const used = await ok(supabase.from('course_attempts').select('*').eq('enrolment_id', cx.key).eq('kind', 'final').eq('ref_id', course.id).order('created_at', { ascending: false }).limit(50)) || [];
+    for (const a of used) {
+      if (!a.submitted_at && Date.now() > deadlineOf(a) + GRACE_MS) { // the time ran out and nothing was handed in: the try is used up
+        a.submitted_at = new Date(deadlineOf(a)).toISOString(); a.score = 0; a.total = (a.items || []).length; a.passed = false;
+        await ok(supabase.from('course_attempts').update({ submitted_at: a.submitted_at, score: 0, total: a.total, passed: false }).eq('id', a.id));
+      }
+    }
+    const open = used.find(a => !a.submitted_at) || null;
+    const lastDone = used.filter(a => a.submitted_at).map(a => new Date(a.submitted_at).getTime()).sort((x, y) => y - x)[0] || 0;
+    const allowed = course.final_attempts || 3;
+    const waitUntil = (used.length >= WAIT_AFTER && lastDone && lastDone + WAIT_HOURS * 3600000 > Date.now() && !open) ? new Date(lastDone + WAIT_HOURS * 3600000).toISOString() : null;
+    return { used, open, allowed, waitUntil, passedAny: used.some(a => a.passed) };
+  }
+  async function startFinal(req, res, course) {
+    const cx = await context(req, course);
+    if (!cx.owner && !(cx.st && cx.st.allDone)) throw bad('Pass every chapter and module test first.', 403, { locked: true });
+    if (!cx.owner && cx.passed && cx.passed.has('final:' + course.id)) throw bad('You have already passed the final exam.', 400, { alreadyPassed: true });
+    const fs = await finalState(cx, course);
+    const minutes = FINAL_MIN, need = n => Math.ceil(n * (course.final_pass_pct || 75) / 100);
+    if (fs.open) {
+      const ids = fs.open.items.map(x => x.q);
+      const qs = await ok(supabase.from('questions').select('id,kind,body,answer').in('id', ids).eq('course_id', course.id)) || [];
+      const byId = {}; qs.forEach(q => { byId[q.id] = q; });
+      const chosen = fs.open.items.map(it => byId[it.q]).filter(Boolean);
+      if (chosen.length === fs.open.items.length)
+        return res.json({ success: true, final: true, resumed: true, attemptId: fs.open.id, kind: 'final', need: need(chosen.length), total: chosen.length, questions: renderQuestions(chosen, fs.open.items), minutes, deadlineAt: new Date(deadlineOf(fs.open)).toISOString(), serverNow: new Date().toISOString(), attemptNo: fs.used.length, attemptsAllowed: fs.allowed });
+    }
+    if (!cx.owner) {
+      if (fs.used.length >= fs.allowed) throw bad('You have used all your tries for the final exam. Please contact the teacher.', 403, { noAttempts: true });
+      if (fs.waitUntil) throw bad('Please wait before your next try. You can try again after the time shown.', 403, { waitUntil: fs.waitUntil });
+    }
+    const bank = await ok(supabase.from('questions').select('id,kind,body,answer,module_id').eq('course_id', course.id).eq('scope', 'final').limit(2000)) || [];
+    if (bank.length < 10) throw bad('The final exam is not ready yet.', 400);
+    const chosen = pickFinal(bank, FINAL_N);
+    const items = chosen.map(q => { const n = ((q.body || {}).options || []).length; return { q: q.id, perm: shuffle(Array.from({ length: n }, (_, i) => i)) }; });
+    const rows = await ok(supabase.from('course_attempts').insert({ enrolment_id: cx.key, kind: 'final', ref_id: course.id, items }).select('id,created_at'));
+    res.json({ success: true, final: true, attemptId: rows[0].id, kind: 'final', need: need(chosen.length), total: chosen.length, questions: renderQuestions(chosen, items), minutes, deadlineAt: new Date(new Date(rows[0].created_at).getTime() + FINAL_MIN * 60000).toISOString(), serverNow: new Date().toISOString(), attemptNo: fs.used.length + 1, attemptsAllowed: fs.allowed });
+  }
+
+  // what the learner sees on the course page about the exam
+  app.get('/api/courses/:slug/exam', requireAuth, async (req, res) => {
+    try {
+      const course = await findCourse(req.params.slug, isAdmin(req.user));
+      if (!course) throw bad('Course not found.', 404);
+      const cx = await context(req, course);
+      const bankN = (await ok(supabase.from('questions').select('id').eq('course_id', course.id).eq('scope', 'final').limit(2000)) || []).length;
+      const fs = await finalState(cx, course);
+      const best = fs.used.filter(a => a.submitted_at).reduce((m, a) => Math.max(m, a.score || 0), 0);
+      const passed = !!(cx.passed && cx.passed.has('final:' + course.id));
+      res.json({ success: true, ready: bankN >= 10, eligible: cx.owner || !!(cx.st && cx.st.allDone), passed, best, questions: Math.min(FINAL_N, bankN), minutes: FINAL_MIN, passPct: course.final_pass_pct || 75,
+        attemptsUsed: fs.used.length, attemptsAllowed: fs.allowed, waitUntil: cx.owner ? null : fs.waitUntil, open: !!fs.open, owner: cx.owner });
+    } catch (e) { fail(res, e); }
+  });
+
+  // owner: give a learner fresh tries (removes their unpassed final tries)
+  app.post('/api/admin/courses/:slug/exam/reset', requireAuth, async (req, res) => {
+    try {
+      if (!isAdmin(req.user)) throw bad('Not allowed.', 403);
+      const course = await findCourse(req.params.slug, true);
+      if (!course) throw bad('Course not found.', 404);
+      const uid = String((req.body || {}).userId || '');
+      const en = await ok(supabase.from('enrolments').select('id').eq('user_id', uid).eq('course_id', course.id).limit(1));
+      if (!en || !en[0]) throw bad('This person is not enrolled in this course.', 404);
+      await ok(supabase.from('course_attempts').delete().eq('enrolment_id', String(en[0].id)).eq('kind', 'final').eq('ref_id', course.id).or('passed.is.null,passed.eq.false'));
+      res.json({ success: true });
+    } catch (e) { fail(res, e); }
+  });
+
   /* ---- start a test ---- */
   app.post('/api/courses/:slug/quiz/start', requireAuth, async (req, res) => {
     try {
       const course = await findCourse(req.params.slug, isAdmin(req.user));
       if (!course) throw bad('Course not found.', 404);
       const b = req.body || {};
+      if (b.kind === 'final') return await startFinal(req, res, course);
       const kind = b.kind === 'module' ? 'module' : 'chapter';
       if (!UUID.test(String(b.id || ''))) throw bad('Test not found.', 404);
       const cx = await context(req, course);
@@ -203,7 +292,9 @@ module.exports = function (app, d) {
       const at = rows && rows[0];
       if (!at) throw bad('Test not found.', 404);
       if (at.submitted_at) throw bad('This test was already handed in. Please start a new one.', 400);
-      if (Date.now() - new Date(at.created_at).getTime() > 6 * 3600 * 1000) throw bad('This test took too long. Please start a new one.', 400);
+      const isFinal = at.kind === 'final';
+      const lateFinal = isFinal && Date.now() > deadlineOf(at) + GRACE_MS;
+      if (!isFinal && Date.now() - new Date(at.created_at).getTime() > 6 * 3600 * 1000) throw bad('This test took too long. Please start a new one.', 400);
       const answers = Array.isArray((req.body || {}).answers) ? req.body.answers : [];
       const ids = at.items.map(x => x.q);
       const qs = await ok(supabase.from('questions').select('id,kind,body,answer').in('id', ids).eq('course_id', course.id));
@@ -229,7 +320,9 @@ module.exports = function (app, d) {
       });
       const total = at.items.length;
       let need;
-      if (at.kind === 'chapter') {
+      if (isFinal) {
+        need = Math.ceil(total * (course.final_pass_pct || 75) / 100);
+      } else if (at.kind === 'chapter') {
         const chs = await ok(supabase.from('chapters').select('content').eq('id', at.ref_id).limit(1));
         const chk = ((chs && chs[0] && chs[0].content) || {}).check || {};
         need = Math.min(chk.pass || Math.ceil(total * 0.8), total);
@@ -237,10 +330,13 @@ module.exports = function (app, d) {
         const m = (cx.mods || []).find(x => x.id === at.ref_id);
         need = Math.ceil(total * ((m && m.test_pass_pct) || 70) / 100);
       }
-      const passed = score >= need;
+      if (lateFinal) score = 0; // handed in after the time was over
+      const passed = !lateFinal && score >= need;
       await ok(supabase.from('course_attempts').update({ submitted_at: new Date().toISOString(), score, total, passed }).eq('id', at.id));
       if (!cx.owner) { if (passed) await markPassed(cx.key, at.kind, at.ref_id, score); else await markTried(cx.key, at.kind, at.ref_id, score); }
-      res.json({ success: true, score, total, need, passed, results, recorded: !cx.owner });
+      // after a failed final exam the right answers stay hidden (the next try draws other questions from the same bank)
+      const shown = isFinal && !passed ? results.map(r => ({ correct: lateFinal ? false : r.correct })) : results;
+      res.json({ success: true, score, total, need, passed, results: shown, recorded: !cx.owner, final: isFinal, late: lateFinal });
     } catch (e) { fail(res, e); }
   });
 };

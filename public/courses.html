@@ -172,6 +172,9 @@
     @media (max-width:640px) { .pair { grid-template-columns:1fr; gap:0; } }
     @media (max-width:640px) { .ptip { display:none; } .player { padding:8px; } }
     .qhead { font-weight:700; margin-bottom:10px; }
+    .qtimer { position:sticky; top:0; z-index:5; display:flex; justify-content:space-between; background:#eef0ff; border:1px solid #c9ceff; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-weight:700; }
+    .qtimer.low { background:#fdeaea; border-color:#f3b4b4; color:#b3261e; }
+    .certbox { text-align:center; } .certbox .serial { font-family:monospace; font-size:20px; font-weight:800; letter-spacing:1px; margin:8px 0; }
     .qq { display:flex; gap:12px; border:1px solid var(--border); border-radius:12px; padding:14px; margin:12px 0; background:#fcfcff; }
     .qq.good { border-color:#9be7c8; background:#f3fff9; }
     .qq.badq { border-color:#f5b5c0; background:#fff7f8; }
@@ -387,7 +390,7 @@
     goNext: { en: 'Continue', zh: '继续' }, tryAgain: { en: 'Try again with new questions', zh: '换一组题再试' }, review: { en: 'Read the lesson again', zh: '重读课文' },
     daysLimit: { en: '{d} days to finish', zh: '学习期限 {d} 天' }, progressOf: { en: '{a} of {b} steps done ({p}%)', zh: '已完成 {a} / {b} 步({p}%)' },
     'continue': { en: 'Continue learning', zh: '继续学习' }, startLearning: { en: 'Start learning', zh: '开始学习' },
-    allDone: { en: 'You have finished every chapter and module test. The final exam opens in the next update.', zh: '您已完成所有章节和模块测验。期末考试将在下一次更新中开放。' },
+    allDone: { en: 'You have finished every chapter and module test. You can now take the final exam.', zh: '您已完成所有章节和模块测验,现在可以参加期末考试了。' },
     stDone: { en: 'Done', zh: '已完成' }, stNow: { en: 'In progress', zh: '进行中' }, stLocked: { en: 'Locked', zh: '未解锁' },
     testSub: { en: '{n} questions · pass mark {p}%', zh: '{n} 题 · 及格线 {p}%' }, soonTag: { en: 'coming soon', zh: '即将开放' },
     finalLocked: { en: 'Opens after you pass every chapter check and module test.', zh: '通过所有章节小测和模块测验后开放。' },
@@ -400,6 +403,23 @@
     lockedStep: { en: 'Locked. Pass the earlier steps first.', zh: '已锁定,请先通过前面的内容。' },
     testHelp: { en: '{n} questions, mixed from the whole module, with listening and typing. Pass mark {p}%. You can try as many times as you like; every try has new questions.', zh: '共 {n} 题,包含听力和打字题。及格线 {p}%。可以无限次重试,每次题目都不同。' },
     startTest: { en: 'Start the module test', zh: '开始模块测验' },
+    examRules: { en: '{n} questions · {m} minutes · pass mark {p}% · {a} tries. After 2 failed tries you must wait 24 hours before the next one. The timer starts when you press Start and cannot be paused.', zh: '共 {n} 题 · {m} 分钟 · 及格线 {p}% · 最多 {a} 次机会。失败 2 次后,需等待 24 小时才能再考。点击“开始”后计时开始,无法暂停。' },
+    examTries: { en: 'Tries used: {u} of {a}', zh: '已用次数:{u} / {a}' }, examStart: { en: 'Start the exam', zh: '开始考试' }, examContinue: { en: 'Continue my exam', zh: '继续考试' },
+    examLocked: { en: 'The final exam opens after you pass every chapter check and module test.', zh: '通过所有章节小测和模块测验后,期末考试才会开放。' },
+    examNotReady: { en: 'The final exam is not ready yet.', zh: '期末考试暂未开放。' }, examWait: { en: 'Please wait until {t} before your next try.', zh: '请等到 {t} 后再进行下一次考试。' },
+    examNoTries: { en: 'You have used all your tries. Please contact the teacher on WeChat.', zh: '您的考试次数已用完。请通过微信联系老师。' },
+    examPassed: { en: '🎉 You passed the final exam! Best score: {s}', zh: '🎉 恭喜,您已通过期末考试!最高分:{s}' },
+    examTime: { en: 'Time left', zh: '剩余时间' }, examTimeUp: { en: 'Time is up. Handing in your answers...', zh: '时间到,正在交卷……' },
+    examBack: { en: 'Back to the course', zh: '返回课程' }, examNext: { en: 'Continue', zh: '继续' },
+    examLate: { en: 'You handed in after the time was over, so this try counts as failed.', zh: '您超时交卷,本次按未通过计算。' },
+    examFailNote: { en: 'The right answers are not shown after a failed try. Study the chapters again and try next time.', zh: '未通过时不显示正确答案。请复习相关章节后再试。' },
+    certTitle: { en: 'Your certificate', zh: '您的证书' }, certGet: { en: 'Get my certificate', zh: '领取证书' }, certView: { en: 'View and print my certificate', zh: '查看并打印证书' },
+    certSerial: { en: 'Certificate number', zh: '证书编号' }, certFee: { en: 'The certificate fee is {p} yuan.', zh: '证书费用为 {p} 元。' }, certPay: { en: 'Pay the certificate fee', zh: '支付证书费用' },
+    certRevoked: { en: 'This certificate was cancelled. Please contact support.', zh: '该证书已被取消,请联系客服。' }, certPayTitle: { en: 'Pay for your certificate', zh: '支付证书费用' },
+    certWhy: { en: 'After you pay and the teacher approves, you can get your certificate.', zh: '付款并经老师确认后,您即可领取证书。' },
+    certNotYet: { en: 'First pass the final exam. Then you can pay for the certificate.', zh: '请先通过期末考试,然后再支付证书费用。' },
+    certPaid: { en: 'The certificate fee is approved. You can now get your certificate.', zh: '证书费用已确认,现在可以领取证书。' },
+    openExam: { en: 'Open the final exam', zh: '进入期末考试' },
     payTitle: { en: 'Unlock {t}', zh: '解锁 {t}' }, payYuan: { en: '{p} yuan', zh: '{p} 元' }, freeTag: { en: 'Free', zh: '免费' },
     payWhy: { en: 'The first {f} chapter(s) are free. Every chapter after that costs {p} yuan. You pay once for a chapter, and it stays open for you.', zh: '前 {f} 章免费。之后每一章 {p} 元。每章只需付费一次,付费后将一直为您保持开启。' },
     payS1: { en: 'Open Alipay and scan this QR code.', zh: '打开支付宝,扫描下面的二维码。' },
@@ -755,7 +775,8 @@
   }
   function renderQuiz(box, slug, kind, id, q, opts) {
     quizAudio = [];
-    var h = '<div class="qhead">' + esc(T('checkHelpShort', { total: q.total, need: q.need })) + (state.admin && mode !== 'learner' ? '<div class="ohelp">' + esc(T('practiceOnly')) + '</div>' : '') + '</div>';
+    if (window.__quizTimer) { clearInterval(window.__quizTimer); window.__quizTimer = null; }
+    var h = (q.final ? '<div class="qtimer"><span>⏱ ' + esc(T('examTime')) + ': <b id="qClock">--:--</b></span><span>' + esc(T('examTries', { u: q.attemptNo, a: q.attemptsAllowed })) + '</span></div>' : '') + '<div class="qhead">' + esc(T('checkHelpShort', { total: q.total, need: q.need })) + (state.admin && mode !== 'learner' ? '<div class="ohelp">' + esc(T('practiceOnly')) + '</div>' : '') + '</div>';
     q.questions.forEach(function (it, i) {
       h += '<div class="qq" data-i="' + i + '"><div class="qn">' + (i + 1) + '</div><div class="qbody">';
       if (it.stem) h += '<div class="qs">' + bil(it.stem) + '</div>';
@@ -769,19 +790,31 @@
     });
     h += '<div class="qerr" id="qErr"></div><p><button class="main" id="qSubmit">' + esc(T('submit')) + '</button></p>';
     box.innerHTML = h;
-    box.querySelector('#qSubmit').onclick = async function () {
-      var btn = this, answers = [];
+    var submitNow = null;
+    box.querySelector('#qSubmit').onclick = async function () { return submitNow(false); };
+    submitNow = async function (force) {
+      var btn = box.querySelector('#qSubmit'), answers = []; if (!btn) return;
       box.querySelectorAll('.qq').forEach(function (el, i) {
         var r = el.querySelector('input[type=radio]:checked'), t = el.querySelector('.ty');
         answers[i] = t ? t.value : (r ? Number(r.value) : -1);
       });
-      if (answers.some(function (a) { return a === -1 || a === ''; }) && !confirm(T('unanswered'))) return;
+      if (!force && answers.some(function (a) { return a === -1 || a === ''; }) && !confirm(T('unanswered'))) return;
       btn.disabled = true;
       try {
         var res = await api('/api/courses/' + enc(slug) + '/quiz/' + q.attemptId + '/submit', 'POST', { answers: answers });
+        if (window.__quizTimer) { clearInterval(window.__quizTimer); window.__quizTimer = null; }
         showResults(box, slug, kind, id, q, res, opts);
       } catch (e) { btn.disabled = false; if (e.message !== 'login') box.querySelector('#qErr').textContent = e.message; }
     };
+    if (q.final) {
+      var t0 = performance.now(), total = Math.max(0, new Date(q.deadlineAt) - new Date(q.serverNow)), fired = false;
+      var tick = function () {
+        var left = Math.max(0, total - (performance.now() - t0)), sec = Math.ceil(left / 1000), el = box.querySelector('#qClock');
+        if (el) { el.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); el.parentNode.parentNode.classList.toggle('low', sec <= 300); }
+        if (left <= 0 && !fired) { fired = true; clearInterval(window.__quizTimer); var er = box.querySelector('#qErr'); if (er) er.textContent = T('examTimeUp'); submitNow(true); }
+      };
+      window.__quizTimer = setInterval(tick, 500); tick();
+    }
   }
   function showResults(box, slug, kind, id, q, res, opts) {
     box.querySelectorAll('.qq').forEach(function (el, i) {
@@ -793,12 +826,15 @@
       el.querySelector('.qres').innerHTML = h;
     });
     var sub = box.querySelector('#qSubmit'); if (sub) sub.parentNode.remove();
-    var tail = '<div class="qsum ' + (res.passed ? 'okbox' : 'badbox') + '"><b>' + esc(T('score', { s: res.score, t: res.total })) + '</b> · ' + esc(T(res.passed ? 'passedMsg' : 'failedMsg')) + '<p>';
+    var tail = '<div class="qsum ' + (res.passed ? 'okbox' : 'badbox') + '"><b>' + esc(T('score', { s: res.score, t: res.total })) + '</b> · ' + esc(T(res.passed ? 'passedMsg' : 'failedMsg')) + (res.late ? '<br>' + esc(T('examLate')) : '') + (res.final && !res.passed ? '<br>' + esc(T('examFailNote')) : '') + '<p>';
+    if (res.final) tail += '<button class="main" id="qNext">' + esc(T(res.passed ? 'examNext' : 'examBack')) + '</button></p></div>';
+    else {
     if (res.passed) tail += '<button class="main" id="qNext">' + esc(T('goNext')) + '</button> ';
     tail += '<button class="' + (res.passed ? 'light' : 'main') + '" id="qAgain">' + esc(T('tryAgain')) + '</button> ' + (opts.review ? '<button class="light" id="qReview">' + esc(T('review')) + '</button>' : '') + '</p></div>';
+    }
     box.insertAdjacentHTML('beforeend', tail);
     box.querySelector('.qsum').scrollIntoView({ block: 'center', behavior: 'smooth' });
-    box.querySelector('#qAgain').onclick = function () { startQuiz(box, slug, kind, id, opts); };
+    var ag = box.querySelector('#qAgain'); if (ag) ag.onclick = function () { startQuiz(box, slug, kind, id, opts); };
     var nx = box.querySelector('#qNext'); if (nx) nx.onclick = function () { if (opts.onContinue) opts.onContinue(); };
     var rv = box.querySelector('#qReview'); if (rv) rv.onclick = function () { opts.review(); };
     if (res.passed && opts.onPassed) opts.onPassed();
@@ -871,7 +907,7 @@
       if (learner && started && p) {
         html += '<div class="pbar"><div style="width:' + pct + '%"></div></div><div class="pmeta">' + esc(T('progressOf', { a: p.done, b: p.total, p: pct })) + '</div>';
         if (p.next) html += '<a class="main" href="' + (p.next.type === 'chapter' ? '#/c/' + enc(slug) + '/ch/' + p.next.id : '#/c/' + enc(slug) + '/test/' + p.next.id) + '">' + esc(T(p.done ? 'continue' : 'startLearning')) + ' →</a>';
-        else if (p.allDone) html += '<div class="okbox">' + esc(T('allDone')) + '</div>';
+        else if (p.allDone) html += '<div class="okbox">' + esc(T('allDone')) + '</div><p><a class="main" href="#/c/' + enc(slug) + '/exam">' + esc(T('openExam')) + ' →</a></p>';
       }
       html += '</div>';
       if (learner) {
@@ -907,7 +943,7 @@
       var fl = learner ? (p && p.allDone ? 'current' : 'locked') : 'open';
       html += '<div class="mod final ' + fl + '"><div class="mh"><span class="mn">' + (fl === 'locked' ? '🔒' : '🏆') + '</span><span class="t">' + esc(T('final')) + '<span class="sub">' + esc(T('finalInfo', { p: c.finalPassPct, a: c.finalAttempts, d: c.deadlineDays })) + '</span></span>' +
         (learner ? '<span class="chip ' + fl + '">' + esc(T(fl === 'locked' ? 'stLocked' : 'stNow')) + '</span>' : '') + '</div>';
-      html += '<div class="soon">' + esc(learner ? (fl === 'locked' ? T('finalLocked') : T('finalSoon')) : T('finalSoon'));
+      html += '<div class="soon">' + (fl === 'locked' ? esc(T('finalLocked')) : '<a class="main" href="#/c/' + enc(slug) + '/exam">' + esc(T('openExam')) + ' →</a>');
       if (!learner) html += '<p>' + ((r.counts || {}).final || 0) + ' ' + esc(lang() === 'zh' ? '题' : 'questions') + ' <button class="light" data-final="1" onclick="__loadQ(this)">' + esc(T('previewQ')) + '</button><div class="qbox"></div></p>';
       html += '</div></div></div>';
       app.innerHTML = html;
@@ -1020,6 +1056,54 @@
     }
   }
 
+  async function showExam(slug) {
+    app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
+    try {
+      var r = await api('/api/courses/' + enc(slug));
+      state.admin = !!r.admin; state.owner = r.isOwner;
+      var x = await api('/api/courses/' + enc(slug) + '/exam');
+      var cert = x.owner ? null : await api('/api/courses/' + enc(slug) + '/certificate');
+      document.getElementById('hTitle').textContent = L(r.course.title);
+      var back = '#/c/' + enc(slug);
+      var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="' + back + '">' + esc(L(r.course.title)) + '</a></div>' + modeBar(slug);
+      h += '<div class="card"><h2>🏆 ' + esc(T('final')) + '</h2>';
+      if (!x.ready) h += '<div class="note">' + esc(T('examNotReady')) + '</div>';
+      else {
+        h += '<p>' + esc(T('examRules', { n: x.questions, m: x.minutes, p: x.passPct, a: x.attemptsAllowed })) + '</p>';
+        if (!x.owner) h += '<p class="sub2">' + esc(T('examTries', { u: x.attemptsUsed, a: x.attemptsAllowed })) + '</p>';
+        if (x.owner) h += '<div class="note">' + esc(T('practiceOnly')) + '</div>';
+        if (x.passed) h += '<div class="okbox">' + esc(T('examPassed', { s: x.best + '/' + x.questions })) + '</div>';
+        else if (!x.eligible) h += '<div class="note">' + esc(T('examLocked')) + '</div>';
+        else if (x.waitUntil) h += '<div class="note">' + esc(T('examWait', { t: new Date(x.waitUntil).toLocaleString(lang() === 'zh' ? 'zh-CN' : 'en-GB') })) + '</div>';
+        else if (!x.open && x.attemptsUsed >= x.attemptsAllowed && !x.owner) h += '<div class="badbox">' + esc(T('examNoTries')) + '</div>';
+        else h += '<p><button class="main" id="startExam">' + esc(T(x.open ? 'examContinue' : 'examStart')) + '</button></p>';
+      }
+      h += '<div id="quizBox"></div></div>';
+      if (cert && cert.passed) {
+        h += '<div class="card certbox"><h2>🎓 ' + esc(T('certTitle')) + '</h2>';
+        if (cert.certificate && cert.certificate.revoked) h += '<div class="badbox">' + esc(T('certRevoked')) + '</div>';
+        else if (cert.certificate) h += '<div>' + esc(T('certSerial')) + '</div><div class="serial" translate="no">' + esc(cert.certificate.serial) + '</div><p><a class="main" target="_blank" href="/certificate.html?c=' + encodeURIComponent(cert.certificate.serial) + '">' + esc(T('certView')) + '</a></p>';
+        else if (cert.feeCny > 0 && !cert.paid) h += '<p>' + esc(T('certFee', { p: cert.feeCny })) + '</p><p><a class="main" href="#/c/' + enc(slug) + '/pay/' + cert.payId + '">' + esc(T('certPay')) + '</a></p>';
+        else h += (cert.feeCny > 0 ? '<div class="okbox">' + esc(T('certPaid')) + '</div>' : '') + '<p><button class="main" id="getCert">' + esc(T('certGet')) + '</button></p><div class="qerr" id="certErr"></div>';
+        h += '</div>';
+      }
+      h += '<div class="nav2"><div><button class="light" data-go="' + back + '">← ' + esc(T('examBack')) + '</button></div><div></div></div>';
+      app.innerHTML = h;
+      var st = document.getElementById('startExam');
+      if (st) st.onclick = function () {
+        st.disabled = true; document.querySelector('.card .note, .card .okbox') && 0;
+        startQuiz(document.getElementById('quizBox'), slug, 'final', null, { onContinue: function () { showExam(slug); } });
+        st.parentNode.style.display = 'none';
+      };
+      var gc = document.getElementById('getCert');
+      if (gc) gc.onclick = async function () {
+        gc.disabled = true;
+        try { await api('/api/courses/' + enc(slug) + '/certificate', 'POST', {}); showExam(slug); }
+        catch (er) { gc.disabled = false; document.getElementById('certErr').textContent = er.message; }
+      };
+      window.scrollTo(0, 0);
+    } catch (e) { if (e.message !== 'login') app.innerHTML = '<div class="msg">' + esc(e.message || T('err')) + '</div>'; }
+  }
   async function showTest(slug, mid) {
     app.innerHTML = '<div class="msg">' + esc(T('loading')) + '</div>';
     try {
@@ -1084,11 +1168,12 @@
       var title = L(o.chapter.title);
       document.getElementById('hTitle').textContent = title;
       var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/c/' + enc(slug) + '">' + esc(T('courseWord')) + '</a></div>' + modeBar(slug);
-      h += '<div class="card paycard"><h2>💳 ' + esc(T('payTitle', { t: title })) + '</h2><div class="price">' + esc(T('payYuan', { p: o.price })) + '</div><p class="sub2">' + esc(T('payWhy', { f: o.free, p: o.price })) + '</p></div>';
+      h += '<div class="card paycard"><h2>💳 ' + esc(o.cert ? T('certPayTitle') : T('payTitle', { t: title })) + '</h2><div class="price">' + esc(T('payYuan', { p: o.price })) + '</div><p class="sub2">' + esc(o.cert ? T('certWhy') : T('payWhy', { f: o.free, p: o.price })) + '</p></div>';
       if (o.state === 'preview') h += '<div class="note">' + esc(T('payOwnerNote')) + '</div>';
-      if (o.state === 'free') h += '<div class="okbox">' + esc(T('payFree')) + '</div><p><a class="main" href="#/c/' + enc(slug) + '/ch/' + id + '">' + esc(T('openChapter')) + ' →</a></p>';
-      else if (o.state === 'paid') h += '<div class="okbox">✅ ' + esc(T('payApproved')) + '</div><p><a class="main" href="#/c/' + enc(slug) + '/ch/' + id + '">' + esc(T('openChapter')) + ' →</a></p>';
-      else if (o.state === 'notyet') h += '<div class="note">' + esc(T('payNotYet')) + '</div><p><a class="light" href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></p>';
+      var goTo = o.cert ? '#/c/' + enc(slug) + '/exam' : '#/c/' + enc(slug) + '/ch/' + id;
+      if (o.state === 'free') h += '<div class="okbox">' + esc(T('payFree')) + '</div><p><a class="main" href="' + goTo + '">' + esc(T(o.cert ? 'openExam' : 'openChapter')) + ' →</a></p>';
+      else if (o.state === 'paid') h += '<div class="okbox">✅ ' + esc(T('payApproved')) + '</div><p><a class="main" href="' + goTo + '">' + esc(T(o.cert ? 'openExam' : 'openChapter')) + ' →</a></p>';
+      else if (o.state === 'notyet') h += '<div class="note">' + esc(T(o.cert ? 'certNotYet' : 'payNotYet')) + '</div><p><a class="light" href="#/c/' + enc(slug) + '">' + esc(T('backCourse')) + '</a></p>';
       else {
         if (!o.qrUrl) h += '<div class="note">' + esc(T('payNoQr')) + '</div>';
         else {
@@ -1288,7 +1373,7 @@
       var p = r.person, t = r.totals;
       var h = '<div class="crumbs"><a href="#/">' + esc(T('all')) + '</a> › <a href="#/payments">Payments</a> › ' + esc(p.name || p.email) + '</div>';
       h += '<div class="card"><div class="phd"><span class="av big">' + initials(p.name || p.email) + '</span><div><h2 style="margin:0">' + esc(p.name || '(no name)') + '</h2><div class="sub2">' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</div></div></div>' +
-        '<div style="margin-top:10px"><button class="ebtn" id="resetPw">🔑 Reset password</button> <button class="ebtn" id="fixDet">✎ Correct details</button></div><div id="resetOut"></div>' + '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
+        '<div style="margin-top:10px"><button class="ebtn" id="resetPw">🔑 Reset password</button> <button class="ebtn" id="fixDet">✎ Correct details</button> <button class="ebtn" id="exTries">🏆 Give new exam tries</button></div><div id="resetOut"></div>' + '<div class="tiles">' + tile(t.approved, 'Approved') + tile(t.approvedTotal + ' CNY', 'Total approved') + tile(t.pending, 'Waiting') + tile(t.revoked, 'Revoked') + '</div></div>';
       if (!r.payments.length) h += '<div class="note">No payments from this person.</div>';
       else {
         h += '<div class="checkl">Before pressing Approve, check: <b>1)</b> the amount, <b>2)</b> a transaction number is visible, <b>3)</b> the date and time are recent, <b>4)</b> the money really arrived in your Alipay.</div>';
@@ -1304,6 +1389,15 @@
         var co = prompt('Country (English name, for example China):', ''); if (co === null) return;
         var db = prompt('Date of birth (2000-01-31), or leave empty:', ''); if (db === null) return;
         try { await api('/api/admin/users/' + userId + '/details', 'POST', { fullName: nm, phone: ph, country: co, dob: db }); toast('Details saved.'); showPayPerson(userId); } catch (er) { toast(er.message, true); }
+      };
+      document.getElementById('exTries').onclick = async function () {
+        try {
+          var cl = await api('/api/courses'), slugX = cl.courses.length === 1 ? cl.courses[0].slug : prompt('Which course? Type its short name:\n' + cl.courses.map(function (c) { return c.slug; }).join('\n'));
+          if (!slugX) return;
+          if (!confirm('Give this person fresh tries for the final exam? Their failed tries are cleared.')) return;
+          await adm('/courses/' + encodeURIComponent(slugX) + '/exam/reset', 'POST', { userId: id });
+          toast('Done. They can take the exam again.');
+        } catch (er) { toast(er.message || 'Failed', true); }
       };
       document.getElementById('resetPw').onclick = async function () {
         if (!confirm('Make a NEW password for ' + (p.name || p.email) + '? Their old password stops working. You will see the new password once. Send it to them on WeChat.')) return;
@@ -1571,7 +1665,7 @@
 
   /* ---------- routing ---------- */
   function route() {
-    Voice.stop(); if (window.MeTeacher) MeTeacher.stop();
+    Voice.stop(); if (window.MeTeacher) MeTeacher.stop(); if (window.__quizTimer) { clearInterval(window.__quizTimer); window.__quizTimer = null; }
     var h = location.hash || '#/';
     var m;
     if ((m = h.match(/^#\/c\/([^\/]+)\/ch\/([0-9a-fA-F-]{36})$/))) return showChapter(decodeURIComponent(m[1]), m[2]);
@@ -1579,6 +1673,7 @@
     if (h === '#/receipts') return showReceipts();
     if ((m = h.match(/^#\/payments\/u\/([0-9a-zA-Z-]{8,60})$/))) return showPayPerson(m[1]);
     if ((m = h.match(/^#\/c\/([^\/]+)\/pay\/([0-9a-fA-F-]{36})$/))) return showPay(decodeURIComponent(m[1]), m[2]);
+    if ((m = h.match(/^#\/c\/([^\/]+)\/exam$/))) return showExam(decodeURIComponent(m[1]));
     if ((m = h.match(/^#\/c\/([^\/]+)\/test\/([0-9a-fA-F-]{36})$/))) return showTest(decodeURIComponent(m[1]), m[2]);
     if ((m = h.match(/^#\/c\/([^\/]+)$/))) return showCourse(decodeURIComponent(m[1]));
     return showList();

@@ -36,7 +36,7 @@ module.exports = function (app, d) {
     const s = (r.data && r.data[0]) || {};
     return {
       price: s.price_cny == null ? 125 : s.price_cny, free: s.free_chapters == null ? 1 : s.free_chapters,
-      alipayName: s.alipay_name || '', note: s.note || '', qrPath: s.qr_path || null, qrVersion: Number(s.qr_version || 0), qrLink: s.qr_link || ''
+      certFee: Number(s.cert_fee_cny || 0), alipayName: s.alipay_name || '', note: s.note || '', qrPath: s.qr_path || null, qrVersion: Number(s.qr_version || 0), qrLink: s.qr_link || ''
     };
   }
   const qrUrl = s => s.qrPath ? '/api/pay/qr?v=' + s.qrVersion : null;
@@ -74,7 +74,30 @@ module.exports = function (app, d) {
   });
 
   /* ---------- learner: the payment page for one chapter ---------- */
+  // The course certificate fee is paid like a chapter, using the course's own id in place of a chapter id.
+  async function certState(req, course) {
+    const owner = core.ownerView(req, isAdmin);
+    const s = await getSettings();
+    const base = { owner, cert: true, chapter: { id: course.id, title: { zh: '课程证书', en: 'Course certificate' }, n: 0 }, price: s.certFee, free: 0, qrUrl: qrUrl(s), qrLink: s.qrLink, alipayName: s.alipayName, note: s.note };
+    if (owner) return Object.assign(base, { state: 'preview' });
+    const e = (await ok(supabase.from('enrolments').select('*').eq('user_id', req.user.id).eq('course_id', course.id).limit(1)) || [])[0];
+    if (!e) throw bad('Please start the course first.', 403, { needsEnrol: true });
+    const prog = await ok(supabase.from('course_progress').select('passed_at').eq('enrolment_id', String(e.id)).eq('kind', 'final').eq('ref_id', course.id).limit(1));
+    const passed = !!(prog && prog[0] && prog[0].passed_at);
+    const mine = await ok(supabase.from('course_payments').select('id,status,created_at,reviewer_note').eq('enrolment_id', String(e.id)).eq('chapter_id', course.id).order('created_at', { ascending: false }).limit(20));
+    const last = (mine || [])[0] || null;
+    let state;
+    if (!passed) state = 'notyet';
+    else if (s.certFee <= 0) state = 'free';
+    else if ((mine || []).some(x => x.status === 'approved')) state = 'paid';
+    else if (last && last.status === 'pending') state = 'pending';
+    else if (last && (last.status === 'declined' || last.status === 'revoked')) state = 'declined';
+    else state = 'needpay';
+    return Object.assign(base, { state, enrol: e, step: { n: 0 }, payment: last ? { status: last.status, createdAt: last.created_at, reviewerNote: last.reviewer_note || '' } : null, tries: (mine || []).length });
+  }
+
   async function chapterState(req, course, chapterId) {
+    if (chapterId === course.id) return certState(req, course);
     const owner = core.ownerView(req, isAdmin);
     const chs = await ok(supabase.from('chapters').select('id,module_id,position,title').eq('course_id', course.id));
     const mods = await ok(supabase.from('modules').select('id,position').eq('course_id', course.id));
@@ -120,6 +143,7 @@ module.exports = function (app, d) {
       const c = await findCourse(req.params.slug, isAdmin(req.user));
       if (!c) throw bad('Course not found.', 404);
       const o = await chapterState(req, c, req.params.chapterId);
+      if (o.cert && o.price <= 0) throw bad('The certificate is free. No payment is needed.');
       if (o.owner) throw bad('In Owner view nothing is charged. Switch to Learner view to test paying.');
       if (!o.qrUrl) throw bad('Payment is not open yet. Please contact support.');
       if (o.state === 'pending') throw bad('Your screenshot is already waiting for approval.');
@@ -190,7 +214,7 @@ module.exports = function (app, d) {
         id: r.id, receiptNo: receiptNo(r.id), status: r.status, amount: r.amount_cny, currency: 'CNY',
         method: r.method || 'alipay_qr', payTo: r.pay_to || '', from: r.payer_name || '', payerNote: r.payer_note || '', txnNo: r.txn_no || '',
         createdAt: r.created_at, decidedAt: r.decided_at, reviewerNote: r.reviewer_note || '',
-        course: courses[r.course_id] || '', chapter: chapters[r.chapter_id] || '', userId: r.user_id,
+        course: courses[r.course_id] || '', chapter: chapters[r.chapter_id] || (r.chapter_id === r.course_id ? { zh: '课程证书', en: 'Course certificate' } : ''), userId: r.user_id,
         proofUrl, qrUrl: qrUrlSigned, qrKnown: !!r.qr_path,
         duplicate: !!(opts.owner && r.proof_hash && (seen[r.proof_hash] || []).length > 1)
       });
@@ -327,8 +351,9 @@ module.exports = function (app, d) {
       if (!reason) throw bad('Please write a short reason.');
       const upd = await ok(supabase.from('course_payments')
         .update({ status: 'revoked', reviewer_note: reason, decided_at: new Date().toISOString() })
-        .eq('id', req.params.id).eq('status', 'approved').select('enrolment_id,chapter_id'));
+        .eq('id', req.params.id).eq('status', 'approved').select('enrolment_id,chapter_id,user_id,course_id'));
       if (!upd || !upd.length) throw bad('Only an approved payment can be taken back.', 409);
+      if (upd[0].chapter_id === upd[0].course_id) await supabase.from('certificates').update({ revoked: true }).eq('user_id', upd[0].user_id).eq('course_id', upd[0].course_id); // a certificate fee taken back cancels the certificate
       const r = await supabase.from('course_progress').delete()
         .eq('enrolment_id', String(upd[0].enrolment_id)).eq('kind', 'chapter').eq('ref_id', upd[0].chapter_id);
       if (r.error) throw new Error(r.error.message);

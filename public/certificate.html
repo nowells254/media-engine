@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate 证书</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eef0f6; font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',Arial,sans-serif; color:#2b2d42; }
+  .bar { text-align:center; padding:14px; }
+  .bar button { padding:12px 22px; font-size:16px; font-weight:700; color:#fff; background:#4361ee; border:0; border-radius:10px; cursor:pointer; }
+  .paper { width:min(960px,96vw); margin:0 auto 24px; background:#fff; border:10px double #b8892b; padding:40px 30px; text-align:center; position:relative; }
+  .small { letter-spacing:3px; color:#b8892b; font-weight:700; font-size:14px; }
+  h1 { margin:8px 0 2px; font-size:38px; } .zh { font-size:22px; margin-bottom:18px; }
+  .name { font-size:36px; font-weight:800; margin:14px 0; border-bottom:2px solid #b8892b; display:inline-block; padding:0 24px 6px; min-width:260px; }
+  .course { font-size:22px; font-weight:700; margin:12px 0; }
+  .meta { display:flex; justify-content:space-between; align-items:flex-end; margin-top:30px; text-align:left; gap:14px; flex-wrap:wrap; }
+  .meta div { font-size:14px; } .serial { font-family:monospace; font-weight:800; font-size:16px; }
+  .qr { width:110px; height:110px; }
+  .bad { color:#b3261e; font-weight:800; font-size:24px; }
+  .msg { text-align:center; padding:60px 20px; }
+  @media print { body { background:#fff; } .bar { display:none; } .paper { border-width:10px; margin:0 auto; width:100%; } @page { size:A4 landscape; margin:10mm; } }
+</style>
+</head>
+<body>
+<div class="bar" id="bar" style="display:none"><button onclick="window.print()">🖨 Print / 打印 / Save as PDF 保存为PDF</button></div>
+<div id="out" class="msg">Loading… 加载中…</div>
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+(async function(){
+  var c=(new URLSearchParams(location.search).get('c')||'').trim().toUpperCase(), out=document.getElementById('out');
+  if(!c){out.textContent='No certificate number. 没有证书编号。';return;}
+  try{
+    var r=await (await fetch('/api/verify/'+encodeURIComponent(c))).json();
+    if(!r.success||!r.found){out.textContent='Certificate not found. 未找到该证书。';return;}
+    var link=location.origin+'/verify.html?c='+encodeURIComponent(r.serial);
+    out.className='';
+    out.innerHTML='<div class="paper">'+(r.revoked?'<p class="bad">CANCELLED 已取消</p>':'')+
+      '<div class="small">CERTIFICATE OF COMPLETION</div><h1>Certificate</h1><div class="zh">结业证书</div>'+
+      '<p>This is to certify that · 兹证明</p><div class="name" translate="no">'+esc(r.recipient)+'</div>'+
+      '<p>has passed the final exam of · 已通过以下课程的期末考试</p><div class="course" translate="no">'+esc(r.title)+'</div>'+
+      '<div class="meta"><div>Date 日期<br><b>'+esc(r.issuedText||'')+'</b><br><br>Issued by 颁发方<br><b translate="no">'+esc(r.issuer)+'</b></div>'+
+      '<div>Certificate number 证书编号<br><span class="serial" translate="no">'+esc(r.serial)+'</span><br><small>Check at 在线验证:<br>'+esc(location.host)+'/verify.html</small></div>'+
+      '<img class="qr" alt="QR" src="/qr.svg?data='+encodeURIComponent(link)+'"></div></div>';
+    document.getElementById('bar').style.display='block';
+    document.title='Certificate '+r.serial;
+  }catch(e){out.textContent='Could not load. 加载失败。';}
+})();
+</script>
+</body>
+</html>

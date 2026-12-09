@@ -31,6 +31,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
     OTHERS.forEach(c => { out.perImage[c] = conv(k.perImage, c, 'unit', fx); out.credits[c] = conv(k.credits, c, 'pack', fx); });
     Object.keys(PLANS).forEach(id => { const p = k.plans[id]; out.plans[id] = { generations: p.generations, prices: { KES: p.KES } }; OTHERS.forEach(c => { out.plans[id].prices[c] = conv(p.KES, c, 'pack', fx); }); });
     Object.keys(PRODUCT_NAMES).forEach(id => { const v = k.products[id]; if (v > 0) { out.products[id] = { KES: v }; OTHERS.forEach(c => { out.products[id][c] = conv(v, c, 'unit', fx); }); } });
+    out.certFeeCny = k.certFee > 0 ? conv(k.certFee, 'CNY', 'pack', fx) : 0;
     if (k.course && k.course.KES > 0) out.course = { KES: k.course.KES, priceCny: conv(k.course.KES, 'CNY', 'pack', fx), freeChapters: k.course.freeChapters };
     return out;
   }
@@ -43,8 +44,10 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
     return d;
   }
   async function writeCourse(s) {
-    const d = derive(s); if (!d.course) return;
-    const c = await supabase.from('course_pay_settings').upsert({ id: 'main', price_cny: d.course.priceCny, free_chapters: d.course.freeChapters, updated_at: new Date().toISOString() });
+    const d = derive(s); if (!d.course && !(s.kes.certFee >= 0)) return;
+    const row = { id: 'main', updated_at: new Date().toISOString(), cert_fee_cny: d.certFeeCny };
+    if (d.course) { row.price_cny = d.course.priceCny; row.free_chapters = d.course.freeChapters; }
+    const c = await supabase.from('course_pay_settings').upsert(row);
     if (c.error) throw new Error('The course price could not be saved: ' + c.error.message);
   }
 
@@ -65,6 +68,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
       out.kes.plans[id] = { generations: g, KES: price(src.KES, PLANS[id].label) };
     });
     Object.keys(PRODUCT_NAMES).forEach(id => { const v = price((k.products || {})[id], PRODUCT_NAMES[id], true); if (v != null) out.kes.products[id] = v; });
+    { const cf = Number(k.certFee || 0); if (!(cf >= 0 && cf <= 10000000)) throw new Bad('Certificate fee: type 0 for free, or a price.'); out.kes.certFee = Math.round(cf * 100) / 100; }
     if (k.course) {
       const fr = Math.floor(Number(k.course.freeChapters)); if (!(fr >= 0 && fr <= 50)) throw new Bad('Free chapters must be between 0 and 50.');
       out.kes.course = { KES: price(k.course.KES, 'Course price per chapter'), freeChapters: fr };
@@ -163,7 +167,7 @@ module.exports = function (app, { supabase, requireAuth, isAdmin, PLANS, CREDIT_
   });
 
   async function view() {
-    let k = JSON.parse(JSON.stringify(state.kes)), d = derive(state);
+    let k = JSON.parse(JSON.stringify(state.kes)), d = derive(state); if (k.certFee == null) k.certFee = 0;
     if (!k.course) { // first time: show today's course price in KES
       const cs = ((await supabase.from('course_pay_settings').select('*').eq('id', 'main').limit(1)).data || [])[0] || {};
       const cny = cs.price_cny == null ? 125 : Number(cs.price_cny);

@@ -842,6 +842,7 @@ require('./course-routes')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS
 require('./course-admin')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 require('./course-learn')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 require('./course-pay')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
+require('./course-cert')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 require('./auth-simple')(app, { supabase, requireAuth, isAdmin: u => ADMIN_IDS.includes(u.id) });
 
 /* ---------------- orders ---------------- */
