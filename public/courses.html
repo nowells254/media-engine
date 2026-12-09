@@ -304,7 +304,7 @@
     <h1 id="hTitle">Courses</h1>
     <span id="langSlot"></span>
     <a href="#/receipts" id="rcLink">My payments</a> <a href="javascript:void(0)" onclick="MeAuth.showCode()" id="rcCode" style="margin-left:10px">🔑 <span id="rcCodeT">My recovery code</span></a>
-    <a href="/dashboard.html" id="backDash">Dashboard</a>
+    <a href="/dashboard.html" id="backDash" style="font-size:12px;opacity:.85;margin-left:10px;">Media tools</a>
   </header>
   <main id="app"><div class="msg">Loading...</div></main>
 
@@ -319,7 +319,7 @@
   if (!token) { window.location.href = '/login.html'; return; }
 
   var UI = {
-    courses: { en: 'Courses', zh: '课程' }, dashboard: { en: 'Dashboard', zh: '控制台' },
+    courses: { en: 'Courses', zh: '课程' }, dashboard: { en: 'Media tools', zh: '媒体工具' },
     loading: { en: 'Loading...', zh: '加载中…' }, none: { en: 'No courses are open yet. Please check back soon.', zh: '目前还没有开放的课程,请稍后再来。' },
     err: { en: 'Could not load this page. Please try again.', zh: '无法加载此页面,请重试。' },
     modules: { en: 'modules', zh: '个模块' }, chapters: { en: 'chapters', zh: '个章节' },

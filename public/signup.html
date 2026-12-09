@@ -122,7 +122,7 @@
         if (data.success) {
           if (data.session) { MeAuth.saveSession({ session: data.session, name: fullName, email: email }); MeAuth.rememberCode(email, data.recoveryCode); }
           var next = new URLSearchParams(location.search).get('next');
-          var dest = data.session ? ((next && /^\/[^\/]/.test(next)) ? next : '/dashboard.html') : '/login.html';
+          var dest = data.session ? ((next && /^\/[^\/]/.test(next)) ? next : '/courses.html') : '/login.html';
           document.getElementById('formCard').innerHTML =
             '<div style="text-align:center;padding:6px 0;">' +
             '<div style="font-size:48px;">&#9989;</div>' +

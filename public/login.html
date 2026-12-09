@@ -54,7 +54,7 @@
 
   <script>
     var q = new URLSearchParams(location.search);
-    var dest = (q.get('next') && /^\/[^\/]/.test(q.get('next'))) ? q.get('next') : '/dashboard.html';
+    var dest = (q.get('next') && /^\/[^\/]/.test(q.get('next'))) ? q.get('next') : '/courses.html';
     if (q.get('confirmed')) document.getElementById('confirmedBox').style.display = 'block';
     document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
     var T = s => (window.ME_T ? ME_T(s) : s);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Media Engine - Generate Professional Media in Seconds</title>
+  <title>Media Engine - Learn English Grammar</title>
   <style>
     :root { --brand:#4361ee; --dark:#2b2d42; --bg:#f7f8fc; --border:#e2e4ec; --radius:12px; }
     * { box-sizing:border-box; }
@@ -63,72 +63,45 @@
     <div style="display:flex; gap:20px; align-items:center;">
       <span id="langSlot"></span>
       <a href="/login.html">Log In</a>
-      <a href="/signup.html" class="btn btn-primary">Create free account</a>
+      <a href="/signup.html?next=/courses.html" class="btn btn-primary">Create free account</a>
     </div>
   </div>
 
   <div class="hero">
-    <h1>Generate Professional Media in Seconds</h1>
-    <p>Create business cards, staff ID cards, certificates, posters and banners in standard print sizes. Design for free and pay only when you generate.</p>
-    <a href="/signup.html" class="btn">Create free account</a>
+    <h1>Learn English Grammar, Taught in Chinese</h1>
+    <p>Start with a free chapter. Learn with an animated teacher, audio, practice questions and tests.</p>
+    <a href="/signup.html?next=/courses.html" class="btn">Start the free chapter</a>
   </div>
 
   <div class="section">
     <h2>How It Works</h2>
     <div class="steps">
-      <div class="step"><div class="num">1</div><h3>Choose a product</h3><p>Business cards, ID cards, certificates, posters and web banners.</p></div>
-      <div class="step"><div class="num">2</div><h3>Add your details</h3><p>Add your company, photo, signatures and colours, and watch the design update live.</p></div>
-      <div class="step"><div class="num">3</div><h3>Download in high resolution</h3><p>Pay per image or choose a pass, then download print-ready images.</p></div>
+      <div class="step"><div class="num">1</div><h3>Create a free account</h3><p>It takes one minute. No email code is needed.</p></div>
+      <div class="step"><div class="num">2</div><h3>Choose your course</h3><p>Open the course and start with the free first chapter.</p></div>
+      <div class="step"><div class="num">3</div><h3>Learn chapter by chapter</h3><p>Watch the teacher, practise, pass the test and move on.</p></div>
     </div>
   </div>
 
   <div class="section" style="background:var(--bg); max-width:none;">
     <div style="max-width:1000px; margin:0 auto;">
-      <h2>What You Can Create</h2>
-      <div class="features">
-        <div class="feature-card"><h3>Business Cards</h3><p>Clean, professional cards in the standard 90 x 54 mm size.</p></div>
-        <div class="feature-card"><h3>Staff ID Cards</h3><p>Photo ID cards with your logo, role and contact details.</p></div>
-        <div class="feature-card"><h3>Certificates</h3><p>A4 certificates with signatures, a logo and a professional layout.</p></div>
-        <div class="feature-card"><h3>Posters and Banners</h3><p>A3 posters and web banners with your picture, text and brand colours.</p></div>
+      <h2>Our Course</h2>
+      <div class="features" style="grid-template-columns:1fr;">
+        <div class="feature-card"><h3>English Grammar Foundations</h3><p>English grammar taught in Chinese for complete beginners.</p><p style="margin-top:10px;"><b>31 chapters in 6 modules</b> &middot; The first chapter is free</p></div>
       </div>
+      <p style="text-align:center;margin-top:26px;"><a href="/signup.html?next=/courses.html" class="btn btn-primary">Create free account</a></p>
     </div>
   </div>
 
-  <div class="section">
-    <h2>Simple Pricing</h2>
-    <div class="plans" id="plansBox"><p style="text-align:center; grid-column:1/-1;">Loading prices...</p></div>
-    <div class="payg" id="paygLine"></div>
-    <p class="note">Creating an account and designing are free. No pass? You can pay per image when you generate. Passes do not renew automatically.</p>
-  </div>
-
   <div class="cta">
-    <h2>Ready to save hours on design?</h2>
-    <a href="/signup.html" class="btn btn-primary">Create free account</a>
+    <h2>Ready to start learning?</h2>
+    <a href="/signup.html?next=/courses.html" class="btn btn-primary">Create free account</a>
   </div>
 
+  <p class="footer-links" style="margin-bottom:6px;">Also from Media Engine: <a href="/login.html?next=/dashboard.html">Media tools</a> for business cards, ID cards, certificates and posters.</p>
   <p class="footer-links"><a href="/support.html">Support</a> &nbsp;|&nbsp; <a href="/privacy.html">Privacy Policy</a> &nbsp;|&nbsp; <a href="/terms.html">Terms of Service</a></p>
 
-  <script>
-    fetch('/plans').then(r => r.json()).then(d => {
-      document.getElementById('plansBox').innerHTML = d.plans.map(p => {
-        const pop = p.id === 'monthly';
-        return '<div class="plan' + (pop ? ' pop' : '') + '">' +
-          (pop ? '<div class="tag">LOWEST PRICE PER IMAGE</div>' : '') +
-          '<h3>' + p.label + '</h3>' +
-          '<div class="price">KES ' + p.prices.KES.toLocaleString('en-US') + '</div>' +
-          '<div class="usd">about $' + p.prices.USD + '</div>' +
-          (p.prices.CNY ? '<div class="usd">or about ¥' + p.prices.CNY + ' via Alipay</div>' : '') +
-          '<ul><li>' + p.generations.toLocaleString('en-US') + ' images</li>' +
-          '<li>Valid for ' + p.days + (p.days === 1 ? ' day' : ' days') + '</li>' +
-          '<li>All products and CSV batch</li></ul>' +
-          '<a href="/signup.html" class="btn btn-primary">Get started</a></div>';
-      }).join('');
-      document.getElementById('paygLine').innerText = 'Pay per image: KES ' + d.perImage.KES + ' each';
-    }).catch(() => {
-      document.getElementById('plansBox').innerHTML = '<p style="text-align:center; grid-column:1/-1;">Prices are shown after you create a free account.</p>';
-    });
-  </script>
   <script src="/i18n.js"></script>
+<script src="/home-zh.js"></script>
 <script src="/pwa.js"></script>
 </body>
 </html>
